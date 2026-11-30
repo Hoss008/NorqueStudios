@@ -167,6 +167,11 @@
     line-height: 1.2 !important;
   }
 
+  .selected-works-location svg {
+    width: 10px !important;
+    height: 10px !important;
+  }
+
   .selected-works-cta {
     margin-top: 2rem !important;
   }

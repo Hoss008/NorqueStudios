@@ -1,9 +1,141 @@
 import React, { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { useWorksData } from '../data/worksStore';
 import mmsFallback from '../assets/project-mms.png';
 import juzenasFallback from '../assets/project-studio-juzenas.png';
 import axisFallback from '../assets/project-axis.png';
 import fusionFallback from '../assets/project-fusion-form.png';
+
+const STAGGER_DURATION = 0.38;
+const STAGGER_EASE_OUT = [0, 0.8, 0.2, 1];
+const STAGGER_EASE_IN = [0, 0.01, 0.01, 1];
+
+/** Single masked line slot that rolls topContent up and bottomContent up from below on hover. */
+function StaggerSlot({
+  isHovered,
+  topContent,
+  bottomContent,
+  className = '',
+  alignClass = 'justify-items-start',
+}) {
+  return (
+    <span className={`relative inline-grid items-center overflow-hidden leading-tight ${alignClass} ${className}`}>
+      <motion.span
+        className="col-start-1 row-start-1 inline-flex items-center whitespace-nowrap"
+        initial={false}
+        animate={{ y: isHovered ? '-100%' : '0%' }}
+        transition={{
+          duration: STAGGER_DURATION,
+          ease: STAGGER_EASE_OUT,
+          delay: isHovered ? 0.1 : 0,
+        }}
+      >
+        {topContent}
+      </motion.span>
+      <motion.span
+        className="col-start-1 row-start-1 inline-flex items-center whitespace-nowrap text-white"
+        initial={false}
+        animate={{ y: isHovered ? '0%' : '100%' }}
+        transition={{
+          duration: STAGGER_DURATION,
+          ease: STAGGER_EASE_IN,
+          delay: isHovered ? 0.1 : 0,
+        }}
+        aria-hidden="true"
+      >
+        {bottomContent}
+      </motion.span>
+    </span>
+  );
+}
+
+/** Rolls the project location line out and "View Project" + right arrow line in on card hover. */
+function LocationHoverStagger({ location, isHovered }) {
+  const hoverLine = (
+    <span className="inline-flex items-center gap-x-[0.25em]">
+      <span>View Project</span>
+      <svg
+        className="w-[0.5556vw] h-[0.5556vw] text-white"
+        viewBox="0 0 10 10"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <path
+          d="M1 5H9M9 5L5.5 1.5M9 5L5.5 8.5"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  );
+
+  return (
+    <StaggerSlot
+      isHovered={isHovered}
+      alignClass="justify-items-end"
+      className="selected-works-location text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-white text-right"
+      topContent={location}
+      bottomContent={hoverLine}
+    />
+  );
+}
+
+/** Behance CTA link with single-line stagger and center-out reveal underline across text and arrow. */
+function DiscoverMoreButton() {
+  const [isHovered, setIsHovered] = useState(false);
+
+  const buttonLine = (
+    <span className="inline-flex items-center gap-x-[0.2778vw]">
+      <span>Discover more</span>
+      <svg
+        className="w-[0.4879vw] h-[0.4879vw] text-white"
+        viewBox="0 0 10 10"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <path
+          d="M1 9L9 1M9 1H2M9 1V8"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  );
+
+  return (
+    <a
+      href="https://www.behance.net/norquestudios/"
+      target="_blank"
+      rel="noopener noreferrer"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="selected-works-cta-button relative mt-[1.1111vw] inline-flex items-center pb-[2px] md:pb-[0.15vw] text-[0.6944vw] font-semibold tracking-[-0.03em] text-white cursor-pointer select-none"
+    >
+      <StaggerSlot
+        isHovered={isHovered}
+        topContent={buttonLine}
+        bottomContent={buttonLine}
+      />
+      <motion.span
+        className="pointer-events-none absolute left-0 bottom-0 h-[1px] w-full bg-white origin-center"
+        initial={false}
+        animate={{ scaleX: isHovered ? 1 : 0 }}
+        transition={{
+          duration: STAGGER_DURATION,
+          ease: STAGGER_EASE_OUT,
+          delay: isHovered ? 0.1 : 0,
+        }}
+        aria-hidden="true"
+      />
+    </a>
+  );
+}
 
 function getFallbackImage(titleOrId) {
   const t = (titleOrId || '').toLowerCase();
@@ -71,12 +203,14 @@ export default function SelectedWorks({ onNavigate }) {
           onMouseLeave={() => setHoveredId(null)}
         >
           {selectedProjects.map((project) => {
-            const isOtherHovered = hoveredId !== null && hoveredId !== project.id;
+            const cardKey = project.id || project.title;
+            const isCardHovered = hoveredId === cardKey;
+            const isOtherHovered = hoveredId !== null && hoveredId !== cardKey;
             return (
               <article 
-                key={project.id || project.title} 
+                key={cardKey} 
                 onClick={() => handleProjectClick(project)}
-                onMouseEnter={() => setHoveredId(project.id)}
+                onMouseEnter={() => setHoveredId(cardKey)}
                 onMouseLeave={() => setHoveredId(null)}
                 className="selected-works-card group cursor-pointer select-none"
               >
@@ -103,10 +237,10 @@ export default function SelectedWorks({ onNavigate }) {
                   {/* Optional Status Badge (e.g. "IN THE WORKS" / "AWARDED") */}
                   {project.badge && (
                     <div 
-                      className="absolute top-[0.55vw] right-[0.55vw] rounded-[2px] px-[0.55vw] py-[0.2vw] flex items-center justify-center select-none shadow-md z-10"
+                      className="absolute top-[0.55vw] right-[0.55vw] rounded-[2px] px-[0.55vw] py-[0.28vw] flex items-center justify-center select-none shadow-md z-10"
                       style={{ backgroundColor: project.badgeBg || '#171717' }}
                     >
-                      <span className="text-[0.5556vw] font-bold tracking-[-0.03em] text-white uppercase leading-none">
+                      <span className="font-beausite vertical-trim text-[0.5556vw] font-bold tracking-[-0.03em] text-white uppercase leading-none">
                         {project.badge}
                       </span>
                     </div>
@@ -125,9 +259,10 @@ export default function SelectedWorks({ onNavigate }) {
                       </p>
                     )}
                   </div>
-                  <span className="selected-works-location text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-white leading-tight text-right">
-                    {project.location}
-                  </span>
+                  <LocationHoverStagger
+                    location={project.location}
+                    isHovered={isCardHovered}
+                  />
                 </div>
               </article>
             );
@@ -142,32 +277,7 @@ export default function SelectedWorks({ onNavigate }) {
           </h3>
 
           {/* CTA Link Button */}
-          <a
-            href="https://www.behance.net/norquestudios/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="selected-works-cta-button group mt-[1.1111vw] inline-flex items-center gap-x-[0.2778vw] text-[0.6944vw] font-semibold tracking-[-0.03em] text-white hover:opacity-70 transition-opacity"
-          >
-            <span className="underline underline-offset-[0.2083vw] decoration-white">
-              Discover more
-            </span>
-            {/* 45-degree arrow vector */}
-            <svg 
-              className="w-[0.4879vw] h-[0.4879vw] text-white transition-transform duration-300 group-hover:translate-x-[0.1vw] group-hover:-translate-y-[0.1vw]" 
-              viewBox="0 0 10 10" 
-              fill="none" 
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path 
-                d="M1 9L9 1M9 1H2M9 1V8" 
-                stroke="currentColor" 
-                strokeWidth="1.5" 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-              />
-            </svg>
-          </a>
+          <DiscoverMoreButton />
         </div>
       </div>
     </section>

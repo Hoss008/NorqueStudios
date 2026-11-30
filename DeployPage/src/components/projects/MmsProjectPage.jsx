@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import MaskedWordStagger from '../MaskedWordStagger';
 import ProjectGalleryImage from './ProjectGalleryImage';
 import ProjectNextOverscroll from './ProjectNextOverscroll';
+import ProjectCtaButtons from './ProjectCtaButtons';
 import './ProjectMobile.css';
 
 // Gallery Images following project guidelines & naming conventions:
@@ -130,31 +131,11 @@ export default function MmsProjectPage({ onNavigate }) {
                 ))}
               </div>
 
-              {/* Action Buttons (Figma Node 26:594) */}
-              <div className="project-cta-wrap flex gap-[24px] items-start mt-[16px]">
-                <a
-                  href="https://mms-architects.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="project-cta-btn bg-white/10 flex gap-[4px] items-center justify-center px-[8px] py-[10px] rounded-[2px] text-[14px] font-semibold tracking-[-0.42px] text-white whitespace-nowrap cursor-pointer hover:bg-white/20 transition-colors"
-                >
-                  <span>Visit Website</span>
-                  <svg className="w-[11px] h-[11px]" viewBox="0 0 11 11" fill="none">
-                    <path d="M1.5 9.5L9.5 1.5M9.5 1.5H3M9.5 1.5V8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
-                <a
-                  href="https://behance.net"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="project-cta-btn bg-white/10 flex gap-[4px] items-center justify-center px-[8px] py-[10px] rounded-[2px] text-[14px] font-semibold tracking-[-0.42px] text-white whitespace-nowrap cursor-pointer hover:bg-white/20 transition-colors"
-                >
-                  <span>View on Behance</span>
-                  <svg className="w-[11px] h-[11px]" viewBox="0 0 11 11" fill="none">
-                    <path d="M1.5 9.5L9.5 1.5M9.5 1.5H3M9.5 1.5V8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
-              </div>
+              {/* Action Buttons (Desktop & Mobile) */}
+              <ProjectCtaButtons
+                websiteUrl="https://mms-architects.com"
+                behanceUrl="https://behance.net"
+              />
 
             </div>
 

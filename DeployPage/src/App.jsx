@@ -42,6 +42,17 @@ function getLogicalPage(pathname) {
   return 'home';
 }
 
+const PAGE_TITLES = {
+  home: 'NORQUE STUDIOS™',
+  about: 'NORQUE STUDIOS™ - ABOUT',
+  works: 'NORQUE STUDIOS™ - WORKS',
+  services: 'NORQUE STUDIOS™ - SERVICES',
+  'project-mms': 'NORQUE STUDIOS™ - MMS ARCHITECTS™',
+  'project-axis': 'NORQUE STUDIOS™ - AXIS® RE',
+  'project-stephenson': 'NORQUE STUDIOS™ - STEPHENSON®',
+  'project-fusion-form': 'NORQUE STUDIOS™ - FUSION FORM®',
+};
+
 /* ========================================================================= */
 /* ROOT APPLICATION COMPONENT                                                */
 /* ========================================================================= */
@@ -49,7 +60,17 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const currentPage = getLogicalPage(location.pathname);
+  const [displayedLocation, setDisplayedLocation] = useState(location);
+  const displayedLocationRef = useRef(displayedLocation);
+  displayedLocationRef.current = displayedLocation;
+  const latestLocationRef = useRef(location);
+  latestLocationRef.current = location;
+
+  const currentPage = getLogicalPage(displayedLocation.pathname);
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[currentPage] || 'NORQUE STUDIOS™';
+  }, [currentPage]);
 
   // If visitor directly hits an inner page (e.g. /projects or /services), skip splash intro
   const isDirectNonHome = typeof window !== 'undefined' && location.pathname !== '/' && location.pathname !== '';
@@ -62,9 +83,9 @@ export default function App() {
   const [pendingSection, setPendingSection] = useState(null);
   const [isPageTransitioning, setIsPageTransitioning] = useState(false);
   const [transitionStage, setTransitionStage] = useState('idle'); // 'idle' | 'dimming' | 'black' | 'revealing'
+  const transitionStageRef = useRef('idle');
   const [projectDock, setProjectDock] = useState(null);
   const isTransitioningRef = useRef(false);
-  const lastPathnameRef = useRef(location.pathname);
   const [isNavScrollVisible, setIsNavScrollVisible] = useState(true);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isCmsOpen, setIsCmsOpen] = useState(false);
@@ -251,6 +272,58 @@ export default function App() {
     };
   }, [isSplashComplete]);
 
+  const runCurtainTransition = async (targetLogical, swapRouteFn) => {
+    // 1. FREEZE CURRENT SCROLL: The current page stays in its exact scroll position
+    if (lenisRef.current) {
+      lenisRef.current.stop();
+    }
+    setIsPageTransitioning(true);
+
+    // 2. DIM TO BLACK: Screen fades to solid black over current frozen view
+    transitionStageRef.current = 'dimming';
+    setTransitionStage('dimming');
+    await new Promise((resolve) => setTimeout(resolve, 360));
+    transitionStageRef.current = 'black';
+    setTransitionStage('black');
+
+    // 3. PRELOAD ALL MEDIA & CHUNK: Screen stays dimmed/black while next page loads
+    await preloadPage(targetLogical);
+
+    // 4. NOW LOAD THE NEXT PAGE: Update route & reset scroll behind black curtain
+    if (getLogicalPage(displayedLocationRef.current.pathname) === 'home') {
+      setIsBoxRevealComplete(false);
+    }
+    await swapRouteFn();
+
+    // Reset scroll to 0 (or pending target) while screen is 100% black
+    window.scrollTo(0, 0);
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    }
+
+    // Brief frame wait so React mounts the new component DOM and paints initial frame
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    // 5. REVEAL: Screen fades in from black
+    setIsNavScrollVisible(true);
+    transitionStageRef.current = 'revealing';
+    setTransitionStage('revealing');
+    await new Promise((resolve) => setTimeout(resolve, 430));
+
+    // 6. FINISHED: Clean up state & resume Lenis
+    transitionStageRef.current = 'idle';
+    setTransitionStage('idle');
+    setIsPageTransitioning(false);
+    isTransitioningRef.current = false;
+
+    if (lenisRef.current) {
+      lenisRef.current.resize();
+      if ((targetLogical !== 'works' || checkIsPhone()) && isSplashComplete) {
+        lenisRef.current.start();
+      }
+    }
+  };
+
   /* ======================================================================= */
   /* 3. NAVIGATION & SMOOTH SCROLL (LENIS)                                   */
   /* ======================================================================= */
@@ -373,67 +446,38 @@ export default function App() {
       return;
     }
 
-    // 1. FREEZE CURRENT SCROLL: The current page stays in its exact scroll position
-    if (lenisRef.current) {
-      lenisRef.current.stop();
-    }
-    setIsPageTransitioning(true);
-
-    // 2. DIM TO BLACK: Screen fades to solid black over current frozen view
-    setTransitionStage('dimming');
-    await new Promise((resolve) => setTimeout(resolve, 360));
-    setTransitionStage('black');
-
-    // 3. PRELOAD ALL MEDIA & CHUNK: Screen stays dimmed/black while next page loads
     const targetLogical = getLogicalPage(targetPath);
-    await preloadPage(targetLogical);
-
-    // 4. NOW LOAD THE NEXT PAGE: Update route & reset scroll behind black curtain
-    if (currentPage === 'home') {
-      setIsBoxRevealComplete(false);
-    }
-    setPendingSection(sectionId);
-    navigate(targetPath);
-
-    // Reset scroll to 0 (or pending target) while screen is 100% black
-    window.scrollTo(0, 0);
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    }
-
-    // Brief frame wait so React mounts the new component DOM and paints initial frame
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
-    // 5. REVEAL: Screen fades in from black
-    setIsNavScrollVisible(true);
-    setTransitionStage('revealing');
-    await new Promise((resolve) => setTimeout(resolve, 430));
-
-    // 6. FINISHED: Clean up state & resume Lenis
-    setTransitionStage('idle');
-    setIsPageTransitioning(false);
-    isTransitioningRef.current = false;
-
-    if (lenisRef.current) {
-      lenisRef.current.resize();
-      if ((targetLogical !== 'works' || isPhone) && isSplashComplete) {
-        lenisRef.current.start();
-      }
-    }
+    await runCurtainTransition(targetLogical, () => {
+      setPendingSection(sectionId);
+      navigate(targetPath);
+    });
   };
 
-  // Handle native browser back/forward (popstate) navigation
+  // Handle native browser back/forward (popstate) navigation with the same page transition
   useEffect(() => {
-    if (lastPathnameRef.current !== location.pathname) {
-      lastPathnameRef.current = location.pathname;
-      if (!isTransitioningRef.current) {
-        window.scrollTo(0, 0);
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(0, { immediate: true });
-        }
+    if (location.pathname === displayedLocationRef.current.pathname) {
+      if (
+        location.search !== displayedLocationRef.current.search ||
+        location.hash !== displayedLocationRef.current.hash
+      ) {
+        setDisplayedLocation(location);
       }
+      return;
     }
-  }, [location.pathname]);
+
+    if (isTransitioningRef.current) {
+      if (transitionStageRef.current !== 'dimming') {
+        setDisplayedLocation(location);
+      }
+      return;
+    }
+
+    isTransitioningRef.current = true;
+    const targetLogical = getLogicalPage(latestLocationRef.current.pathname);
+    runCurtainTransition(targetLogical, () => {
+      setDisplayedLocation(latestLocationRef.current);
+    });
+  }, [location]);
 
   // Reset Lenis and document overflow lock for zero-scroll pages
   useEffect(() => {
@@ -584,7 +628,7 @@ export default function App() {
       }, 750);
       return () => clearTimeout(timer);
     }
-  }, [location.pathname, pendingSection]);
+  }, [displayedLocation.pathname, pendingSection]);
 
   /* ─── Mobile Phone Gate State ─── */
   const [isPhone, setIsPhone] = useState(checkIsPhone);
@@ -731,7 +775,7 @@ export default function App() {
       {/* ─── Page Content (Excludes Pinned Navbar and Pinned GIF) ─── */}
       <main className="w-full">
         <React.Suspense fallback={<div className="w-full min-h-screen bg-black" />}>
-          <Routes location={location}>
+          <Routes location={displayedLocation}>
             <Route 
               path="/" 
               element={

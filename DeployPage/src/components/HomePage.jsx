@@ -53,7 +53,7 @@ export default function HomePage({
       />
 
       {/* 2. Showcase: Pinned scroll-driven uncropped reveal animation with GIF (Loaded FIRST) */}
-      <Showcase onRevealCompleteChange={onBoxRevealComplete} />
+      <Showcase onRevealCompleteChange={onBoxRevealComplete} onNavigate={onNavigate} />
 
       {/* 3. Selected Works: Lazy loaded */}
       <Suspense fallback={<div className="w-full min-h-[40vh] bg-black" />}>

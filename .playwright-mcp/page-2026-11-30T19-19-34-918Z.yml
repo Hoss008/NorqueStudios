@@ -1,0 +1,63 @@
+- generic [ref=f11e3]:
+  - banner [ref=f11e344]:
+    - generic [ref=f11e345]:
+      - link "Norque Studios Home" [ref=f11e347] [cursor=pointer]:
+        - /url: /
+      - navigation "Main Navigation" [ref=f11e358]:
+        - link "ABOUT" [ref=f11e359] [cursor=pointer]:
+          - /url: /about
+          - generic [ref=f11e361]:
+            - generic [ref=f11e362]: ABOUT
+            - generic [aria-hidden] [ref=f11e363]: ABOUT
+        - link "WORKS" [ref=f11e364] [cursor=pointer]:
+          - /url: /projects
+          - generic [ref=f11e366]:
+            - generic [ref=f11e367]: WORKS
+            - generic [aria-hidden] [ref=f11e368]: WORKS
+        - link "SERVICES" [ref=f11e369] [cursor=pointer]:
+          - /url: /services
+          - generic [ref=f11e371]:
+            - generic [ref=f11e372]: SERVICES
+            - generic [aria-hidden] [ref=f11e373]: SERVICES
+      - generic [ref=f11e374]: EGYPT, 03:48:10 PM GMT
+      - link "CONTACT US" [ref=f11e377] [cursor=pointer]:
+        - /url: "#contact"
+        - generic [ref=f11e378]:
+          - generic [ref=f11e379]:
+            - generic [ref=f11e380]: CONTACT
+            - generic [aria-hidden] [ref=f11e381]: CONTACT
+          - generic [ref=f11e382]:
+            - generic [ref=f11e383]: US
+            - generic [aria-hidden] [ref=f11e384]: US
+  - main [ref=f11e45]:
+    - generic [ref=f11e387]:
+      - generic [ref=f11e388]:
+        - heading "WORKS" [level=1] [ref=f11e390]
+        - generic [ref=f11e391]:
+          - generic [ref=f11e392]:
+            - generic [ref=f11e393]:
+              - button "All" [ref=f11e394] [cursor=pointer]
+              - button "Websites" [ref=f11e395] [cursor=pointer]
+              - button "Branding" [ref=f11e396] [cursor=pointer]
+            - generic [ref=f11e399]:
+              - button "LIST" [ref=f11e400] [cursor=pointer]
+              - button "SLIDER" [ref=f11e401] [cursor=pointer]
+          - generic [ref=f11e402]: 3 PROJECTS
+      - generic [ref=f11e407]:
+        - generic [ref=f11e409] [cursor=pointer]:
+          - img "MMS ARCHITECTS™" [ref=f11e411]
+          - generic [ref=f11e412]:
+            - generic [ref=f11e413]: MMS ARCHITECTS™
+            - generic [ref=f11e415]: Italy
+        - generic [ref=f11e417] [cursor=pointer]:
+          - generic [ref=f11e418]:
+            - img "STEPHENSON®" [ref=f11e419]
+            - generic [ref=f11e420]: AWARDED
+          - generic [ref=f11e422]:
+            - generic [ref=f11e423]: STEPHENSON®
+            - generic [ref=f11e425]: Saudi Arabia
+        - generic [ref=f11e427] [cursor=pointer]:
+          - img "AXIS® RE" [ref=f11e429]
+          - generic [ref=f11e430]:
+            - generic [ref=f11e431]: AXIS® RE
+            - generic [ref=f11e433]: Egypt

@@ -11,7 +11,7 @@ const SHOWCASE_IMAGES = Object.keys(showcaseModules)
 /* SHOWCASE SECTION COMPONENT                                                */
 /* Pinned 200vh track with scroll-distance driven reveal of recent works     */
 /* ========================================================================= */
-export default function Showcase({ onRevealCompleteChange }) {
+export default function Showcase({ onRevealCompleteChange, onNavigate }) {
   const pinTrackRef = useRef(null);
   const scrollProgress = useMotionValue(0);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -169,7 +169,16 @@ export default function Showcase({ onRevealCompleteChange }) {
               </p>
               <p>
                 Feel free to explore our{" "}
-                <a href="#works" className="text-[#747474] hover:text-white transition-colors duration-300 cursor-pointer">
+                <a
+                  href="/projects"
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate('works');
+                    }
+                  }}
+                  className="text-[#747474] hover:text-white transition-colors duration-300 cursor-pointer"
+                >
                   Works
                 </a>
                 , check our{" "}

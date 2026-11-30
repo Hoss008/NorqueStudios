@@ -1,0 +1,80 @@
+- generic [ref=e3]:
+  - banner:
+    - generic:
+      - generic:
+        - link "Norque Studios Home":
+          - /url: /
+      - navigation "Main Navigation":
+        - link "ABOUT":
+          - /url: /about
+          - generic:
+            - generic:
+              - generic: ABOUT
+              - generic [aria-hidden]: ABOUT
+        - link "WORKS":
+          - /url: /projects
+          - generic:
+            - generic:
+              - generic: WORKS
+              - generic [aria-hidden]: WORKS
+        - link "SERVICES":
+          - /url: /services
+          - generic:
+            - generic:
+              - generic: SERVICES
+              - generic [aria-hidden]: SERVICES
+      - generic: EGYPT, 08:37:32 PM GMT+2
+      - generic:
+        - link "CONTACT US":
+          - /url: "#contact"
+          - generic:
+            - generic:
+              - generic: CONTACT
+              - generic [aria-hidden]: CONTACT
+            - generic:
+              - generic: US
+              - generic [aria-hidden]: US
+  - main [ref=e15]:
+    - generic [ref=e408]:
+      - generic [ref=e409]:
+        - heading "WORKS" [level=1] [ref=e411]
+        - generic [ref=e412]:
+          - generic [ref=e413]:
+            - generic [ref=e414]:
+              - button "All" [ref=e415] [cursor=pointer]
+              - button "Websites" [ref=e417] [cursor=pointer]
+              - button "Branding" [ref=e418] [cursor=pointer]
+            - generic [ref=e420]:
+              - button "LIST" [ref=e421] [cursor=pointer]
+              - button "SLIDER" [ref=e422] [cursor=pointer]
+          - generic [ref=e423]: SCROLL TO SEE MORE
+      - generic [ref=e428]:
+        - generic [ref=e429] [cursor=pointer]:
+          - img "MMS ARCHITECTS™" [ref=e431]
+          - generic [ref=e432]:
+            - generic [ref=e433]: MMS ARCHITECTS™
+            - generic [ref=e435]: Italy
+        - generic [ref=e436] [cursor=pointer]:
+          - generic [ref=e437]:
+            - img "STEPHENSON®" [ref=e438]
+            - generic [ref=e439]: AWARDED
+          - generic [ref=e441]:
+            - generic [ref=e442]: STEPHENSON®
+            - generic [ref=e444]: Saudi Arabia
+        - generic [ref=e445] [cursor=pointer]:
+          - generic [ref=e446]:
+            - img "STUDIO JUZENAS®" [ref=e447]
+            - generic [ref=e448]: IN THE WORKS
+          - generic [ref=e450]:
+            - generic [ref=e451]: STUDIO JUZENAS®
+            - generic [ref=e453]: LITHUANIA
+        - generic [ref=e454] [cursor=pointer]:
+          - img "AXIS® RE" [ref=e456]
+          - generic [ref=e457]:
+            - generic [ref=e458]: AXIS® RE
+            - generic [ref=e460]: Egypt
+        - generic [ref=e461] [cursor=pointer]:
+          - img "FUSION FORM®" [ref=e463]
+          - generic [ref=e464]:
+            - generic [ref=e465]: FUSION FORM®
+            - generic [ref=e467]: Egypt

@@ -4,10 +4,6 @@
 /* Desktop styles remain 100% intact; mobile strictly max-width: 768px       */
 /* ========================================================================= */
 
-.project-cta-wrap {
-  display: none;
-}
-
 @media (max-width: 768px) {
   /* ─── 1. Page Root & Hero ─── */
   .project-page-root {

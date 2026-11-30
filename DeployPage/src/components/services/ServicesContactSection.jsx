@@ -149,9 +149,9 @@ export default function ServicesContactSection() {
 
         </div>
 
-        {/* Right Side: Replicated Contact Form (Columns 7 to 12) */}
-        <div className="services-contact-right col-span-12 lg:col-span-6 flex flex-col items-end justify-center min-h-[40.1389vw]">
-          <div className="services-contact-form-wrap w-full max-w-[46.0417vw] h-full flex flex-col justify-between">
+        {/* Right Side: Replicated Contact Form (Columns 7 to 12, aligned with header clock) */}
+        <div className="services-contact-right col-span-12 lg:col-span-6 flex flex-col items-start justify-center min-h-[40.1389vw]">
+          <div className="services-contact-form-wrap w-full h-full flex flex-col justify-between">
             <AnimatePresence mode="wait">
               {!isSubmitted ? (
                 <motion.form

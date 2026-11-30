@@ -1,0 +1,75 @@
+- generic [ref=f5e3]:
+  - banner [ref=f5e4]:
+    - generic [ref=f5e5]:
+      - link "Norque Studios Home" [ref=f5e7] [cursor=pointer]:
+        - /url: /
+      - navigation "Main Navigation" [ref=f5e18]:
+        - link "ABOUT" [ref=f5e19] [cursor=pointer]:
+          - /url: /about
+          - generic [ref=f5e21]:
+            - generic [ref=f5e22]: ABOUT
+            - generic [aria-hidden] [ref=f5e23]: ABOUT
+        - link "WORKS" [ref=f5e24] [cursor=pointer]:
+          - /url: /projects
+          - generic [ref=f5e26]:
+            - generic [ref=f5e27]: WORKS
+            - generic [aria-hidden] [ref=f5e28]: WORKS
+        - link "SERVICES" [ref=f5e29] [cursor=pointer]:
+          - /url: /services
+          - generic [ref=f5e31]:
+            - generic [ref=f5e32]: SERVICES
+            - generic [aria-hidden] [ref=f5e33]: SERVICES
+      - generic [ref=f5e34]: EGYPT, 09:06:43 PM GMT+2
+      - link "CONTACT US" [ref=f5e37] [cursor=pointer]:
+        - /url: "#contact"
+        - generic [ref=f5e38]:
+          - generic [ref=f5e39]:
+            - generic [ref=f5e40]: CONTACT
+            - generic [aria-hidden] [ref=f5e41]: CONTACT
+          - generic [ref=f5e42]:
+            - generic [ref=f5e43]: US
+            - generic [aria-hidden] [ref=f5e44]: US
+  - main [ref=f5e45]:
+    - generic [ref=f5e49]:
+      - generic [ref=f5e50]:
+        - heading "WORKS" [level=1] [ref=f5e52]
+        - generic [ref=f5e53]:
+          - generic [ref=f5e54]:
+            - generic [ref=f5e55]:
+              - button "All" [ref=f5e56] [cursor=pointer]
+              - button "Websites" [active] [ref=f5e57] [cursor=pointer]
+              - button "Branding" [ref=f5e59] [cursor=pointer]
+            - generic [ref=f5e61]:
+              - button "LIST" [ref=f5e62] [cursor=pointer]
+              - button "SLIDER" [ref=f5e63] [cursor=pointer]
+          - generic [ref=f5e64]: 2 PROJECTS
+      - generic [ref=f5e69]:
+        - generic [ref=f5e71] [cursor=pointer]:
+          - img "MMS ARCHITECTS™" [ref=f5e73]
+          - generic [ref=f5e74]:
+            - generic [ref=f5e75]: MMS ARCHITECTS™
+            - generic [ref=f5e77]: Italy
+        - generic [ref=f5e79] [cursor=pointer]:
+          - generic [ref=f5e80]:
+            - img "STEPHENSON®" [ref=f5e81]
+            - generic [ref=f5e82]: AWARDED
+          - generic [ref=f5e84]:
+            - generic [ref=f5e85]: STEPHENSON®
+            - generic [ref=f5e87]: Saudi Arabia
+        - generic [ref=f5e89] [cursor=pointer]:
+          - generic [ref=f5e90]:
+            - img "STUDIO JUZENAS®" [ref=f5e91]
+            - generic [ref=f5e92]: IN THE WORKS
+          - generic [ref=f5e94]:
+            - generic [ref=f5e95]: STUDIO JUZENAS®
+            - generic [ref=f5e97]: LITHUANIA
+        - generic [ref=f5e99] [cursor=pointer]:
+          - img "AXIS® RE" [ref=f5e101]
+          - generic [ref=f5e102]:
+            - generic [ref=f5e103]: AXIS® RE
+            - generic [ref=f5e105]: Egypt
+        - generic [ref=f5e107] [cursor=pointer]:
+          - img "FUSION FORM®" [ref=f5e109]
+          - generic [ref=f5e110]:
+            - generic [ref=f5e111]: FUSION FORM®
+            - generic [ref=f5e113]: Egypt

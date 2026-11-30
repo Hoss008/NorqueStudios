@@ -30,17 +30,51 @@ function checkIsPhone() {
 /* Natural responsive vertical feed on mobile (Figma node 22:396)           */
 /* ========================================================================= */
 
+const WORKS_CATEGORY_STORAGE_KEY = 'norque_works_active_category';
+const WORKS_VIEW_STORAGE_KEY = 'norque_works_view_mode';
+const WORKS_CATEGORIES = ['All', 'Websites', 'Branding'];
+
 export default function WorksPage({ onNavigate, onOpenCMS }) {
   const { works } = useWorksData();
 
   /* ─── Works Filter Categories: Strictly 'All', 'Websites', 'Branding' ─── */
-  const categories = ['All', 'Websites', 'Branding'];
+  const categories = WORKS_CATEGORIES;
 
-  /* ─── State Management ─── */
-  const [activeCategory, setActiveCategory] = useState('All');
-  const [viewMode, setViewMode] = useState('SLIDER'); // 'SLIDER' | 'LIST'
+  /* ─── State Management (restored across project navigation & back) ─── */
+  const [activeCategory, setActiveCategory] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem(WORKS_CATEGORY_STORAGE_KEY);
+      return WORKS_CATEGORIES.includes(saved) ? saved : 'All';
+    } catch {
+      return 'All';
+    }
+  });
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem(WORKS_VIEW_STORAGE_KEY);
+      return saved === 'LIST' || saved === 'SLIDER' ? saved : 'SLIDER';
+    } catch {
+      return 'SLIDER';
+    }
+  }); // 'SLIDER' | 'LIST'
   const [sliderX, setSliderX] = useState(0);
   const [hoveredListProject, setHoveredListProject] = useState(null);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(WORKS_CATEGORY_STORAGE_KEY, activeCategory);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, [activeCategory]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(WORKS_VIEW_STORAGE_KEY, viewMode);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, [viewMode]);
 
   const containerRef = useRef(null);
   const trackRef = useRef(null);
@@ -93,10 +127,17 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
   const [maxDrag, setMaxDrag] = useState(0);
 
   const updateBounds = () => {
-    if (!trackRef.current || !containerRef.current) return;
-    const trackWidth = trackRef.current.scrollWidth;
+    if (!containerRef.current) return;
     const containerWidth = containerRef.current.clientWidth;
-    const overflow = Math.max(0, trackWidth - containerWidth);
+    const vw = window.innerWidth;
+    const cardSlotWidth = vw * 0.247916;
+    const trailingGutter = vw * 0.008333;
+    const targetTrackWidth =
+      filteredProjects.length > 0
+        ? filteredProjects.length * cardSlotWidth - trailingGutter
+        : 0;
+    const rawOverflow = Math.max(0, targetTrackWidth - containerWidth);
+    const overflow = rawOverflow <= 2 ? 0 : rawOverflow;
     setMaxDrag(overflow);
     setSliderX((prev) => Math.max(-overflow, Math.min(0, prev)));
   };
@@ -105,12 +146,24 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
     updateBounds();
     const handleResize = () => updateBounds();
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+
+    let ro;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => updateBounds());
+      if (containerRef.current) ro.observe(containerRef.current);
+      if (trackRef.current) ro.observe(trackRef.current);
+    }
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (ro) ro.disconnect();
+    };
   }, [filteredProjects, viewMode]);
 
   /* ─── Reset / Clamp slider on category change ─── */
   useEffect(() => {
     setSliderX(0);
+    setHoveredListProject(null);
   }, [activeCategory]);
 
   /* ─── Horizontal Wheel / Trackpad Handling (Global across entire page) ─── */
@@ -131,6 +184,8 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
 
       // Prevent default page scrolling gestures
       e.preventDefault();
+
+      if (maxDragRef.current <= 0) return;
 
       // Prioritize horizontal delta if available, otherwise translate vertical scroll to horizontal
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -269,80 +324,85 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                 exit={{ opacity: 0, y: 10 }}
                 transition={{ duration: 0.4, ease: [0, 0.8, 0.2, 1] }}
                 ref={containerRef}
-                className="w-full overflow-hidden cursor-grab active:cursor-grabbing pb-[0.5vw]"
+                className={`w-full overflow-hidden pb-[0.5vw] ${maxDrag > 0 ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}
               >
                 <motion.div
                   ref={trackRef}
-                  className="flex space-x-[0.8333vw] will-change-transform"
-                  drag="x"
+                  className="flex w-max will-change-transform"
+                  drag={maxDrag > 0 ? 'x' : false}
                   dragConstraints={{ left: -maxDrag, right: 0 }}
                   dragElastic={0.06}
                   animate={{ x: sliderX }}
                   onDragEnd={(e, { offset }) => {
+                    if (maxDrag <= 0) return;
                     setSliderX((prev) => Math.max(-maxDrag, Math.min(0, prev + offset.x)));
                   }}
                   transition={{ type: 'spring', stiffness: 350, damping: 38 }}
                 >
-                  {filteredProjects.map((project, index) => (
-                    <motion.div
-                      key={`${activeCategory}-${project.id || project.title || index}`}
-                      onClick={() => handleProjectClick(project)}
-                      className="flex-shrink-0 w-[23.9583vw] group select-none cursor-pointer"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ 
-                        duration: 0.5, 
-                        delay: index * 0.06, 
-                        ease: [0, 0.8, 0.2, 1] 
-                      }}
-                    >
-                      {/* Project Image Card (345x230 ratio = 1.5 aspect, rounded-[2px]) */}
-                      <div className="relative w-full aspect-[345/230] rounded-[2px] overflow-hidden bg-[#111111] border border-white/5">
-                        <img 
-                          src={project.image} 
-                          alt={project.title}
-                          className="w-full h-full object-cover  group-hover:scale-[1]"
-                          loading="eager"
-                          draggable={false}
-                          onError={(e) => {
-                            const fallback = getFallbackImage(project.id || project.title);
-                            if (fallback && e.currentTarget.src !== fallback) {
-                              e.currentTarget.src = fallback;
-                            }
-                          }}
-                        />
+                  <AnimatePresence initial={false}>
+                    {filteredProjects.map((project, index) => (
+                      <motion.div
+                        key={project.id || project.title || index}
+                        onClick={() => handleProjectClick(project)}
+                        className="flex-shrink-0 overflow-hidden group select-none cursor-pointer"
+                        initial={{ width: '0vw', opacity: 0, scale: 0.94 }}
+                        animate={{ width: '24.7916vw', opacity: 1, scale: 1 }}
+                        exit={{ width: '0vw', opacity: 0, scale: 0.94 }}
+                        transition={{
+                          duration: 0.45,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                      >
+                        <div className="w-[23.9583vw] mr-[0.8333vw]">
+                          {/* Project Image Card (345x230 ratio = 1.5 aspect, rounded-[2px]) */}
+                          <div className="relative w-full aspect-[345/230] rounded-[2px] overflow-hidden bg-[#111111] border border-white/5">
+                            <img 
+                              src={project.image} 
+                              alt={project.title}
+                              className="w-full h-full object-cover  group-hover:scale-[1]"
+                              loading="eager"
+                              draggable={false}
+                              onError={(e) => {
+                                const fallback = getFallbackImage(project.id || project.title);
+                                if (fallback && e.currentTarget.src !== fallback) {
+                                  e.currentTarget.src = fallback;
+                                }
+                              }}
+                            />
 
-                        {/* Optional Status Badge (e.g. "IN THE WORKS" / "AWARDED") */}
-                        {project.badge && (
-                          <div 
-                            className="absolute top-[0.55vw] right-[0.55vw] rounded-[2px] px-[0.55vw] py-[0.2vw] flex items-center justify-center select-none shadow-md"
-                            style={{ backgroundColor: project.badgeBg || '#171717' }}
-                          >
-                            <span className="text-[0.5556vw] font-bold tracking-[-0.03em] text-white uppercase leading-none">
-                              {project.badge}
+                            {/* Optional Status Badge (e.g. "IN THE WORKS" / "AWARDED") */}
+                            {project.badge && (
+                              <div 
+                                className="absolute top-[0.55vw] right-[0.55vw] rounded-[2px] px-[0.55vw] py-[0.28vw] flex items-center justify-center select-none shadow-md"
+                                style={{ backgroundColor: project.badgeBg || '#171717' }}
+                              >
+                                <span className="font-beausite vertical-trim text-[0.5556vw] font-bold tracking-[-0.03em] text-white uppercase leading-none">
+                                  {project.badge}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Project Meta Footer (10px = 0.6944vw Semibold, left: title, right: location) */}
+                          <div className="w-full mt-[0.625vw] flex items-start justify-between">
+                            <div className="flex flex-col">
+                              <span className="text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-white leading-tight">
+                                {project.title}
+                              </span>
+                              {project.subtitle && (
+                                <span className="text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#747474] leading-tight mt-[0.1vw]">
+                                  {project.subtitle}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-white leading-tight text-right flex-shrink-0 ml-[1vw]">
+                              {project.location}
                             </span>
                           </div>
-                        )}
-                      </div>
-
-                      {/* Project Meta Footer (10px = 0.6944vw Semibold, left: title, right: location) */}
-                      <div className="w-full mt-[0.625vw] flex items-start justify-between">
-                        <div className="flex flex-col">
-                          <span className="text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-white leading-tight">
-                            {project.title}
-                          </span>
-                          {project.subtitle && (
-                            <span className="text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#747474] leading-tight mt-[0.1vw]">
-                              {project.subtitle}
-                            </span>
-                          )}
                         </div>
-                        <span className="text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-white leading-tight text-right flex-shrink-0 ml-[1vw]">
-                          {project.location}
-                        </span>
-                      </div>
-                    </motion.div>
-                  ))}
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
                 </motion.div>
               </motion.div>
             )}
@@ -367,59 +427,66 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                 </div>
 
                 {/* List Rows */}
-                <div className="w-full divide-y divide-white/5">
-                  {filteredProjects.map((project, idx) => (
-                    <motion.div
-                      key={`${activeCategory}-${project.id || project.title || idx}`}
-                      onClick={() => handleProjectClick(project)}
-                      onMouseEnter={() => setHoveredListProject(project)}
-                      onMouseLeave={() => setHoveredListProject(null)}
-                      className="group w-full grid grid-cols-12 items-center py-[0.9vw] transition-colors duration-200 hover:bg-white/[0.02] cursor-pointer"
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.35, delay: idx * 0.04 }}
-                    >
-                      {/* Column 1: Index Number */}
-                      <div className="col-span-1 text-[0.6944vw] font-mono text-[#6f6f6f] group-hover:text-white transition-colors">
-                        {String(idx + 1).padStart(2, '0')}
-                      </div>
+                <div className="w-full">
+                  <AnimatePresence initial={false}>
+                    {filteredProjects.map((project, idx) => (
+                      <motion.div
+                        key={project.id || project.title || idx}
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div
+                          onClick={() => handleProjectClick(project)}
+                          onMouseEnter={() => setHoveredListProject(project)}
+                          onMouseLeave={() => setHoveredListProject(null)}
+                          className="group w-full grid grid-cols-12 items-center py-[0.9vw] border-b border-white/5 transition-colors duration-200 hover:bg-white/[0.02] cursor-pointer"
+                        >
+                          {/* Column 1: Index Number */}
+                          <div className="col-span-1 text-[0.6944vw] font-mono text-[#6f6f6f] group-hover:text-white transition-colors">
+                            {String(idx + 1).padStart(2, '0')}
+                          </div>
 
-                      {/* Column 2: Title & Badges */}
-                      <div className="col-span-5 flex items-center space-x-[0.8vw]">
-                        <span className="text-[0.9722vw] font-semibold tracking-[-0.03em] uppercase text-white group-hover:translate-x-[0.3vw] transition-transform duration-200">
-                          {project.title}
-                        </span>
-                        {project.badge && (
-                          <span 
-                            className="text-[0.4861vw] font-bold tracking-[-0.03em] uppercase px-[0.4vw] py-[0.1vw] rounded-[2px] text-white"
-                            style={{ backgroundColor: project.badgeBg || '#171717' }}
-                          >
-                            {project.badge}
-                          </span>
-                        )}
-                        {project.subtitle && (
-                          <span className="text-[0.6944vw] font-normal text-[#747474] tracking-[-0.03em]">
-                            ({project.subtitle})
-                          </span>
-                        )}
-                      </div>
+                          {/* Column 2: Title & Badges */}
+                          <div className="col-span-5 flex items-center space-x-[0.8vw]">
+                            <span className="text-[0.9722vw] font-semibold tracking-[-0.03em] uppercase text-white group-hover:translate-x-[0.3vw] transition-transform duration-200">
+                              {project.title}
+                            </span>
+                            {project.badge && (
+                              <span 
+                                className="inline-flex items-center justify-center font-beausite text-[0.4861vw] font-bold tracking-[-0.03em] uppercase leading-none px-[0.4vw] py-[0.22vw] rounded-[2px] text-white"
+                                style={{ backgroundColor: project.badgeBg || '#171717' }}
+                              >
+                                <span className="vertical-trim leading-none">{project.badge}</span>
+                              </span>
+                            )}
+                            {project.subtitle && (
+                              <span className="text-[0.6944vw] font-normal text-[#747474] tracking-[-0.03em]">
+                                ({project.subtitle})
+                              </span>
+                            )}
+                          </div>
 
-                      {/* Column 3: Category */}
-                      <div className="col-span-3 text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#6f6f6f] group-hover:text-white transition-colors">
-                        {project.category}
-                      </div>
+                          {/* Column 3: Category */}
+                          <div className="col-span-3 text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#6f6f6f] group-hover:text-white transition-colors">
+                            {project.category}
+                          </div>
 
-                      {/* Column 4: Location */}
-                      <div className="col-span-2 text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-[#6f6f6f] group-hover:text-white transition-colors">
-                        {project.location}
-                      </div>
+                          {/* Column 4: Location */}
+                          <div className="col-span-2 text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-[#6f6f6f] group-hover:text-white transition-colors">
+                            {project.location}
+                          </div>
 
-                      {/* Column 5: Year */}
-                      <div className="col-span-1 text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#6f6f6f] group-hover:text-white transition-colors text-right">
-                        {project.year}
-                      </div>
-                    </motion.div>
-                  ))}
+                          {/* Column 5: Year */}
+                          <div className="col-span-1 text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#6f6f6f] group-hover:text-white transition-colors text-right">
+                            {project.year}
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
                 </div>
               </motion.div>
             )}
@@ -459,7 +526,7 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                         className="works-mobile-badge absolute top-[9px] right-[9px] rounded-[2px] px-[8px] py-[5px] flex items-center justify-center select-none shadow-md z-10"
                         style={{ backgroundColor: project.badgeBg || (project.badge.toUpperCase() === 'AWARDED' ? '#a87f2f' : '#171717') }}
                       >
-                        <span className="text-[10px] font-bold tracking-[-0.3px] text-white uppercase leading-none">
+                        <span className="font-beausite vertical-trim text-[10px] font-bold tracking-[-0.3px] text-white uppercase leading-none">
                           {project.badge}
                         </span>
                       </div>

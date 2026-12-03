@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useWorksData, compressImage } from '../data/worksStore';
-import mmsFallback from '../assets/project-mms.png';
-import juzenasFallback from '../assets/project-studio-juzenas.png';
-import axisFallback from '../assets/project-axis.png';
-import fusionFallback from '../assets/project-fusion-form.png';
+import mmsFallback from '../assets/works/project-mms.png';
+import juzenasFallback from '../assets/works/project-studio-juzenas.png';
+import axisFallback from '../assets/works/project-axis.png';
+import fusionFallback from '../assets/works/project-fusion-form.png';
 
 function getFallbackImage(titleOrId) {
   const t = (titleOrId || '').toLowerCase();

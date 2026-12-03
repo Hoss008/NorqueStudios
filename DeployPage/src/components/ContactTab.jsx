@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
-const PITCH_DECK_URL = `${base}NORQUE%20STUDIOS%20-%20Pitch%20Deck.pdf`;
+const PITCH_DECK_URL = `${base}downloads/norque-studios-pitch-deck.pdf`;
 const PITCH_DECK_FILENAME = 'NORQUE STUDIOS - Pitch Deck.pdf';
 
 import { useContactForm } from '../hooks/useContactForm';

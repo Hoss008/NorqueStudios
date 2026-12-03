@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { logoPaths } from './logoPaths';
-import heroBackgroundVideo from '../assets/hero-background.mp4';
-import heroPoster from '../assets/hero-poster.jpg';
+import heroBackgroundVideo from '../assets/home/hero-background.mp4';
+import heroPoster from '../assets/home/hero-poster.jpg';
 
 /* ========================================================================= */
 /* HERO SECTION COMPONENT                                                    */

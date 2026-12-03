@@ -4,7 +4,7 @@ import DoneByHumansLogo from './DoneByHumansLogo';
 import DoneByHumansMobileLogo from './DoneByHumansMobileLogo';
 import NorqueCircleLogo from './NorqueCircleLogo';
 import MaskedWordStagger from './MaskedWordStagger';
-import doneByHumansBg from '../assets/done-by-humans-bg.webp';
+import doneByHumansBg from '../assets/home/done-by-humans-bg.webp';
 
 /* ========================================================================= */
 /* DONE BY HUMANS SECTION COMPONENT                                          */

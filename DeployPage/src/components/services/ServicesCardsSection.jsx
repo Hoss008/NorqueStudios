@@ -5,7 +5,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-const CARD_IMAGE = `${base}images/services/bef77eb0ee5df99230996515e2cc1941c59c92e0.png`;
+const CARD_IMAGE = `${base}images/services/experience-card.png`;
 
 const EXPERIENCE_CARDS = [
   {
@@ -13,6 +13,7 @@ const EXPERIENCE_CARDS = [
     title: 'Always in the loop',
     subtitle: "You shouldn't have to ask what's happening.",
     image: CARD_IMAGE,
+    video: encodeURI(`${base}videos/services/experience/01-always-in-the-loop.webm`),
     description:
       "Regular project updates keep you informed about recent progress, completed milestones, ongoing tasks, and what's coming next."
   },
@@ -21,6 +22,7 @@ const EXPERIENCE_CARDS = [
     title: 'Clarity in every decision',
     subtitle: 'No guessing. No unnecessary back and forth.',
     image: CARD_IMAGE,
+    video: `${base}videos/services/experience/02-clarity-in-every-decision.webm`,
     description:
       "Every important decision is supported by context, reasoning, and a clear direction. You'll understand not only what we're doing, but why we're doing it."
   },
@@ -256,15 +258,30 @@ export default function ServicesCardsSection() {
               <div
                 key={card.id}
                 onClick={() => handleCardClick(idx)}
-                className="services-card-item relative w-[32.8vw] h-[22.2vw] rounded-[0.278vw] overflow-hidden flex-shrink-0 cursor-pointer shadow-2xl bg-[#141414]"
+                className="services-card-item relative w-[32.8vw] h-[22.2vw] rounded-[0.278vw] overflow-hidden flex-shrink-0 cursor-pointer shadow-2xl bg-[#0B0B0B]"
               >
                 {/* Card Background Image (Dimmed) */}
-                <img
-                  src={card.image}
-                  alt={card.title}
-                  style={{ opacity: CARD_BG_OPACITY }}
-                  className="w-full h-full object-cover object-top select-none pointer-events-none"
-                />
+                {card.video ? (
+                  <video
+                    src={card.video}
+                    poster={card.image}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    ref={(el) => { if (el) el.muted = true; }}
+                    style={{ opacity: CARD_BG_OPACITY }}
+                    className="w-full h-full object-cover object-top select-none pointer-events-none"
+                  />
+                ) : (
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    style={{ opacity: CARD_BG_OPACITY }}
+                    className="w-full h-full object-cover object-top select-none pointer-events-none"
+                  />
+                )}
 
                 {/* Card Bottom-Left Title & Subtitle */}
                 <div className="absolute bottom-[1.5vw] left-[1.5vw] right-[1.5vw] z-10 pointer-events-none max-md:p-[20px] max-md:bottom-0 max-md:left-0 max-md:right-0">

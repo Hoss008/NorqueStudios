@@ -1,9 +1,9 @@
 import React from 'react';
 import InteractiveInfiniteCarousel from '../InteractiveInfiniteCarousel';
-import doneByHumansVideo from '../../assets/about-news/content-01-done-by-humans.webm';
-import btsTheStudioCollabVideo from '../../assets/about-news/content-02-bts-the-studio-collab.webm';
-import btsEngineeredCodeVideo from '../../assets/about-news/content-03-bts-engineered-code.webm';
-import socialMediaDevelopmentGif from '../../assets/about-news/content-04-social-media-development.gif';
+import doneByHumansVideo from '../../assets/about/news/content-01-done-by-humans.webm';
+import btsTheStudioCollabVideo from '../../assets/about/news/content-02-bts-the-studio-collab.webm';
+import btsEngineeredCodeVideo from '../../assets/about/news/content-03-bts-engineered-code.webm';
+import socialMediaDevelopmentGif from '../../assets/about/news/content-04-social-media-development.gif';
 
 /* ========================================================================= */
 /* ABOUT NEWS SECTION                                                        */

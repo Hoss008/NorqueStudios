@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useWorksData } from '../data/worksStore';
-import mmsFallback from '../assets/project-mms.png';
-import juzenasFallback from '../assets/project-studio-juzenas.png';
-import axisFallback from '../assets/project-axis.png';
-import fusionFallback from '../assets/project-fusion-form.png';
+import mmsFallback from '../assets/works/project-mms.png';
+import juzenasFallback from '../assets/works/project-studio-juzenas.png';
+import axisFallback from '../assets/works/project-axis.png';
+import fusionFallback from '../assets/works/project-fusion-form.png';
 
 const STAGGER_DURATION = 0.38;
 const STAGGER_EASE_OUT = [0, 0.8, 0.2, 1];

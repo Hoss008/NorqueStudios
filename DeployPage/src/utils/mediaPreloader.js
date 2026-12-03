@@ -8,10 +8,10 @@
 
 // Eagerly glob all project assets so URLs are resolved by Vite
 const projectAssets = import.meta.glob('../assets/projects/**/*.{webp,png,jpg,jpeg}', { eager: true, import: 'default' });
-const showcaseAssets = import.meta.glob('../assets/showcase/*.webp', { eager: true, import: 'default' });
-const newsAssets = import.meta.glob('../assets/news/*.{gif,png,jpg,webp}', { eager: true, import: 'default' });
-const aboutNewsAssets = import.meta.glob('../assets/about-news/*.{webm,gif,png,jpg,webp}', { eager: true, import: 'default' });
-const rootAssets = import.meta.glob('../assets/*.{mp4,webm,jpg,png,webp}', { eager: true, import: 'default' });
+const showcaseAssets = import.meta.glob('../assets/home/showcase/*.webp', { eager: true, import: 'default' });
+const newsAssets = import.meta.glob('../assets/home/news/*.{gif,png,jpg,webp}', { eager: true, import: 'default' });
+const aboutNewsAssets = import.meta.glob('../assets/about/news/*.{webm,gif,png,jpg,webp}', { eager: true, import: 'default' });
+const rootAssets = import.meta.glob('../assets/{home,works}/*.{mp4,webm,jpg,png,webp}', { eager: true, import: 'default' });
 
 function getPublicUrl(path) {
   const cleanPath = path.startsWith('/') ? path.slice(1) : path;
@@ -152,28 +152,19 @@ export function getAssetsForPage(page) {
 
     case 'services': {
       const publicServices = [
-        'images/services/workFlow/01.png',
-        'images/services/workFlow/02.png',
-        'images/services/workFlow/03.png',
-        'images/services/workFlow/04.png',
-        'images/services/workFlow/05.png',
-        'images/services/bef77eb0ee5df99230996515e2cc1941c59c92e0.png',
-        'images/services/2c8f280d0dfe389dee8c6c402c0e37c610f7f335.png',
-        'images/services/ee1003dbc63d96edd88458b92a40280bb45f11a0.png',
+        'images/services/workflow/01.png',
+        'images/services/workflow/02.png',
+        'images/services/workflow/03.png',
+        'images/services/workflow/04.png',
+        'images/services/workflow/05.png',
+        'images/services/experience-card.png',
+        'images/services/pitch-deck-preview.png',
       ];
       publicServices.forEach((p) => images.push(getPublicUrl(p)));
       break;
     }
 
     case 'works': {
-      const publicWorks = [
-        'images/works/mms-architects.png',
-        'images/works/axis-consultancy.png',
-        'images/works/stephenson.webp',
-        'images/works/fusion-form.png',
-        'images/works/studio-juzenas.png',
-      ];
-      publicWorks.forEach((p) => images.push(getPublicUrl(p)));
       Object.entries(rootAssets).forEach(([k, v]) => {
         if (k.includes('project-')) images.push(v);
       });

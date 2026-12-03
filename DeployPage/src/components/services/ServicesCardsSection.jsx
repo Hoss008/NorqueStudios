@@ -22,6 +22,7 @@ const EXPERIENCE_CARDS = [
     title: 'Clarity in every decision',
     subtitle: 'No guessing. No unnecessary back and forth.',
     image: CARD_IMAGE,
+    video: `${base}videos/services/experience/02-clarity-in-every-decision.webm`,
     description:
       "Every important decision is supported by context, reasoning, and a clear direction. You'll understand not only what we're doing, but why we're doing it."
   },
@@ -257,7 +258,7 @@ export default function ServicesCardsSection() {
               <div
                 key={card.id}
                 onClick={() => handleCardClick(idx)}
-                className="services-card-item relative w-[32.8vw] h-[22.2vw] rounded-[0.278vw] overflow-hidden flex-shrink-0 cursor-pointer shadow-2xl bg-[#141414]"
+                className="services-card-item relative w-[32.8vw] h-[22.2vw] rounded-[0.278vw] overflow-hidden flex-shrink-0 cursor-pointer shadow-2xl bg-[#0B0B0B]"
               >
                 {/* Card Background Image (Dimmed) */}
                 {card.video ? (

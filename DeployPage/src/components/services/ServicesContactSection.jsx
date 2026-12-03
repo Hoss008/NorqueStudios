@@ -10,7 +10,7 @@ import './ServicesMobile.css';
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
-const PITCH_DECK_URL = `${base}NORQUE%20STUDIOS%20-%20Pitch%20Deck.pdf`;
+const PITCH_DECK_URL = `${base}downloads/norque-studios-pitch-deck.pdf`;
 const PITCH_DECK_FILENAME = 'NORQUE STUDIOS - Pitch Deck.pdf';
 
 export default function ServicesContactSection() {
@@ -73,7 +73,7 @@ export default function ServicesContactSection() {
           >
             {/* Card Background Image & Dark Overlay */}
             <img
-              src="/images/services/ee1003dbc63d96edd88458b92a40280bb45f11a0.png"
+              src={`${base}images/services/pitch-deck-preview.png`}
               alt="Norque Pitch Deck Preview"
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />

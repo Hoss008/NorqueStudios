@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
 import MaskedWordStagger from './MaskedWordStagger';
 
-const showcaseModules = import.meta.glob('../assets/showcase/*.webp', { eager: true, import: 'default' });
+const showcaseModules = import.meta.glob('../assets/home/showcase/*.webp', { eager: true, import: 'default' });
 const SHOWCASE_IMAGES = Object.keys(showcaseModules)
   .sort()
   .map((k) => showcaseModules[k]);

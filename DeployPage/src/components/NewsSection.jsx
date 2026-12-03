@@ -1,9 +1,9 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import studioJuzenasWebsiteGif from '../assets/news/Studio-Juzenas-Website.gif';
-import modishStudioGif from '../assets/news/Modish-Studio.gif';
-import studioJuzenasBrandingImg from '../assets/news/Studio-Juzenas-Branding.png';
-import stephensonFeatureGif from '../assets/news/STEPHENSON-Feature.gif';
+import studioJuzenasWebsiteGif from '../assets/home/news/Studio-Juzenas-Website.gif';
+import modishStudioGif from '../assets/home/news/Modish-Studio.gif';
+import studioJuzenasBrandingImg from '../assets/home/news/Studio-Juzenas-Branding.png';
+import stephensonFeatureGif from '../assets/home/news/STEPHENSON-Feature.gif';
 
 /* ========================================================================= */
 /* NEWS SECTION COMPONENT ("WHAT’S HAPPENING NOW")                           */

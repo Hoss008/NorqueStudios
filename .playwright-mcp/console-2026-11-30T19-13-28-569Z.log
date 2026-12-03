@@ -1,4 +1,0 @@
-[     209ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:3000/node_modules/.vite/deps/chunk-KDCVS43I.js?v=c82c6f3b:21609
-[     304ms] [INFO] Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113 @ http://localhost:3000/about:1
-[     394ms] [ERROR] Failed to load resource: net::ERR_CACHE_OPERATION_NOT_SUPPORTED @ http://localhost:3000/src/assets/about-news/content-01-done-by-humans.webm:1
-[     395ms] [ERROR] Failed to load resource: net::ERR_CACHE_READ_FAILURE @ http://localhost:3000/src/assets/about-news/content-03-bts-engineered-code.webm:1

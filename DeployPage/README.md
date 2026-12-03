@@ -44,12 +44,18 @@ For complete technical specifications, component workflows, sound physics, and d
 ```
 norque-studios/
 ├── docs/                        # AI & Developer Handover Documentation
-├── public/                      # Static assets (audio SFX & About photos)
-│   ├── audio/
-│   └── images/about/
+├── public/                      # Files served as-is (referenced by URL in code)
+│   ├── downloads/               # norque-studios-pitch-deck.pdf
+│   ├── images/about/            # Founder & team photos, About intro image
+│   ├── images/services/         # experience-card.png, pitch-deck-preview.png, workflow/01–05.png
+│   └── videos/services/experience/  # "Designed to feel effortless" card videos (01-always-in-the-loop.webm, …)
 ├── src/
-│   ├── assets/                  # Brand vectors, video, case study media, Beausite fonts
-│   │   └── fonts/
+│   ├── assets/                  # Media bundled by Vite (imported in code)
+│   │   ├── fonts/               # Beausite Classic (weights in use only)
+│   │   ├── home/                # hero video + poster, done-by-humans bg, showcase/, news/
+│   │   ├── about/news/          # "What happened lately" videos & gif
+│   │   ├── works/               # Fallback thumbnails for Works cards
+│   │   └── projects/            # Case-study galleries: axis/, fusion/, mms/, stephenson/
 │   ├── components/              # Modular UI components
 │   │   ├── about/               # About page sub-components (Hero, Team, News)
 │   │   ├── AboutPage.jsx        # About view

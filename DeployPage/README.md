@@ -47,7 +47,7 @@ norque-studios/
 ├── public/                      # Files served as-is (referenced by URL in code)
 │   ├── downloads/               # norque-studios-pitch-deck.pdf
 │   ├── images/about/            # Founder & team photos, About intro image
-│   ├── images/services/         # experience-card.png, pitch-deck-preview.png, workflow/01–05.png
+│   ├── images/services/         # experience-card.png, pitch-deck-preview.png, workFlow/01–05.png
 │   └── videos/services/experience/  # "Designed to feel effortless" card videos (01-always-in-the-loop.webm, …)
 ├── src/
 │   ├── assets/                  # Media bundled by Vite (imported in code)

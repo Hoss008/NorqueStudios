@@ -13,7 +13,7 @@ const EXPERIENCE_CARDS = [
     title: 'Always in the loop',
     subtitle: "You shouldn't have to ask what's happening.",
     image: CARD_IMAGE,
-    video: encodeURI(`${base}videos/services/experience/01-always-in-the-loop.webm`),
+    video: `${base}videos/services/experience/01-always-in-the-loop`,
     description:
       "Regular project updates keep you informed about recent progress, completed milestones, ongoing tasks, and what's coming next."
   },
@@ -22,7 +22,7 @@ const EXPERIENCE_CARDS = [
     title: 'Clarity in every decision',
     subtitle: 'No guessing. No unnecessary back and forth.',
     image: CARD_IMAGE,
-    video: `${base}videos/services/experience/02-clarity-in-every-decision.webm`,
+    video: `${base}videos/services/experience/02-clarity-in-every-decision`,
     description:
       "Every important decision is supported by context, reasoning, and a clear direction. You'll understand not only what we're doing, but why we're doing it."
   },
@@ -31,16 +31,17 @@ const EXPERIENCE_CARDS = [
     title: 'Nothing gets lost in translation',
     subtitle: 'From the first conversation to the final handover.',
     image: CARD_IMAGE,
+    video: `${base}videos/services/experience/03-nothing-gets-lost-in-translation`,
     description:
       'Files, decisions, updates, and project materials are organized and accessible, so everything stays connected throughout the journey.'
   },
   {
-    id: 'built-to-move-forward',
-    title: 'Built to move forward',
-    subtitle: "The relationship doesn't end at delivery.",
+    id: '"Yours to keep"',
+    title: '"Yours to keep"',
+    subtitle: "We stay because you want us to",
     image: CARD_IMAGE,
-    description:
-      "We make sure you have what you need to take things further, with the right files, documentation, and guidance to make the most of what we've created together."
+    video: `${base}videos/services/experience/04-yours-to-keep`,    description:
+      "We design for longevity, not the moment. With timeless assets and clear guidelines in hand, you can keep your brand consistent on your own, without relying on us. Long after launch, we check in, support you, and stay a call away."
   }
 ];
 
@@ -263,7 +264,6 @@ export default function ServicesCardsSection() {
                 {/* Card Background Image (Dimmed) */}
                 {card.video ? (
                   <video
-                    src={card.video}
                     poster={card.image}
                     autoPlay
                     muted
@@ -271,9 +271,16 @@ export default function ServicesCardsSection() {
                     playsInline
                     preload="auto"
                     ref={(el) => { if (el) el.muted = true; }}
+                    // Safety net: some phone browsers (iOS Safari) ignore `loop`, so restart manually
+                    onEnded={(e) => {
+                      e.currentTarget.currentTime = 0;
+                      e.currentTarget.play().catch(() => {});
+                    }}
                     style={{ opacity: CARD_BG_OPACITY }}
                     className="w-full h-full object-cover object-top select-none pointer-events-none"
-                  />
+                  >
+                    <source src={`${card.video}.webm`} type="video/webm" />
+                  </video>
                 ) : (
                   <img
                     src={card.image}

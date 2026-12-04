@@ -107,6 +107,11 @@ export default function AboutNews() {
                         el.play().catch(() => {});
                       }
                     }}
+                    // Safety net: some phone browsers (iOS Safari) ignore `loop` on WebM, so restart manually
+                    onEnded={(e) => {
+                      e.currentTarget.currentTime = 0;
+                      e.currentTarget.play().catch(() => {});
+                    }}
                     className="w-full h-full object-cover select-none pointer-events-none"
                   />
                 ) : (

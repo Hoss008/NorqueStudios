@@ -152,11 +152,11 @@ export function getAssetsForPage(page) {
 
     case 'services': {
       const publicServices = [
-        'images/services/workflow/01.png',
-        'images/services/workflow/02.png',
-        'images/services/workflow/03.png',
-        'images/services/workflow/04.png',
-        'images/services/workflow/05.png',
+        'images/services/workFlow/01.png',
+        'images/services/workFlow/02.png',
+        'images/services/workFlow/03.png',
+        'images/services/workFlow/04.png',
+        'images/services/workFlow/05.png',
         'images/services/experience-card.png',
         'images/services/pitch-deck-preview.png',
       ];

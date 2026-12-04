@@ -26,8 +26,8 @@ const WORKFLOW_STEPS = [
       "the challenges you're trying to solve. This is where questions",
       'become clarity and ideas start finding direction.'
     ],
-    media: `${base}images/services/workflow/01.png`,
-    bg: `${base}images/services/workflow/01.png`
+    media: `${base}images/services/workFlow/01.png`,
+    bg: `${base}images/services/workFlow/01.png`
   },
   {
     number: '(02)',
@@ -38,8 +38,8 @@ const WORKFLOW_STEPS = [
       'creative direction, project scope, priorities, and the foundation',
       'that will guide every decision ahead.'
     ],
-    media: `${base}images/services/workflow/02.png`,
-    bg: `${base}images/services/workflow/02.png`
+    media: `${base}images/services/workFlow/02.png`,
+    bg: `${base}images/services/workFlow/02.png`
   },
   {
     number: '(03)',
@@ -50,8 +50,8 @@ const WORKFLOW_STEPS = [
       'systems. We explore, experiment, refine, and challenge the',
       'obvious until everything starts making sense.'
     ],
-    media: `${base}images/services/workflow/03.png`,
-    bg: `${base}images/services/workflow/03.png`
+    media: `${base}images/services/workFlow/03.png`,
+    bg: `${base}images/services/workFlow/03.png`
   },
   {
     number: '(04)',
@@ -62,8 +62,8 @@ const WORKFLOW_STEPS = [
       'development and implementation, making sure every detail',
       'performs as beautifully as it presents itself.'
     ],
-    media: `${base}images/services/workflow/04.png`,
-    bg: `${base}images/services/workflow/04.png`
+    media: `${base}images/services/workFlow/04.png`,
+    bg: `${base}images/services/workFlow/04.png`
   },
   {
     number: '(05)',
@@ -74,8 +74,8 @@ const WORKFLOW_STEPS = [
       "The result is more than a completed project; it's a foundation",
       'your business can continue building on.'
     ],
-    media: `${base}images/services/workflow/05.png`,
-    bg: `${base}images/services/workflow/05.png`
+    media: `${base}images/services/workFlow/05.png`,
+    bg: `${base}images/services/workFlow/05.png`
   }
 ];
 

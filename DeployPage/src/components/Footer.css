@@ -1,0 +1,36 @@
+/* ========================================================================= */
+/* FOOTER — MOBILE OVERRIDES                                                 */
+/* Lives next to Footer.jsx so it applies on every page that shows the footer */
+/* ========================================================================= */
+
+@media (max-width: 768px) {
+  /* Footer content is no longer stretched to fill a full screen once the magnet field is gone */
+  .about-footer-section {
+    min-height: 0 !important;
+  }
+
+  .about-footer-callout {
+    margin-bottom: 4rem !important;
+  }
+
+  /* Link rows were sized in vw (≈3px on a phone). Give them readable, tappable sizes. */
+  .about-footer-nav {
+    font-size: 14px !important;
+    column-gap: 1.25rem !important;
+    row-gap: 0.75rem !important;
+  }
+
+  .about-footer-nav a {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+
+  .about-footer-legal-link {
+    font-size: 12px !important;
+  }
+
+  .about-footer-copyright {
+    font-size: 12px !important;
+    text-align: left !important;
+  }
+}

@@ -270,7 +270,7 @@ export default function InteractiveInfiniteCarousel({
         >
           {items.map((item, idx) => (
             <React.Fragment key={`t0-${idx}`}>
-              {renderItem(item, idx, hasDraggedRef)}
+              {renderItem(item, idx, hasDraggedRef, 0)}
             </React.Fragment>
           ))}
         </div>
@@ -282,7 +282,7 @@ export default function InteractiveInfiniteCarousel({
         >
           {items.map((item, idx) => (
             <React.Fragment key={`t1-${idx}`}>
-              {renderItem(item, idx, hasDraggedRef)}
+              {renderItem(item, idx, hasDraggedRef, 1)}
             </React.Fragment>
           ))}
         </div>
@@ -294,7 +294,7 @@ export default function InteractiveInfiniteCarousel({
         >
           {items.map((item, idx) => (
             <React.Fragment key={`t2-${idx}`}>
-              {renderItem(item, idx, hasDraggedRef)}
+              {renderItem(item, idx, hasDraggedRef, 2)}
             </React.Fragment>
           ))}
         </div>
@@ -306,7 +306,7 @@ export default function InteractiveInfiniteCarousel({
         >
           {items.map((item, idx) => (
             <React.Fragment key={`t3-${idx}`}>
-              {renderItem(item, idx, hasDraggedRef)}
+              {renderItem(item, idx, hasDraggedRef, 3)}
             </React.Fragment>
           ))}
         </div>
@@ -318,7 +318,7 @@ export default function InteractiveInfiniteCarousel({
         >
           {items.map((item, idx) => (
             <React.Fragment key={`t4-${idx}`}>
-              {renderItem(item, idx, hasDraggedRef)}
+              {renderItem(item, idx, hasDraggedRef, 4)}
             </React.Fragment>
           ))}
         </div>

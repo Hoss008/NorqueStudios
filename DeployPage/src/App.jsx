@@ -612,6 +612,14 @@ export default function App() {
     };
   }, []);
 
+  // Lets a scroll-locked section (e.g. the Services workflow on phones) show/hide the navbar,
+  // since the page itself isn't scrolling there to trigger the normal scroll-direction logic
+  useEffect(() => {
+    const onNavVisibility = (e) => setIsNavScrollVisible(!!e.detail?.visible);
+    window.addEventListener('norque:nav-visibility', onNavVisibility);
+    return () => window.removeEventListener('norque:nav-visibility', onNavVisibility);
+  }, []);
+
   // Handle pending scroll target after page navigation completes
   useEffect(() => {
     if (pendingSection) {

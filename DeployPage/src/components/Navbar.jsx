@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import CompactLogo from './CompactLogo';
 
 /* ========================================================================= */
@@ -62,6 +62,16 @@ function StaggeredNavButton({ label, href, onClick, hasUnderline = false }) {
     </a>
   );
 }
+
+const MENU_EASE = [0, 0.8, 0.2, 1];
+
+const MOBILE_MENU_ITEMS = [
+  { label: 'HOME', href: '/', page: 'home' },
+  { label: 'ABOUT', href: '/about', page: 'about' },
+  { label: 'WORKS', href: '/projects', page: 'works' },
+  { label: 'SERVICES', href: '/services', page: 'services' },
+  { label: 'CONTACT US', href: '#contact', page: 'contact' },
+];
 
 /* ========================================================================= */
 /* NAVBAR COMPONENT                                                          */
@@ -128,6 +138,18 @@ export default function Navbar({
     const interval = setInterval(updateClock, 1000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleMobileMenuItem = (item) => {
+    if (item.page === 'contact') {
+      if (onOpenContact) {
+        onOpenContact();
+      } else if (onNavigate) {
+        onNavigate(activePage, 'contact');
+      }
+      return;
+    }
+    if (onNavigate) onNavigate(item.page);
+  };
 
   /* ─── Transition & Entrance Configurations ─── */
   const isProjectPage = activePage === 'project-mms' || activePage === 'project-axis' || activePage === 'project-stephenson' || activePage === 'project-fusion-form';
@@ -264,68 +286,58 @@ export default function Navbar({
       </motion.header>
 
       {/* ─── Mobile Menu Drawer / Overlay ─── */}
-      {isMobileMenuOpen && (
-        <div 
-          className="fixed inset-0 z-30 bg-black/95 backdrop-blur-xl flex flex-col justify-between p-6 pt-24 md:hidden font-beausite select-none"
-          onClick={() => setIsMobileMenuOpen(false)}
-        >
-          <div className="flex flex-col space-y-6">
-            <a 
-              href="/about"
-              onClick={(e) => {
-                e.preventDefault();
-                setIsMobileMenuOpen(false);
-                if (onNavigate) onNavigate('about');
-              }}
-              className={`text-[28px] font-bold tracking-[-0.03em] uppercase ${activePage === 'about' ? 'text-white border-b-2 border-white pb-1 inline-block w-fit' : 'text-white/60'}`}
-            >
-              ABOUT
-            </a>
-            <a 
-              href="/projects"
-              onClick={(e) => {
-                e.preventDefault();
-                setIsMobileMenuOpen(false);
-                if (onNavigate) onNavigate('works');
-              }}
-              className={`text-[28px] font-bold tracking-[-0.03em] uppercase ${activePage === 'works' ? 'text-white border-b-2 border-white pb-1 inline-block w-fit' : 'text-white/60'}`}
-            >
-              WORKS
-            </a>
-            <a 
-              href="/services"
-              onClick={(e) => {
-                e.preventDefault();
-                setIsMobileMenuOpen(false);
-                if (onNavigate) onNavigate('services');
-              }}
-              className={`text-[28px] font-bold tracking-[-0.03em] uppercase ${activePage === 'services' ? 'text-white border-b-2 border-white pb-1 inline-block w-fit' : 'text-white/60'}`}
-            >
-              SERVICES
-            </a>
-            <a 
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                setIsMobileMenuOpen(false);
-                if (onOpenContact) {
-                  onOpenContact();
-                } else if (onNavigate) {
-                  onNavigate(activePage, 'contact');
-                }
-              }}
-              className="text-[28px] font-bold tracking-[-0.03em] uppercase text-white/60 hover:text-white"
-            >
-              CONTACT US
-            </a>
-          </div>
+      {/* Same motion language as the rest of the site: masked lines rise with the 0.7s ease and a short stagger */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            key="mobile-menu"
+            className="fixed inset-0 z-30 bg-black/95 backdrop-blur-xl flex flex-col justify-between p-6 pt-24 md:hidden font-beausite select-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.45, ease: MENU_EASE, delay: 0.2 } }}
+            transition={{ duration: 0.4, ease: MENU_EASE }}
+            onClick={() => setIsMobileMenuOpen(false)}
+          >
+            <div className="flex flex-col space-y-6">
+              {MOBILE_MENU_ITEMS.map((item, i) => (
+                <div key={item.label} className="overflow-hidden w-fit pb-1 -mb-1">
+                  <motion.a
+                    href={item.href}
+                    initial={{ y: '105%' }}
+                    animate={{ y: '0%', transition: { duration: 0.7, ease: MENU_EASE, delay: 0.1 + i * 0.08 } }}
+                    exit={{ y: '105%', transition: { duration: 0.5, ease: MENU_EASE, delay: i * 0.05 } }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsMobileMenuOpen(false);
+                      handleMobileMenuItem(item);
+                    }}
+                    className={`block text-[28px] font-bold tracking-[-0.03em] uppercase ${
+                      item.page === activePage ? 'text-white border-b-2 border-white pb-1 w-fit' : 'text-white/60'
+                    }`}
+                  >
+                    {item.label}
+                  </motion.a>
+                </div>
+              ))}
+            </div>
 
-          <div className="flex justify-between items-center text-[12px] text-white/60 tracking-[-0.03em]">
-            <span>NORQUE STUDIOS™</span>
-            <span>{egyptTime || 'EGYPT, 03:48:10 PM GMT'}</span>
-          </div>
-        </div>
-      )}
+            <div className="flex justify-between items-center text-[12px] text-white/60 tracking-[-0.03em]">
+              {['NORQUE STUDIOS™', egyptTime || 'EGYPT, 03:48:10 PM GMT'].map((text, i) => (
+                <div key={i} className="overflow-hidden">
+                  <motion.span
+                    className="block"
+                    initial={{ y: '105%' }}
+                    animate={{ y: '0%', transition: { duration: 0.7, ease: MENU_EASE, delay: 0.1 + (MOBILE_MENU_ITEMS.length + i) * 0.08 } }}
+                    exit={{ y: '105%', transition: { duration: 0.5, ease: MENU_EASE, delay: (MOBILE_MENU_ITEMS.length + i) * 0.05 } }}
+                  >
+                    {text}
+                  </motion.span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

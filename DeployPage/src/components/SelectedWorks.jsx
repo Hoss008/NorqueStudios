@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useWorksData } from '../data/worksStore';
+import useIsMobile from '../utils/useIsMobile';
 import mmsFallback from '../assets/works/project-mms.png';
 import juzenasFallback from '../assets/works/project-studio-juzenas.png';
 import axisFallback from '../assets/works/project-axis.png';
@@ -83,9 +84,14 @@ function LocationHoverStagger({ location, isHovered }) {
   );
 }
 
-/** Behance CTA link with single-line stagger and center-out reveal underline across text and arrow. */
-function DiscoverMoreButton() {
+/**
+ * "Discover more" CTA with single-line stagger and center-out reveal underline across text and arrow.
+ * Desktop: opens Behance, underline appears on hover.
+ * Phone: no hover exists, so the underline is always shown and the link opens the Works page.
+ */
+function DiscoverMoreButton({ onNavigate }) {
   const [isHovered, setIsHovered] = useState(false);
+  const isMobile = useIsMobile();
 
   const buttonLine = (
     <span className="inline-flex items-center gap-x-[0.2778vw]">
@@ -110,9 +116,14 @@ function DiscoverMoreButton() {
 
   return (
     <a
-      href="https://www.behance.net/norquestudios/"
-      target="_blank"
-      rel="noopener noreferrer"
+      href={isMobile ? '/projects' : 'https://www.behance.net/norquestudios/'}
+      {...(isMobile ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+      onClick={(e) => {
+        if (isMobile && onNavigate) {
+          e.preventDefault();
+          onNavigate('works');
+        }
+      }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className="selected-works-cta-button relative mt-[1.1111vw] inline-flex items-center pb-[2px] md:pb-[0.15vw] text-[0.6944vw] font-semibold tracking-[-0.03em] text-white cursor-pointer select-none"
@@ -125,7 +136,7 @@ function DiscoverMoreButton() {
       <motion.span
         className="pointer-events-none absolute left-0 bottom-0 h-[1px] w-full bg-white origin-center"
         initial={false}
-        animate={{ scaleX: isHovered ? 1 : 0 }}
+        animate={{ scaleX: isHovered || isMobile ? 1 : 0 }}
         transition={{
           duration: STAGGER_DURATION,
           ease: STAGGER_EASE_OUT,
@@ -277,7 +288,7 @@ export default function SelectedWorks({ onNavigate }) {
           </h3>
 
           {/* CTA Link Button */}
-          <DiscoverMoreButton />
+          <DiscoverMoreButton onNavigate={onNavigate} />
         </div>
       </div>
     </section>

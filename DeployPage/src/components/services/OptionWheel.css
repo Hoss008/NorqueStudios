@@ -51,10 +51,17 @@
 @media (max-width: 768px) {
   .service-option-wheel {
     --ow-font-size: 30px !important;
+    /* the 180px desktop inset pushed the text off the right edge of a phone screen */
+    --ow-inset: 0px !important;
     height: 320px !important;
   }
 
+  /* Centered drum: each option sits on the wheel's middle line and is rotated around it in JS */
   .service-option-wheel__item {
+    top: 50% !important;
+    left: 50% !important;
+    transform-origin: center center !important;
+    text-align: center;
     font-size: var(--ow-font-size) !important;
     font-weight: 700 !important;
   }

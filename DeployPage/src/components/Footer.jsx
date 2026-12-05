@@ -1,7 +1,25 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import MainLogo from './MainLogo';
 import MaskedWordStagger from './MaskedWordStagger';
 import MagnetLines from './MagnetLines';
+import './Footer.css';
+
+/* Phones: the magnet field is hidden (and not even mounted, so it costs no CPU/battery) */
+const MOBILE_QUERY = '(max-width: 768px)';
+
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(MOBILE_QUERY).matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_QUERY);
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  return isMobile;
+}
 
 /* ========================================================================= */
 /* MAGNET LINES CONFIGURATION VARIABLES                                      */
@@ -51,6 +69,7 @@ const MAGNET_LINES_CONFIG = {
 export default function Footer({ onOpenCMS, onNavigate, onOpenContact }) {
   const clickCountRef = useRef(0);
   const clickTimerRef = useRef(null);
+  const isMobile = useIsMobile();
 
   // Stealth CMS trigger: triple-click copyright text
   const handleCopyrightClick = () => {
@@ -89,12 +108,16 @@ export default function Footer({ onOpenCMS, onNavigate, onOpenContact }) {
         </div>
 
         {/* ─── 2. Interactive Magnet Lines Element (Fits Red Box) ─── */}
-        <div className="about-footer-magnet-lines w-full my-[1.5vw] flex-1 min-h-[22vw] overflow-hidden flex flex-col">
-          <MagnetLines
-            {...MAGNET_LINES_CONFIG}
-            className="w-full flex-1"
-          />
-        </div>
+        {isMobile ? (
+          <div className="flex-1" aria-hidden="true" />
+        ) : (
+          <div className="about-footer-magnet-lines w-full my-[1.5vw] flex-1 min-h-[22vw] overflow-hidden flex flex-col">
+            <MagnetLines
+              {...MAGNET_LINES_CONFIG}
+              className="w-full flex-1"
+            />
+          </div>
+        )}
 
         {/* ─── 3. Bottom Giant Brand Mark & Legal Directory ─── */}
         <div className="w-full">
@@ -106,7 +129,7 @@ export default function Footer({ onOpenCMS, onNavigate, onOpenContact }) {
           {/* Directory Bar & Copyright Notice */}
           <div className="about-footer-directory pt-[0.6944vw] pb-[1.6667vw] flex flex-col md:flex-row justify-between items-start md:items-center gap-y-4">
             {/* Primary Navigation & Social Directory */}
-            <div className="flex flex-wrap items-center gap-x-[0.9722vw] text-[0.6944vw] font-semibold tracking-normal text-white">
+            <div className="about-footer-nav flex flex-wrap items-center gap-x-[0.9722vw] text-[0.6944vw] font-semibold tracking-normal text-white">
               <a 
                 href="/about" 
                 onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('about'); } }} 
@@ -167,19 +190,19 @@ export default function Footer({ onOpenCMS, onNavigate, onOpenContact }) {
               >
                 Instagram
               </a>
-              <a href="#terms" className="text-[#797979] hover:text-white transition-colors">
+              <a href="#terms" className="about-footer-legal-link text-[#797979] hover:text-white transition-colors">
                 • terms &amp; conditions
               </a>
-              <a href="#privacy" className="text-[#797979] hover:text-white transition-colors">
+              <a href="#privacy" className="about-footer-legal-link text-[#797979] hover:text-white transition-colors">
                 • privacy &amp; policy
               </a>
             </div>
 
             {/* Copyright with stealth triple-click access for admins */}
             <div className="text-right">
-              <span 
+              <span
                 onClick={handleCopyrightClick}
-                className="text-[0.6944vw] font-semibold tracking-[-0.03em] text-white select-none cursor-default"
+                className="about-footer-copyright text-[0.6944vw] font-semibold tracking-[-0.03em] text-white select-none cursor-default"
               >
                 © 2026 norquestudios. all rights reserved
               </span>

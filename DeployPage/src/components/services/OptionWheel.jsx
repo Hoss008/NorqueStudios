@@ -2,6 +2,20 @@ import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { createGestureWheelStepper, normalizeWheelDelta } from '../../utils/wheelStepper';
 import './OptionWheel.css';
 
+const MOBILE_MAX_WIDTH = 768;
+const DRAG_SMOOTHING_MS = 60;     // how tightly the wheel follows a finger
+const FLICK_GLIDE_MS = 300;      // how far a flick keeps travelling (velocity * this = extra rows)
+const VELOCITY_WINDOW_MS = 120;   // only the last moments of the swipe decide the flick speed
+
+// Phone wheel: centered drum. Options turn away from the viewer as they leave the middle.
+const MOBILE_ROW_HEIGHT = 58;     // px between options
+const MOBILE_STEP_RAD = 0.5;      // how far (radians) each option rotates round the drum
+const MOBILE_MAX_RAD = 1.35;      // options past this just stack at the edge (and are faded out)
+const MOBILE_PERSPECTIVE_PX = 520;
+
+const isMobileViewport = () =>
+  typeof window !== 'undefined' && window.innerWidth <= MOBILE_MAX_WIDTH;
+
 export default function OptionWheel({
   items = [],
   defaultSelected = 0,
@@ -47,7 +61,8 @@ export default function OptionWheel({
   cfgRef.current = {
     count: items.length,
     items,
-    rowH: Math.max(getVwPx() * spacing, 24),
+    mobile: isMobileViewport(),
+    rowH: isMobileViewport() ? MOBILE_ROW_HEIGHT : Math.max(getVwPx() * spacing, 24),
     curve,
     tilt,
     blur,
@@ -63,7 +78,8 @@ export default function OptionWheel({
     const dt = Math.min((now - lastRef.current) / 1000, 0.05);
     lastRef.current = now;
     const cfg = cfgRef.current;
-    const tau = Math.max(cfg.smoothing, 1) / 1000;
+    // While a finger is on the wheel, follow it closely instead of using the slow desktop easing
+    const tau = (dragRef.current && dragMovedRef.current ? DRAG_SMOOTHING_MS : Math.max(cfg.smoothing, 1)) / 1000;
     const k = 1 - Math.exp(-dt / tau);
 
     const target = targetRef.current;
@@ -88,6 +104,15 @@ export default function OptionWheel({
         if (d > n / 2) d -= n;
       }
       const dist = Math.abs(d);
+      if (cfg.mobile) {
+        const ang = Math.max(-MOBILE_MAX_RAD, Math.min(MOBILE_MAX_RAD, d * MOBILE_STEP_RAD));
+        const drumY = (cfg.rowH / MOBILE_STEP_RAD) * Math.sin(ang);
+        el.style.transform = `perspective(${MOBILE_PERSPECTIVE_PX}px) translate(-50%, calc(${drumY.toFixed(2)}px - 50%)) rotateX(${((-ang * 180) / Math.PI).toFixed(2)}deg)`;
+        el.style.opacity = String(Math.max(cfg.minOpacity, 1 - dist * cfg.fade));
+        el.style.filter = cfg.blur > 0 ? `blur(${(dist * cfg.blur).toFixed(2)}px)` : 'none';
+        el.style.setProperty('--ow-p', Math.max(0, 1 - Math.min(dist, 1)).toFixed(4));
+        continue;
+      }
       let x = 0;
       let y = d * cfg.rowH;
       let rot = 0;
@@ -257,8 +282,14 @@ export default function OptionWheel({
   }, [applyTarget]);
 
   const handlePointerDown = useCallback((e) => {
-    if (!cfgRef.current.draggable) return;
-    dragRef.current = { y: e.clientY, start: targetRef.current, id: e.pointerId };
+    // Swipe-to-spin is on for phones (free scrolling); desktop keeps one-option-per-gesture unless draggable is set
+    if (!cfgRef.current.draggable && !isMobileViewport()) return;
+    dragRef.current = {
+      y: e.clientY,
+      start: targetRef.current,
+      id: e.pointerId,
+      samples: [{ t: performance.now(), y: e.clientY }]
+    };
     dragMovedRef.current = false;
     setIsDragging(true);
   }, []);
@@ -273,6 +304,11 @@ export default function OptionWheel({
         rootRef.current?.setPointerCapture(drag.id);
       }
       if (dragMovedRef.current) {
+        const now = performance.now();
+        drag.samples.push({ t: now, y: e.clientY });
+        while (drag.samples.length > 2 && now - drag.samples[0].t > VELOCITY_WINDOW_MS) {
+          drag.samples.shift();
+        }
         applyTarget(drag.start - dy / cfgRef.current.rowH, false);
       }
     },
@@ -280,10 +316,24 @@ export default function OptionWheel({
   );
 
   const handlePointerEnd = useCallback(() => {
-    if (!dragRef.current) return;
+    const drag = dragRef.current;
+    if (!drag) return;
     dragRef.current = null;
     setIsDragging(false);
-    if (dragMovedRef.current) applyTarget(targetRef.current, true);
+    if (!dragMovedRef.current) return;
+
+    // Keep gliding in the direction of the flick, then settle on the nearest option
+    const { samples } = drag;
+    const first = samples[0];
+    const last = samples[samples.length - 1];
+    const elapsed = last.t - first.t;
+    const idle = performance.now() - last.t;
+    // Finger paused before lifting -> no flick, just settle
+    const velocityPxPerMs = elapsed > 0 && idle < 80 ? (last.y - first.y) / elapsed : 0;
+    const glideRows = (-velocityPxPerMs * FLICK_GLIDE_MS) / cfgRef.current.rowH;
+    const maxGlide = Math.max(cfgRef.current.count - 1, 1);
+    const clampedGlide = Math.max(-maxGlide, Math.min(maxGlide, glideRows));
+    applyTarget(Math.round(targetRef.current + clampedGlide), true);
   }, [applyTarget]);
 
   const handleItemClick = useCallback(

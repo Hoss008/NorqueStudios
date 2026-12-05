@@ -6,6 +6,15 @@
 
 @media (max-width: 768px) {
   /* Section 1: Hero Section */
+  /* 100vh on phones includes the area behind Chrome/Safari's bottom bar, which hid the
+     hero text and logo. 100svh is the height visible while the bars are showing. */
+  .hero-section {
+    height: 100vh !important;
+    min-height: 100vh !important;
+    height: 100svh !important;
+    min-height: 100svh !important;
+  }
+
   .hero-statement-container {
     top: auto !important;
     bottom: calc(28px + 1.25rem) !important;

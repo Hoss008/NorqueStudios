@@ -81,7 +81,7 @@ export default function Hero({ onNavigate, onOpenContact, hasIntroPlayed = false
 
   /* ─── Render ─── */
   return (
-    <section className="relative w-full h-screen min-h-screen flex flex-col justify-between overflow-hidden bg-black select-none">
+    <section className="hero-section relative w-full h-screen min-h-screen flex flex-col justify-between overflow-hidden bg-black select-none">
       {/* ─── 1. Background Video Layer ─── */}
       <div 
         className={`absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-[1200ms] z-0 ${

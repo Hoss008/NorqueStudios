@@ -213,10 +213,66 @@ export default function ServicesWorkflowSection() {
       }
     };
 
+    // Phones: same behaviour as the desktop wheel. While the section fills the screen, a swipe
+    // moves exactly one option; swiping past option 1 (down) or option 5 (up) hands the page back.
+    const SWIPE_STEP_PX = 36;
+    let touch = null;
+
+    const onTouchStart = (e) => {
+      if (window.innerWidth > 768 || e.touches.length !== 1) {
+        touch = null;
+        return;
+      }
+      // A gesture that began before the section locked (page momentum) never steps options
+      touch = {
+        y: e.touches[0].clientY,
+        startedLocked: isLockedRef.current,
+        mode: null,
+        stepped: false
+      };
+    };
+
+    const onTouchMove = (e) => {
+      if (!touch || !touch.startedLocked || !isLockedRef.current) return;
+      const dy = e.touches[0].clientY - touch.y;
+      const cur = activeStepRef.current;
+      const count = WORKFLOW_STEPS.length;
+
+      // Decide once per gesture, before the browser starts scrolling the page
+      if (touch.mode === null) {
+        if (Math.abs(dy) < 4) return;
+        const wantsNext = dy < 0; // finger moves up -> next option
+        const atEdge = (cur <= 0 && !wantsNext) || (cur >= count - 1 && wantsNext);
+        touch.mode = atEdge ? 'release' : 'steps';
+        if (atEdge) unlockPageScroll(wantsNext ? 'down' : 'up');
+      }
+      if (touch.mode === 'release') return;
+
+      if (e.cancelable) e.preventDefault();
+      if (touch.stepped || Math.abs(dy) < SWIPE_STEP_PX) return;
+      touch.stepped = true;
+      // Navbar follows scroll direction like the rest of the page: back up shows it, forward down hides it
+      window.dispatchEvent(new CustomEvent('norque:nav-visibility', { detail: { visible: dy > 0 } }));
+      const nextIdx = cur + (dy < 0 ? 1 : -1);
+      if (nextIdx >= 0 && nextIdx < count) handleStepClick(nextIdx);
+    };
+
+    const onTouchEnd = () => {
+      touch = null;
+    };
+
     // Capture phase ensures unlock calls lenis.start() before Lenis's bubble-phase wheel listener runs
     window.addEventListener('wheel', onWheel, { passive: false, capture: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     return () => {
       window.removeEventListener('wheel', onWheel, { capture: true });
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
       stepper.destroy();
       wheelStepperRef.current = null;
       if (window.lenis && typeof window.lenis.start === 'function') {

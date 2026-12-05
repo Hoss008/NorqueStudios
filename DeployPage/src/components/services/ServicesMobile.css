@@ -12,9 +12,12 @@
   }
 
   /* ─── 1. HERO SECTION & OPTION WHEEL (Node 26:633) ─── */
+  /* Fixed section height + top-aligned content: the description under the wheel changes length per
+     service, and without this the section grew/shrank and pulled "NORQUE's WORKFLOW" into view. */
   .services-hero-section {
-    min-height: 0 !important;
+    min-height: max(100dvh, 920px) !important;
     height: auto !important;
+    justify-content: flex-start !important;
     padding-left: 10px !important;
     padding-right: 10px !important;
     padding-top: 42px !important;
@@ -98,23 +101,31 @@
   }
 
   /* ─── 2. WORKFLOW SECTION (Node 26:647) ─── */
+  /* Fills exactly the visible screen: the page locks here and swipes step through the options
+     (same behaviour as the desktop wheel — see ServicesWorkflowSection.jsx). */
   .services-workflow-section {
-    height: auto !important;
-    min-height: 0 !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    height: 100svh !important;
+    min-height: 100svh !important;
+    /* dvh follows the browser's toolbar, so the section fills the visible screen exactly */
+    height: 100dvh !important;
+    min-height: 100dvh !important;
     position: relative !important;
-    padding: 92px 12px !important;
+    padding: 68px 12px 20px !important;
     overflow: hidden !important;
   }
 
   .services-workflow-sticky {
     position: relative !important;
     top: auto !important;
-    height: auto !important;
+    height: 100% !important;
     padding: 0 !important;
-    overflow: visible !important;
+    overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 24px !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
   }
 
   .services-workflow-title {
@@ -124,13 +135,17 @@
     line-height: 1.1 !important;
     text-transform: uppercase !important;
     color: #ffffff !important;
-    padding-bottom: 14px !important;
+    padding-bottom: 0 !important;
   }
 
   .services-workflow-grid {
     display: flex !important;
     flex-direction: column !important;
-    gap: 32px !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    gap: 16px !important;
     width: 100% !important;
     margin: 0 !important;
   }
@@ -138,7 +153,8 @@
   .services-workflow-preview-col {
     order: 1 !important;
     width: 100% !important;
-    height: 276px !important;
+    height: clamp(150px, 26svh, 230px) !important;
+    flex-shrink: 0 !important;
     border-radius: 2px !important;
     overflow: hidden !important;
     position: relative !important;
@@ -173,11 +189,11 @@
     width: 100% !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 24px !important;
+    gap: 14px !important;
   }
 
   .services-workflow-step-title {
-    font-size: 22px !important;
+    font-size: 20px !important;
     font-weight: 700 !important;
     letter-spacing: -0.66px !important;
     line-height: 1 !important;
@@ -247,11 +263,21 @@
   }
 
   .services-cards-title-display h2 {
+    /* the desktop heading is nowrap, which ran off the right edge of a phone */
+    white-space: normal !important;
     font-size: 36px !important;
     font-weight: 600 !important;
     letter-spacing: -1.08px !important;
     line-height: 1.1 !important;
     text-align: center !important;
+  }
+
+  /* Swipe carousel runs edge to edge (the section has 12px side padding) */
+  .services-cards-mobile-carousel {
+    width: calc(100% + 24px) !important;
+    margin-left: -12px !important;
+    margin-right: -12px !important;
+    padding: 10px 0 !important;
   }
 
   .services-cards-track-wrap {

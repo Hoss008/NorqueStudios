@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './ServicesMobile.css';
+import SnapInfiniteCarousel from '../SnapInfiniteCarousel';
+import useIsMobile from '../../utils/useIsMobile';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -56,7 +58,60 @@ const CARD_STEP_VW = 36.2;
 export const TRACK_START_VW = 93;
 export const TRACK_END_VW = -93;
 
+// Phone carousel: how long each card is held before snapping to the next (milliseconds)
+const MOBILE_CAROUSEL_HOLD_MS = 5000;
+
+/* Card background (looping video, or the still image) + bottom-left title & subtitle */
+function CardContent({ card, showVideo = true }) {
+  return (
+    <>
+      {/* Card Background Image (Dimmed) */}
+      {card.video && showVideo ? (
+        <video
+          poster={card.image}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          ref={(el) => { if (el) el.muted = true; }}
+          // Safety net: some phone browsers (iOS Safari) ignore `loop`, so restart manually
+          onEnded={(e) => {
+            e.currentTarget.currentTime = 0;
+            e.currentTarget.play().catch(() => {});
+          }}
+          style={{ opacity: CARD_BG_OPACITY }}
+          className="w-full h-full object-cover object-top select-none pointer-events-none"
+        >
+          <source src={`${card.video}.webm`} type="video/webm" />
+        </video>
+      ) : (
+        <img
+          src={card.image}
+          alt={card.title}
+          draggable={false}
+          style={{ opacity: CARD_BG_OPACITY }}
+          className="w-full h-full object-cover object-top select-none pointer-events-none"
+        />
+      )}
+
+      {/* Card Bottom-Left Title & Subtitle */}
+      <div className="absolute bottom-[1.5vw] left-[1.5vw] right-[1.5vw] z-10 pointer-events-none max-md:p-[20px] max-md:bottom-0 max-md:left-0 max-md:right-0">
+        <span className="text-[1.3889vw] font-semibold tracking-[-0.03em] text-white leading-none block max-md:text-[22px] max-md:tracking-[-0.66px]">
+          {card.title}
+        </span>
+        {card.subtitle && (
+          <span className="block text-[0.8333vw] font-semibold tracking-[-0.02em] text-white/90 leading-[1.3] mt-[0.35vw] max-md:text-[14px] max-md:font-bold max-md:tracking-[-0.42px] max-md:leading-normal max-md:mt-[10px]">
+            {card.subtitle}
+          </span>
+        )}
+      </div>
+    </>
+  );
+}
+
 export default function ServicesCardsSection() {
+  const isMobile = useIsMobile();
   const containerRef = useRef(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
@@ -176,6 +231,8 @@ export default function ServicesCardsSection() {
 
     const handleScroll = () => {
       if (!containerRef.current) return;
+      // Phones use a free-running swipe carousel instead of the scroll-driven track
+      if (window.innerWidth <= 768) return;
       const rect = containerRef.current.getBoundingClientRect();
       const totalDist = containerRef.current.offsetHeight - window.innerHeight;
       if (totalDist <= 0) return;
@@ -248,6 +305,26 @@ export default function ServicesCardsSection() {
         </div>
 
         {/* Sliding Cards Track: Controlled by scroll with no scale or opacity changes */}
+        {isMobile ? (
+          /* Phones: one card is centered and held for a few seconds, then snaps to the next.
+             Swipe either way to loop endlessly; letting go settles on the closest card. */
+          <div className="services-cards-mobile-carousel w-full relative z-10">
+            <SnapInfiniteCarousel
+              items={EXPERIENCE_CARDS}
+              intervalMs={MOBILE_CAROUSEL_HOLD_MS}
+              gap={14}
+              onActiveChange={setActiveCardIndex}
+              renderItem={(card, idx, copy, cardWidth) => (
+                <div
+                  className="services-card-item relative h-[318px] rounded-[4px] overflow-hidden flex-shrink-0 bg-[#0B0B0B]"
+                  style={{ width: cardWidth }}
+                >
+                  <CardContent card={card} />
+                </div>
+              )}
+            />
+          </div>
+        ) : (
         <div className="services-cards-track-wrap w-full flex-1 flex items-center justify-center relative overflow-visible z-10 my-[1vw]">
           <div
             className="services-cards-track flex items-center space-x-[3.4vw] will-change-transform"
@@ -261,50 +338,12 @@ export default function ServicesCardsSection() {
                 onClick={() => handleCardClick(idx)}
                 className="services-card-item relative w-[32.8vw] h-[22.2vw] rounded-[0.278vw] overflow-hidden flex-shrink-0 cursor-pointer shadow-2xl bg-[#0B0B0B]"
               >
-                {/* Card Background Image (Dimmed) */}
-                {card.video ? (
-                  <video
-                    poster={card.image}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="auto"
-                    ref={(el) => { if (el) el.muted = true; }}
-                    // Safety net: some phone browsers (iOS Safari) ignore `loop`, so restart manually
-                    onEnded={(e) => {
-                      e.currentTarget.currentTime = 0;
-                      e.currentTarget.play().catch(() => {});
-                    }}
-                    style={{ opacity: CARD_BG_OPACITY }}
-                    className="w-full h-full object-cover object-top select-none pointer-events-none"
-                  >
-                    <source src={`${card.video}.webm`} type="video/webm" />
-                  </video>
-                ) : (
-                  <img
-                    src={card.image}
-                    alt={card.title}
-                    style={{ opacity: CARD_BG_OPACITY }}
-                    className="w-full h-full object-cover object-top select-none pointer-events-none"
-                  />
-                )}
-
-                {/* Card Bottom-Left Title & Subtitle */}
-                <div className="absolute bottom-[1.5vw] left-[1.5vw] right-[1.5vw] z-10 pointer-events-none max-md:p-[20px] max-md:bottom-0 max-md:left-0 max-md:right-0">
-                  <span className="text-[1.3889vw] font-semibold tracking-[-0.03em] text-white leading-none block max-md:text-[22px] max-md:tracking-[-0.66px]">
-                    {card.title}
-                  </span>
-                  {card.subtitle && (
-                    <span className="block text-[0.8333vw] font-semibold tracking-[-0.02em] text-white/90 leading-[1.3] mt-[0.35vw] max-md:text-[14px] max-md:font-bold max-md:tracking-[-0.42px] max-md:leading-normal max-md:mt-[10px]">
-                      {card.subtitle}
-                    </span>
-                  )}
-                </div>
+                <CardContent card={card} />
               </div>
             ))}
           </div>
         </div>
+        )}
 
         {/* Bottom Section: Centered changing paragraph in the middle, no morphing lines */}
         <div className="services-card-bottom-text w-full flex items-center justify-center z-10 pb-[1.5vw]">

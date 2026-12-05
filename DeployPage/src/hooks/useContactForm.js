@@ -41,7 +41,12 @@ const rules = {
 
 export function useContactForm() {
   const id = useId();
-  const { register, control, handleSubmit, setError, clearErrors, getValues, reset, formState } = useForm({ defaultValues: defaults });
+  // shouldFocusError: false -> submitting an incomplete form shows the error messages in place instead of
+  // jumping the page up to (and focusing) the first invalid field
+  const { register, control, handleSubmit, setError, clearErrors, getValues, reset, formState } = useForm({
+    defaultValues: defaults,
+    shouldFocusError: false,
+  });
   const { errors, isSubmitting, isSubmitSuccessful } = formState;
   const { field: projects } = useController({ name: 'projectTypes', control, rules: { required: 'Select at least one project type.' } });
   const { field: budget } = useController({ name: 'budget', control, rules: { required: 'Select an expected budget.' } });

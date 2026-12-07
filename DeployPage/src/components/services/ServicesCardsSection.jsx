@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import './ServicesMobile.css';
 import SnapInfiniteCarousel from '../SnapInfiniteCarousel';
 import useIsMobile from '../../utils/useIsMobile';
+import MaskedWordStagger from '../MaskedWordStagger';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -55,8 +56,11 @@ export const CARD_BG_OPACITY = 0.5;
 const CARD_STEP_VW = 36.2;
 
 // Horizontal slide range in vw (higher TRACK_START_VW = cards start further to the right):
-export const TRACK_START_VW = 93;
-export const TRACK_END_VW = -93;
+export const TRACK_START_VW = 125; // far enough right that the whole track starts outside the viewport (track is ~141vw wide)
+export const TRACK_END_VW = -71;   // section unlocks here: the last card has just passed the middle of the screen
+const TRACK_EXIT_VW = -125;        // reached while the section scrolls away: all cards gone off the left
+// Track offset that puts the first card in the middle of the screen
+const TRACK_FIRST_CENTER_VW = ((EXPERIENCE_CARDS.length - 1) / 2) * CARD_STEP_VW;
 
 // Phone carousel: how long each card is held before snapping to the next (milliseconds)
 const MOBILE_CAROUSEL_HOLD_MS = 5000;
@@ -113,30 +117,41 @@ function CardContent({ card, showVideo = true }) {
 export default function ServicesCardsSection() {
   const isMobile = useIsMobile();
   const containerRef = useRef(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0); // 0-1 while the section is pinned
+  const [entryProgress, setEntryProgress] = useState(0);   // 0-1 while the section scrolls into view
+  const [exitProgress, setExitProgress] = useState(0);     // 0-1 while the section scrolls away
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const snapTimerRef = useRef(null);
   const snapEndTimerRef = useRef(null);
   const isSnappingRef = useRef(false);
 
   const getClosestCardIndex = (progress) => {
-    const curX = TRACK_START_VW - progress * (TRACK_START_VW - TRACK_END_VW);
+    const curX = TRACK_FIRST_CENTER_VW - progress * (TRACK_FIRST_CENTER_VW - TRACK_END_VW);
     const centerOffset = (EXPERIENCE_CARDS.length - 1) / 2;
     const rawIdx = Math.round(centerOffset - curX / CARD_STEP_VW);
     return Math.max(0, Math.min(EXPERIENCE_CARDS.length - 1, rawIdx));
   };
 
+  // The sticky screen starts below the section's top padding, so "pinned" begins there
+  const getPinMetrics = () => {
+    const el = containerRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const pinStart = parseFloat(window.getComputedStyle(el).paddingTop) || 0;
+    const pinDist = el.offsetHeight - pinStart - window.innerHeight;
+    if (pinDist <= 0) return null;
+    const stickyTop = rect.top + pinStart; // distance of the sticky screen from the top of the viewport
+    return { stickyTop, pinStart, pinDist, pinned: -stickyTop, docPinTop: rect.top + window.scrollY + pinStart };
+  };
+
   const getCardTargetTop = (index) => {
-    if (!containerRef.current) return null;
-    const rect = containerRef.current.getBoundingClientRect();
-    const docTop = rect.top + window.scrollY;
-    const totalDist = containerRef.current.offsetHeight - window.innerHeight;
-    if (totalDist <= 0) return null;
+    const pin = getPinMetrics();
+    if (!pin) return null;
 
     const centerOffset = (EXPERIENCE_CARDS.length - 1) / 2;
     const targetX = (centerOffset - index) * CARD_STEP_VW;
-    const targetProgress = Math.max(0, Math.min(1, (TRACK_START_VW - targetX) / (TRACK_START_VW - TRACK_END_VW)));
-    return docTop + targetProgress * totalDist;
+    const targetProgress = Math.max(0, Math.min(1, (TRACK_FIRST_CENTER_VW - targetX) / (TRACK_FIRST_CENTER_VW - TRACK_END_VW)));
+    return pin.docPinTop + targetProgress * pin.pinDist;
   };
 
   const snapToTop = (targetTop, duration = 0.65) => {
@@ -209,14 +224,15 @@ export default function ServicesCardsSection() {
           return;
         }
 
-        const rect = containerRef.current.getBoundingClientRect();
-        const totalDist = containerRef.current.offsetHeight - window.innerHeight;
-        if (totalDist <= 0) return;
+        const pin = getPinMetrics();
+        if (!pin) return;
+        if (pin.pinned <= 2 || pin.pinned >= pin.pinDist - 2) return;
 
-        const currentScroll = -rect.top;
-        if (currentScroll <= 2 || currentScroll >= totalDist - 2) return;
-
-        const progress = Math.max(0, Math.min(1, currentScroll / totalDist));
+        const progress = Math.max(0, Math.min(1, pin.pinned / pin.pinDist));
+        // Past the last card it is leaving the screen: don't snap back, let the user scroll on
+        const lastCardX = -TRACK_FIRST_CENTER_VW;
+        const lastCardProgress = (TRACK_FIRST_CENTER_VW - lastCardX) / (TRACK_FIRST_CENTER_VW - TRACK_END_VW);
+        if (progress > lastCardProgress + 0.01) return;
         const idx = getClosestCardIndex(progress);
 
         const targetTop = getCardTargetTop(idx);
@@ -233,18 +249,18 @@ export default function ServicesCardsSection() {
       if (!containerRef.current) return;
       // Phones use a free-running swipe carousel instead of the scroll-driven track
       if (window.innerWidth <= 768) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const totalDist = containerRef.current.offsetHeight - window.innerHeight;
-      if (totalDist <= 0) return;
+      const pin = getPinMetrics();
+      if (!pin) return;
 
-      const currentScroll = -rect.top;
-      const progress = Math.max(0, Math.min(1, currentScroll / totalDist));
+      const progress = Math.max(0, Math.min(1, pin.pinned / pin.pinDist));
       setScrollProgress(progress);
+      setEntryProgress(Math.max(0, Math.min(1, 1 - pin.stickyTop / window.innerHeight)));
+      setExitProgress(Math.max(0, Math.min(1, (pin.pinned - pin.pinDist) / window.innerHeight)));
 
       // Determine active card based on track position relative to viewport center
       setActiveCardIndex(getClosestCardIndex(progress));
 
-      if (currentScroll > 2 && currentScroll < totalDist - 2) {
+      if (pin.pinned > 2 && pin.pinned < pin.pinDist - 2) {
         scheduleSnap();
       } else if (snapTimerRef.current) {
         clearTimeout(snapTimerRef.current);
@@ -277,8 +293,14 @@ export default function ServicesCardsSection() {
     };
   }, []);
 
-  // Track horizontal translation: starts far right (TRACK_START_VW) and glides left to TRACK_END_VW
-  const trackTranslateX = TRACK_START_VW - scrollProgress * (TRACK_START_VW - TRACK_END_VW);
+  // Track horizontal translation, in three phases:
+  // 1) scrolling into view: from off-screen right (TRACK_START_VW) until the first card is centered
+  // 2) pinned: from the first card centered on to TRACK_END_VW
+  // 3) unlocked and scrolling away: the cards keep drifting left to TRACK_EXIT_VW
+  const trackTranslateX = entryProgress < 1
+    ? TRACK_START_VW - entryProgress * (TRACK_START_VW - TRACK_FIRST_CENTER_VW)
+    : TRACK_FIRST_CENTER_VW - scrollProgress * (TRACK_FIRST_CENTER_VW - TRACK_END_VW)
+      - exitProgress * (TRACK_END_VW - TRACK_EXIT_VW);
 
   const handleCardClick = (index) => {
     const targetTop = getCardTargetTop(index);
@@ -347,10 +369,24 @@ export default function ServicesCardsSection() {
 
         {/* Bottom Section: Centered changing paragraph in the middle, no morphing lines */}
         <div className="services-card-bottom-text w-full flex items-center justify-center z-10 pb-[1.5vw]">
-          <div className="max-w-[40.64vw] max-md:max-w-full text-center min-h-[3.8vw] flex items-center justify-center">
-            <p className="text-[0.9722vw] max-md:text-[14px] font-normal max-md:font-bold leading-[1.38] text-white tracking-[-0.03em] max-md:tracking-[-0.42px]">
-              {currentCard.description}
-            </p>
+          <div className="w-[40.64vw] max-md:w-full text-center min-h-[3.8vw] flex items-center justify-center">
+            {isMobile ? (
+              <p className="text-[0.9722vw] max-md:text-[14px] font-normal max-md:font-bold leading-[1.38] text-white tracking-[-0.03em] max-md:tracking-[-0.42px]">
+                {currentCard.description}
+              </p>
+            ) : (
+              /* Site-wide masked line stagger; the key replays it every time the active card changes */
+              <MaskedWordStagger
+                key={currentCard.id}
+                as="div"
+                amount={0.01}
+                delay={0.1}
+                fade={false}
+                className="w-full text-center text-[0.9722vw] font-normal leading-[1.38] text-white tracking-[-0.03em]"
+              >
+                {currentCard.description}
+              </MaskedWordStagger>
+            )}
           </div>
         </div>
 

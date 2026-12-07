@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import AboutHero from './about/AboutHero';
 import AboutTeam from './about/AboutTeam';
+import AboutReviews from './about/AboutReviews';
 import AboutNews from './about/AboutNews';
 import Footer from './Footer';
 import './about/AboutMobile.css';
@@ -26,6 +27,9 @@ export default function AboutPage({ onNavigate, onOpenCMS, onOpenContact }) {
 
         {/* Section B: Founders & Team Grid ("PPL BEHIND NRQ™") */}
         <AboutTeam />
+
+        {/* Section B2: Client reviews */}
+        <AboutReviews />
 
         {/* Section C: Latest Updates ("What happened lately" carousel) */}
         <AboutNews />

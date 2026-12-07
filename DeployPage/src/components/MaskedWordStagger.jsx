@@ -10,10 +10,10 @@ import { motion } from 'framer-motion';
 /* ========================================================================= */
 
 const lineVariants = {
-  hidden: {
+  hidden: (custom = {}) => ({
     y: '105%',
-    opacity: 0,
-  },
+    opacity: custom.fade === false ? 1 : 0,
+  }),
   visible: (custom = {}) => ({
     y: '0%',
     opacity: 1,
@@ -65,6 +65,7 @@ export default function MaskedWordStagger({
   duration,
   ease,
   amount = 0.05,
+  fade = true, // false = pure masked slide, no opacity change
   as: Component = 'div',
 }) {
   const containerRef = useRef(null);
@@ -245,7 +246,7 @@ export default function MaskedWordStagger({
                   >
                     <motion.div
                       variants={lineVariants}
-                      custom={{ index: line.globalIndex, delay, stagger, duration, ease }}
+                      custom={{ index: line.globalIndex, delay, stagger, duration, ease, fade }}
                       className="block whitespace-nowrap"
                     >
                       {line.tokens.map((token, i) => {

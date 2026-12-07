@@ -76,7 +76,7 @@ export default function AboutNews() {
           <h2 className="about-news-title text-[32px] sm:text-[3.1944vw] font-semibold text-white tracking-[-0.03em] leading-none select-none uppercase">
             WHAT HAPPENED LATELY
           </h2>
-          <span className="about-news-subtitle text-[11px] sm:text-[0.6944vw] font-semibold text-white/70 tracking-[-0.03em] select-none">
+          <span className="about-news-subtitle sm:translate-y-[2.7778vw] text-[11px] sm:text-[0.6944vw] font-semibold text-white/70 tracking-[-0.03em] select-none">
             Below you will find latest news
           </span>
         </div>

@@ -29,7 +29,7 @@ const COUNTRIES = [
 
 export default function AboutHero() {
   return (
-    <section className="about-hero-section w-full pt-[1vw] pb-[6.25vw] px-[0.8333vw]">
+    <section className="about-hero-section w-full min-h-[calc(100svh-56px)] sm:min-h-[calc(100svh-2.5vw)] pt-[1vw] pb-[6.25vw] px-[0.8333vw]">
       <div className="about-hero-grid w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-y-12 lg:gap-x-[0.8333vw]">
         {/* ─── Column 1-6: Manifesto & Aesthetics Media ─── */}
         <div className="about-hero-manifesto-col sm:col-span-2 lg:col-span-6 flex flex-col justify-between">
@@ -45,15 +45,6 @@ export default function AboutHero() {
                 From brand identities and creative direction to UI/UX, web design and development, we bring different disciplines together to create work that is clear, intentional and built with purpose. No fixed formulas, no unnecessary layers — just the right thinking, design and execution for each project.
               </p>
             </MaskedWordStagger>
-          </div>
-
-          <div className="about-hero-media-block mt-8 sm:mt-[9.9306vw]">
-            <img 
-              src={`${import.meta.env.BASE_URL}images/about/about-intro-image.png`} 
-              alt="Norque visual aesthetics" 
-              className="w-[180px] h-[242px] sm:w-[15.0069vw] sm:h-[20.2083vw] object-cover rounded-[4px] grayscale hover:grayscale-0 transition-all duration-500"
-              loading="eager"
-            />
           </div>
         </div>
 

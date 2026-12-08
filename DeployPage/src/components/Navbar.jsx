@@ -3,14 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import CompactLogo from './CompactLogo';
 
 /* ========================================================================= */
-/* STAGGERED MASKED NAV LINK BUTTON COMPONENT                                */
-/* Words stagger upward while duplicated masked words rise from below        */
-/* Reference: References/Hover Stagger reference.mp4                         */
+/* MASKED NAV LINK BUTTON COMPONENT                                          */
+/* On hover the whole label rolls up as one line while a copy rises beneath  */
 /* ========================================================================= */
-function StaggeredNavButton({ label, href, onClick, hasUnderline = false }) {
+function StaggeredNavButton({ label, href, onClick }) {
   const [isHovered, setIsHovered] = useState(false);
-  const words = label.split(' ');
-  const targetHref = href || `#${label.toLowerCase().replace(/\s+/g, '-')}`;
+  const targetHref = href || `#${label.toLowerCase().replace(/s+/g, '-')}`;
+  const delay = isHovered ? 0.1 : 0;
 
   return (
     <a
@@ -18,46 +17,29 @@ function StaggeredNavButton({ label, href, onClick, hasUnderline = false }) {
       onClick={onClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className={`relative inline-flex items-center text-[0.5556vw] font-semibold tracking-normal text-white uppercase cursor-pointer select-none py-[0.1vw] ${
-        hasUnderline ? 'border-b border-white pb-[0.05vw]' : ''
-      }`}
+      className="relative inline-flex items-center text-[0.5556vw] font-semibold tracking-normal text-white uppercase cursor-pointer select-none py-[0.1vw]"
     >
-      <span className="inline-flex overflow-hidden leading-tight">
-        {words.map((word, index) => (
-          <span 
-            key={index} 
-            className="relative inline-block overflow-hidden mr-[0.25em] last:mr-0"
-          >
-            {/* Primary Word: Rolls upward out of masked boundary on hover */}
-            <motion.span
-              className="inline-block"
-              initial={false}
-              animate={{ y: isHovered ? '-100%' : '0%' }}
-              transition={{
-                duration: 0.38,
-                ease: [0, 0.8, 0.2, 1],
-                delay: isHovered ? 0.1 + index * 0.1 : (words.length - 1 - index) * 0.05,
-              }}
-            >
-              {word}
-            </motion.span>
+      <span className="relative inline-block overflow-hidden leading-tight whitespace-nowrap">
+        {/* Primary label: rolls upward out of the mask on hover */}
+        <motion.span
+          className="inline-block"
+          initial={false}
+          animate={{ y: isHovered ? '-100%' : '0%' }}
+          transition={{ duration: 0.38, ease: [0, 0.8, 0.2, 1], delay }}
+        >
+          {label}
+        </motion.span>
 
-            {/* Masked Duplicate Word: Rolls in from bottom into view on hover */}
-            <motion.span
-              className="absolute top-0 left-0 inline-block text-white"
-              initial={false}
-              animate={{ y: isHovered ? '0%' : '100%' }}
-              transition={{
-                duration: 0.38,
-                ease: [0, 0.01, 0.01, 1],
-                delay: isHovered ? 0.1 + index * 0.1 : (words.length - 1 - index) * 0.05,
-              }}
-              aria-hidden="true"
-            >
-              {word}
-            </motion.span>
-          </span>
-        ))}
+        {/* Masked duplicate: rolls in from below on hover */}
+        <motion.span
+          className="absolute top-0 left-0 inline-block text-white"
+          initial={false}
+          animate={{ y: isHovered ? '0%' : '100%' }}
+          transition={{ duration: 0.38, ease: [0, 0.01, 0.01, 1], delay }}
+          aria-hidden="true"
+        >
+          {label}
+        </motion.span>
       </span>
     </a>
   );
@@ -243,19 +225,16 @@ export default function Navbar({
               label="ABOUT" 
               href="/about"
               onClick={handleLinkClick('about')} 
-              hasUnderline={activePage === 'about'}
             />
             <StaggeredNavButton 
               label="WORKS" 
               href="/projects"
               onClick={handleLinkClick('works')} 
-              hasUnderline={activePage === 'works'}
             />
             <StaggeredNavButton 
               label="SERVICES" 
               href="/services"
               onClick={handleLinkClick('services')} 
-              hasUnderline={activePage === 'services'}
             />
           </nav>
 
@@ -266,7 +245,7 @@ export default function Navbar({
             </span>
           </div>
 
-          {/* Column 10 to 12: Contact Us CTA with Underline (Right-aligned in column 12) */}
+          {/* Column 10 to 12: Contact Us CTA (Right-aligned in column 12) */}
           <div className="col-span-3 flex items-center justify-end">
             <StaggeredNavButton 
               label="CONTACT US" 
@@ -279,7 +258,6 @@ export default function Navbar({
                   onNavigate(activePage === 'works' || activePage === 'project-mms' || activePage === 'project-axis' || activePage === 'project-stephenson' || activePage === 'project-fusion-form' ? 'home' : activePage, 'contact');
                 }
               }} 
-              hasUnderline={true}
             />
           </div>
         </div>
@@ -312,7 +290,7 @@ export default function Navbar({
                       handleMobileMenuItem(item);
                     }}
                     className={`block text-[28px] font-bold tracking-[-0.03em] uppercase ${
-                      item.page === activePage ? 'text-white border-b-2 border-white pb-1 w-fit' : 'text-white/60'
+                      item.page === activePage ? 'text-white w-fit' : 'text-white/60'
                     }`}
                   >
                     {item.label}

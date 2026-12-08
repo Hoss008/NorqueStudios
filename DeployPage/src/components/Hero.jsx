@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { stagger1Hidden, stagger1In } from '../utils/stagger1';
 import { logoPaths } from './logoPaths';
 import heroBackgroundVideo from '../assets/home/hero-background.mp4';
 import heroPoster from '../assets/home/hero-poster.jpg';
@@ -126,9 +127,8 @@ export default function Hero({ onNavigate, onOpenContact, hasIntroPlayed = false
             <div className="overflow-hidden">
               <motion.p
                 className="hero-statement-text text-[0.6944vw] font-semibold tracking-[-0.03em] leading-[1.2] text-white uppercase"
-                initial={hasIntroPlayed ? { y: 0, opacity: 1 } : { y: "105%", opacity: 0 }}
-                animate={isTextStarted ? { y: 0, opacity: 1 } : { y: "105%", opacity: 0 }}
-                transition={{ duration: 0.7, ease: [0, 0.8, 0.2, 1] }}
+                initial={hasIntroPlayed ? { y: "0%" } : stagger1Hidden}
+                animate={isTextStarted ? stagger1In(0) : stagger1Hidden}
               >
                 BUILT FOR BRANDS THAT WANT
               </motion.p>
@@ -136,9 +136,8 @@ export default function Hero({ onNavigate, onOpenContact, hasIntroPlayed = false
             <div className="overflow-hidden">
               <motion.p
                 className="hero-statement-text text-[0.6944vw] font-semibold tracking-[-0.03em] leading-[1.2] text-white uppercase"
-                initial={hasIntroPlayed ? { y: 0, opacity: 1 } : { y: "105%", opacity: 0 }}
-                animate={isTextStarted ? { y: 0, opacity: 1 } : { y: "105%", opacity: 0 }}
-                transition={{ duration: 0.7, ease: [0, 0.8, 0.2, 1], delay: 0.12 }}
+                initial={hasIntroPlayed ? { y: "0%" } : stagger1Hidden}
+                animate={isTextStarted ? stagger1In(1) : stagger1Hidden}
               >
                 SOMETHING REAL
               </motion.p>
@@ -149,13 +148,8 @@ export default function Hero({ onNavigate, onOpenContact, hasIntroPlayed = false
           <div className="hero-statement-right overflow-hidden">
             <motion.p
               className="hero-statement-text text-[0.6944vw] font-semibold tracking-[-0.03em] leading-[1.2] text-white uppercase block"
-              initial={hasIntroPlayed ? { y: 0, opacity: 1 } : { y: "105%", opacity: 0 }}
-              animate={isTextStarted ? { y: 0, opacity: 1 } : { y: "105%", opacity: 0 }}
-              transition={{ 
-                duration: 0.7, 
-                ease: [0, 0.8, 0.2, 1],
-                delay: 0.12
-              }}
+              initial={hasIntroPlayed ? { y: "0%" } : stagger1Hidden}
+              animate={isTextStarted ? stagger1In(1) : stagger1Hidden}
             >
               CREATING WORLDWIDE ©
             </motion.p>

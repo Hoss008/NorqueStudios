@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { stagger1Hidden, stagger1In, stagger1Out } from '../../utils/stagger1';
 import { createGestureWheelStepper, normalizeWheelDelta } from '../../utils/wheelStepper';
 import './ServicesMobile.css';
 
@@ -103,7 +104,6 @@ export default function ServicesWorkflowSection() {
   const [activeStep, setActiveStep] = useState(0);
   const [openStep, setOpenStep] = useState(0);
   const [prevStep, setPrevStep] = useState(0);
-  const [direction, setDirection] = useState(1);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [bgParallaxY, setBgParallaxY] = useState(0);
 
@@ -122,8 +122,6 @@ export default function ServicesWorkflowSection() {
   const switchStep = (newIdx) => {
     if (newIdx === activeStepRef.current) return;
     const cur = activeStepRef.current;
-    const dir = newIdx > cur ? 1 : -1;
-    setDirection(dir);
     setPrevStep(cur);
     activeStepRef.current = newIdx;
     setActiveStep(newIdx);
@@ -470,21 +468,17 @@ export default function ServicesWorkflowSection() {
                     {openStep === idx && (
                       <motion.div
                         key={step.title}
-                        initial={{ height: 0, opacity: 0 }}
+                        initial={{ height: 0 }}
                         animate={{
                           height: 'auto',
-                          opacity: 1,
                           transition: {
                             height: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
-                            opacity: { duration: 0.35, ease: [0.22, 1, 0.36, 1] }
                           }
                         }}
                         exit={{
                           height: 0,
-                          opacity: 0,
                           transition: {
                             height: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
-                            opacity: { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
                           }
                         }}
                         style={{ overflow: 'hidden' }}
@@ -495,28 +489,9 @@ export default function ServicesWorkflowSection() {
                           {headlineLines.map((line, hIdx) => (
                             <div key={`hl-${hIdx}`} className="overflow-hidden py-[1px] block">
                               <motion.p
-                                initial={{
-                                  y: direction > 0 ? '100%' : '-100%',
-                                  opacity: 0
-                                }}
-                                animate={{
-                                  y: '0%',
-                                  opacity: 1,
-                                  transition: {
-                                    duration: 0.45,
-                                    ease: [0.22, 1, 0.36, 1],
-                                    delay: 0.08 + hIdx * 0.07
-                                  }
-                                }}
-                                exit={{
-                                  y: direction > 0 ? '-100%' : '100%',
-                                  opacity: 0,
-                                  transition: {
-                                    duration: 0.25,
-                                    ease: [0.22, 1, 0.36, 1],
-                                    delay: hIdx * 0.03
-                                  }
-                                }}
+                                initial={stagger1Hidden}
+                                animate={stagger1In(hIdx)}
+                                exit={stagger1Out(hIdx)}
                                 className="services-workflow-step-headline text-[1.0417vw] font-bold text-white tracking-[-0.03em] leading-[1.3] block"
                               >
                                 {line}
@@ -528,34 +503,12 @@ export default function ServicesWorkflowSection() {
                           {bodyLines.length > 0 && (
                             <div className="flex flex-col mt-[10px] sm:mt-[0.6944vw]">
                               {bodyLines.map((line, bIdx) => {
-                                const lineDelay = 0.08 + (headlineLines.length + bIdx) * 0.07;
-                                const exitDelay = (headlineLines.length + bIdx) * 0.03;
-
                                 return (
                                   <div key={`b-${bIdx}`} className="overflow-hidden py-[1px] block">
                                     <motion.p
-                                      initial={{
-                                        y: direction > 0 ? '100%' : '-100%',
-                                        opacity: 0
-                                      }}
-                                      animate={{
-                                        y: '0%',
-                                        opacity: 1,
-                                        transition: {
-                                          duration: 0.45,
-                                          ease: [0.22, 1, 0.36, 1],
-                                          delay: lineDelay
-                                        }
-                                      }}
-                                      exit={{
-                                        y: direction > 0 ? '-100%' : '100%',
-                                        opacity: 0,
-                                        transition: {
-                                          duration: 0.25,
-                                          ease: [0.22, 1, 0.36, 1],
-                                          delay: exitDelay
-                                        }
-                                      }}
+                                      initial={stagger1Hidden}
+                                      animate={stagger1In(headlineLines.length + bIdx)}
+                                      exit={stagger1Out(headlineLines.length + bIdx)}
                                       className="services-workflow-step-body text-[0.8333vw] font-normal text-white/80 tracking-[-0.03em] leading-[1.4] block"
                                     >
                                       {line}

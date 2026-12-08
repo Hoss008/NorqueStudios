@@ -25,8 +25,8 @@ export default function Philosophy() {
             </MaskedWordStagger>
           </div>
 
-          {/* Right Brand Mark Logo: exact Figma width 89.05px (6.1838vw), flush with right margin */}
-          <div className="philosophy-logo-block w-[6.1838vw] shrink-0 self-start select-none">
+          {/* Right Brand Mark Logo: circles as tall as the Figma mark (about 6vw), flush with right margin */}
+          <div className="philosophy-logo-block w-[12.06vw] shrink-0 self-start select-none">
             <NorqueCircleLogo className="w-full h-auto text-white" />
           </div>
         </div>

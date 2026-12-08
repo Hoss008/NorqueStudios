@@ -9,14 +9,9 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  cursor: grab;
   user-select: none;
   touch-action: none;
   outline: none;
-}
-
-.service-option-wheel--dragging {
-  cursor: grabbing;
 }
 
 .service-option-wheel__item {
@@ -69,5 +64,15 @@
   .service-option-wheel__item--selected {
     font-weight: 700 !important;
     color: #ffffff !important;
+  }
+}
+
+/* Desktop: don't cut the wheel at the top/bottom of its own box, so it runs on beneath the navbar
+   up to the edge of the screen. The hero section does the vertical clipping instead; the sides stay
+   clipped so long names never run into the description column. */
+@media (min-width: 769px) {
+  .service-option-wheel {
+    overflow-x: clip;
+    overflow-y: visible;
   }
 }

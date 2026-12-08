@@ -66,26 +66,8 @@ const MAGNET_LINES_CONFIG = {
 /* UNIVERSAL FOOTER COMPONENT                                                */
 /* Project inquiry callout, interactive magnet lines, vector logo & links    */
 /* ========================================================================= */
-export default function Footer({ onOpenCMS, onNavigate, onOpenContact }) {
-  const clickCountRef = useRef(0);
-  const clickTimerRef = useRef(null);
+export default function Footer({ onNavigate, onOpenContact }) {
   const isMobile = useIsMobile();
-
-  // Stealth CMS trigger: triple-click copyright text
-  const handleCopyrightClick = () => {
-    clickCountRef.current += 1;
-    if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
-
-    if (clickCountRef.current >= 3) {
-      clickCountRef.current = 0;
-      if (onOpenCMS) onOpenCMS();
-      return;
-    }
-
-    clickTimerRef.current = setTimeout(() => {
-      clickCountRef.current = 0;
-    }, 700);
-  };
 
   return (
     <footer id="contact" className="about-footer-section w-full min-h-screen bg-black motion-blur-target flex flex-col justify-between">
@@ -135,21 +117,21 @@ export default function Footer({ onOpenCMS, onNavigate, onOpenContact }) {
                 onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('about'); } }} 
                 className="hover:opacity-60 transition-opacity"
               >
-                About
+                ABOUT
               </a>
               <a 
                 href="/projects" 
                 onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('works'); } }} 
                 className="hover:opacity-60 transition-opacity"
               >
-                Works
+                WORKS
               </a>
               <a 
                 href="/services" 
                 onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('services'); } }} 
                 className="hover:opacity-60 transition-opacity"
               >
-                services
+                SERVICES
               </a>
               <a 
                 href="#contact" 
@@ -164,7 +146,7 @@ export default function Footer({ onOpenCMS, onNavigate, onOpenContact }) {
                 }} 
                 className="hover:opacity-60 transition-opacity"
               >
-                contact
+                CONTACT
               </a>
               <a 
                 href="https://www.behance.net/norquestudios/" 
@@ -172,7 +154,7 @@ export default function Footer({ onOpenCMS, onNavigate, onOpenContact }) {
                 rel="noopener noreferrer" 
                 className="hover:opacity-60 transition-opacity"
               >
-                Behance
+                BEHANCE
               </a>
               <a 
                 href="https://www.linkedin.com/company/https-norquestudios.com-/" 
@@ -180,7 +162,7 @@ export default function Footer({ onOpenCMS, onNavigate, onOpenContact }) {
                 rel="noopener noreferrer" 
                 className="hover:opacity-60 transition-opacity"
               >
-                Linked in
+                LINKEDIN
               </a>
               <a 
                 href="https://www.instagram.com/norquestudios/" 
@@ -188,23 +170,22 @@ export default function Footer({ onOpenCMS, onNavigate, onOpenContact }) {
                 rel="noopener noreferrer" 
                 className="hover:opacity-60 transition-opacity"
               >
-                Instagram
+                INSTAGRAM
               </a>
               <a href="#terms" className="about-footer-legal-link text-[#797979] hover:text-white transition-colors">
-                • terms &amp; conditions
+                • TERMS &amp; CONDITIONS
               </a>
               <a href="#privacy" className="about-footer-legal-link text-[#797979] hover:text-white transition-colors">
-                • privacy &amp; policy
+                • PRIVACY POLICY
               </a>
             </div>
 
-            {/* Copyright with stealth triple-click access for admins */}
+            {/* Copyright */}
             <div className="text-right">
               <span
-                onClick={handleCopyrightClick}
                 className="about-footer-copyright text-[0.6944vw] font-semibold tracking-[-0.03em] text-white select-none cursor-default"
               >
-                © 2026 norquestudios. all rights reserved
+                © 2026 NORQUESTUDIOS. ALL RIGHTS RESERVED.
               </span>
             </div>
           </div>

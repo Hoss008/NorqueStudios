@@ -10,7 +10,7 @@ import './about/AboutMobile.css';
 /* ABOUT PAGE VIEW COMPONENT                                                 */
 /* Secondary page converted 1:1 from 'Norque Studios Page 2.fig'             */
 /* ========================================================================= */
-export default function AboutPage({ onNavigate, onOpenCMS, onOpenContact }) {
+export default function AboutPage({ onNavigate, onOpenContact }) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -36,7 +36,7 @@ export default function AboutPage({ onNavigate, onOpenCMS, onOpenContact }) {
       </main>
 
       {/* Shared Footer */}
-      <Footer onOpenCMS={onOpenCMS} onNavigate={onNavigate} onOpenContact={onOpenContact} />
+      <Footer onNavigate={onNavigate} onOpenContact={onOpenContact} />
     </div>
   );
 }

@@ -2,87 +2,11 @@ import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useWorksData } from '../data/worksStore';
 import useIsMobile from '../utils/useIsMobile';
+import { StaggerSlot, LocationHoverStagger, STAGGER_DURATION, STAGGER_EASE_OUT } from './HoverStagger';
 import mmsFallback from '../assets/works/project-mms.png';
 import juzenasFallback from '../assets/works/project-studio-juzenas.png';
 import axisFallback from '../assets/works/project-axis.png';
 import fusionFallback from '../assets/works/project-fusion-form.png';
-
-const STAGGER_DURATION = 0.38;
-const STAGGER_EASE_OUT = [0, 0.8, 0.2, 1];
-const STAGGER_EASE_IN = [0, 0.01, 0.01, 1];
-
-/** Single masked line slot that rolls topContent up and bottomContent up from below on hover. */
-function StaggerSlot({
-  isHovered,
-  topContent,
-  bottomContent,
-  className = '',
-  alignClass = 'justify-items-start',
-}) {
-  return (
-    <span className={`relative inline-grid items-center overflow-hidden leading-tight ${alignClass} ${className}`}>
-      <motion.span
-        className="col-start-1 row-start-1 inline-flex items-center whitespace-nowrap"
-        initial={false}
-        animate={{ y: isHovered ? '-100%' : '0%' }}
-        transition={{
-          duration: STAGGER_DURATION,
-          ease: STAGGER_EASE_OUT,
-          delay: isHovered ? 0.1 : 0,
-        }}
-      >
-        {topContent}
-      </motion.span>
-      <motion.span
-        className="col-start-1 row-start-1 inline-flex items-center whitespace-nowrap text-white"
-        initial={false}
-        animate={{ y: isHovered ? '0%' : '100%' }}
-        transition={{
-          duration: STAGGER_DURATION,
-          ease: STAGGER_EASE_IN,
-          delay: isHovered ? 0.1 : 0,
-        }}
-        aria-hidden="true"
-      >
-        {bottomContent}
-      </motion.span>
-    </span>
-  );
-}
-
-/** Rolls the project location line out and "View Project" + right arrow line in on card hover. */
-function LocationHoverStagger({ location, isHovered }) {
-  const hoverLine = (
-    <span className="inline-flex items-center gap-x-[0.25em]">
-      <span>View Project</span>
-      <svg
-        className="w-[0.5556vw] h-[0.5556vw] text-white"
-        viewBox="0 0 10 10"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <path
-          d="M1 5H9M9 5L5.5 1.5M9 5L5.5 8.5"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
-  );
-
-  return (
-    <StaggerSlot
-      isHovered={isHovered}
-      alignClass="justify-items-end"
-      className="selected-works-location text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-white text-right"
-      topContent={location}
-      bottomContent={hoverLine}
-    />
-  );
-}
 
 /**
  * "Discover more" CTA with single-line stagger and center-out reveal underline across text and arrow.
@@ -159,7 +83,7 @@ function getFallbackImage(titleOrId) {
 
 /* ========================================================================= */
 /* SELECTED WORKS COMPONENT                                                  */
-/* 2-column showcase grid synchronized with Works CMS database               */
+/* 2-column showcase grid read from src/data/works.json                      */
 /* Matches the visual card styling of the Works portfolio page               */
 /* ========================================================================= */
 
@@ -167,7 +91,7 @@ export default function SelectedWorks({ onNavigate }) {
   const { works } = useWorksData();
   const [hoveredId, setHoveredId] = useState(null);
 
-  /* ─── Projects selected in CMS for the Homepage showcase ─── */
+  /* ─── Projects marked selectedWork for the Homepage showcase ─── */
   const selectedProjects = useMemo(() => {
     const featured = works.filter((p) => p.selectedWork);
     return featured.length > 0 ? featured : works.slice(0, 4);
@@ -225,8 +149,8 @@ export default function SelectedWorks({ onNavigate }) {
                 onMouseLeave={() => setHoveredId(null)}
                 className="selected-works-card group cursor-pointer select-none"
               >
-                {/* Media Card (345x230 ratio = 1.5 aspect, rounded-[2px], matching Works Page) */}
-                <div className="selected-works-media relative w-full aspect-[345/230] rounded-[2px] overflow-hidden bg-[#111111] border border-white/5">
+                {/* Media Card (Figma 702x434 ratio, rounded-[2px] md:rounded-[0.1389vw], matching Works Page) */}
+                <div className="selected-works-media relative w-full aspect-[702/434] rounded-[2px] md:rounded-[0.1389vw] overflow-hidden bg-[#111111] border border-white/5">
                   <img 
                     src={project.image} 
                     alt={project.title} 
@@ -248,10 +172,10 @@ export default function SelectedWorks({ onNavigate }) {
                   {/* Optional Status Badge (e.g. "IN THE WORKS" / "AWARDED") */}
                   {project.badge && (
                     <div 
-                      className="absolute top-[0.55vw] right-[0.55vw] rounded-[2px] px-[0.55vw] py-[0.28vw] flex items-center justify-center select-none shadow-md z-10"
+                      className="absolute top-[0.5556vw] right-[0.5556vw] rounded-[2px] md:rounded-[0.1389vw] h-[1.1458vw] px-[0.5556vw] will-change-transform flex items-center justify-center select-none z-10"
                       style={{ backgroundColor: project.badgeBg || '#171717' }}
                     >
-                      <span className="font-beausite vertical-trim text-[0.5556vw] font-bold tracking-[-0.03em] text-white uppercase leading-none">
+                      <span className="font-beausite vertical-trim text-[0.5556vw] font-medium tracking-[var(--tag-tracking)] text-white uppercase leading-none">
                         {project.badge}
                       </span>
                     </div>

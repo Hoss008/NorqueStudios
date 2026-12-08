@@ -1,28 +1,31 @@
 import React, { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { STAGGER_1, stagger1Hidden, stagger1Out } from '../utils/stagger1';
 
 /* ========================================================================= */
 /* UNIVERSAL MASKED LINE STAGGER COMPONENT                                   */
 /* Automatically detects line breaks across text, paragraphs & inline links  */
 /* Staggers line-by-line in sequential order across all paragraphs           */
 /* Preserves inter-paragraph spacing (e.g. space-y-[1.5278vw])                */
-/* Universal Motion Curve: [0, 0.8, 0.2, 1] | Delay: 0.2s | Stagger: 0.05s   */
+/* Animates with "stagger 1" (utils/stagger1.js) unless props override it    */
 /* ========================================================================= */
 
 const lineVariants = {
   hidden: (custom = {}) => ({
-    y: '105%',
-    opacity: custom.fade === false ? 1 : 0,
+    ...stagger1Hidden,
+    opacity: custom.fade ? 0 : 1,
   }),
   visible: (custom = {}) => ({
     y: '0%',
     opacity: 1,
     transition: {
-      duration: custom.duration ?? 0.75,
-      ease: custom.ease ?? [0, 0.8, 0.2, 1],
-      delay: (custom.delay ?? 0.2) + (custom.index ?? 0) * (custom.stagger ?? 0.05),
+      duration: custom.duration ?? STAGGER_1.duration,
+      ease: custom.ease ?? STAGGER_1.ease,
+      delay: (custom.delay ?? 0) + (custom.index ?? 0) * (custom.stagger ?? STAGGER_1.lineDelay),
     },
   }),
+  // plays when the block is removed inside an <AnimatePresence>
+  exit: (custom = {}) => stagger1Out(custom.index ?? 0),
 };
 
 function tokenizeNode(node) {
@@ -60,12 +63,12 @@ function tokenizeNode(node) {
 export default function MaskedWordStagger({
   children,
   className = '',
-  delay = 0.2,
-  stagger = 0.1,
+  delay = 0,
+  stagger = STAGGER_1.lineDelay,
   duration,
   ease,
   amount = 0.05,
-  fade = true, // false = pure masked slide, no opacity change
+  fade = false, // true = also fade in
   as: Component = 'div',
 }) {
   const containerRef = useRef(null);
@@ -78,16 +81,16 @@ export default function MaskedWordStagger({
   );
 
   // Extract spacing class (e.g. space-y-[1.5278vw]) or default for block paragraphs
-  const spaceMatch = className.match(/\bspace-y-\S+/);
+  const spaceMatch = className.match(/(?:[a-z0-9-]+:)*space-y-\S+/g);
   const spaceClass = spaceMatch
-    ? spaceMatch[0]
+    ? spaceMatch.join(' ')
     : hasBlockParagraphs
     ? 'space-y-[1.5278vw]'
     : '';
 
   // Clean container className so space-y is applied directly to the paragraphs wrapper
   const containerClassName = spaceMatch
-    ? className.replace(spaceMatch[0], '').trim()
+    ? spaceMatch.reduce((rest, cls) => rest.replace(cls, ''), className).trim()
     : className;
 
   const paragraphs = hasBlockParagraphs
@@ -207,6 +210,7 @@ export default function MaskedWordStagger({
         ref={containerRef}
         initial="hidden"
         whileInView="visible"
+        exit="exit"
         viewport={{ once: true, amount }}
         className="w-full relative"
       >

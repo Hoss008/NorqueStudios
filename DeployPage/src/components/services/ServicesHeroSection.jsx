@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { stagger1Hidden, stagger1In, stagger1Out } from '../../utils/stagger1';
 import OptionWheel from "./OptionWheel";
 import "./ServicesMobile.css";
 
@@ -151,14 +152,14 @@ export default function ServicesHeroSection() {
   return (
     <section
       id="services-hero"
-      className="services-hero-section relative w-full min-h-screen bg-black text-white px-[0.8333vw] pt-[2.5vw] pb-[2.5vw] flex flex-col justify-center"
+      className="services-hero-section relative w-full min-h-screen md:overflow-hidden bg-black text-white px-[0.8333vw] pt-[2.5vw] pb-[2.5vw] flex flex-col justify-center"
     >
       {/* 12-column responsive grid matching Universal Navbar */}
       <div className="services-hero-grid w-full grid grid-cols-12 gap-[0.8333vw] items-start">
-        {/* Left Side: Columns 1 to 6 - Wheel Component (data-lenis-prevent disables smooth scroll on service wheel only) */}
+        {/* Left Side: Columns 1 to 6 - Wheel Component (touch swipes here turn the wheel, not the page) */}
         <div
           className="services-wheel-container col-span-6 h-[42vw] max-h-[720px] min-h-[820px] relative flex items-center pr-[1vw]"
-          data-lenis-prevent="true"
+          data-lenis-prevent-touch="true"
         >
           <OptionWheel
             items={serviceNames}
@@ -198,25 +199,9 @@ export default function ServicesHeroSection() {
                     >
                       <motion.div
                         variants={{
-                          initial: { y: "105%", opacity: 1 },
-                          animate: {
-                            y: "0%",
-                            opacity: 1,
-                            transition: {
-                              duration: 1.5,
-                              ease: [0.315, -0.011, 0, 0.986],
-                              delay: lineIdx * 0.035,
-                            },
-                          },
-                          exit: {
-                            y: "-105%",
-                            opacity: 1,
-                            transition: {
-                              duration: 0.8,
-                              ease: [0.315, -0.011, 0, 0.986],
-                              delay: lineIdx * 0.02,
-                            },
-                          },
+                          initial: stagger1Hidden,
+                          animate: stagger1In(lineIdx),
+                          exit: stagger1Out(lineIdx),
                         }}
                         className="services-intro-line text-[0.9722vw] font-medium leading-[1] text-white tracking-[-0.03em] whitespace-nowrap block"
                       >
@@ -238,25 +223,9 @@ export default function ServicesHeroSection() {
                       >
                         <motion.div
                           variants={{
-                            initial: { y: "105%", opacity: 1 },
-                            animate: {
-                              y: "0%",
-                              opacity: 1,
-                              transition: {
-                                duration: 1.5,
-                                ease: [0.315, -0.011, 0, 0.986],
-                                delay: globalLineIndex * 0.035,
-                              },
-                            },
-                            exit: {
-                              y: "-105%",
-                              opacity: 1,
-                              transition: {
-                                duration: 0.8,
-                                ease: [0.315, -0.011, 0, 0.986],
-                                delay: globalLineIndex * 0.02,
-                              },
-                            },
+                            initial: stagger1Hidden,
+                            animate: stagger1In(globalLineIndex),
+                            exit: stagger1Out(globalLineIndex),
                           }}
                           className="services-capability-item text-[0.9722vw] font-medium text-white/80 tracking-[-0.03em] leading-tight-[] whitespace-nowrap block"
                         >

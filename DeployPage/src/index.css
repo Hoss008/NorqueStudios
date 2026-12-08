@@ -164,6 +164,12 @@ picture {
   max-width: 100%;
 }
 
+/* Letter spacing of the project tags (IN THE WORKS, AWARDED) on desktop.
+   Edit this value: higher = more space between letters, e.g. -0.03em, 0em, 0.05em */
+:root {
+  --tag-tracking: 0.03em;
+}
+
 /* 6. Typography Vertical Trim (Cap Height to Baseline) */
 .vertical-trim {
   text-box-trim: trim-both;

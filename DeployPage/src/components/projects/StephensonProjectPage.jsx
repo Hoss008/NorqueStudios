@@ -146,6 +146,7 @@ export default function StephensonProjectPage({ onNavigate }) {
                 delay={0.50}
                 stagger={0.065}
                 duration={1.15}
+                fade
                 ease={[0.16, 1, 0.3, 1]}
               >
                 <p>

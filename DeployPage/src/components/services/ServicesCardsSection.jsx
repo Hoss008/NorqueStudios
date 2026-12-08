@@ -3,6 +3,7 @@ import './ServicesMobile.css';
 import SnapInfiniteCarousel from '../SnapInfiniteCarousel';
 import useIsMobile from '../../utils/useIsMobile';
 import MaskedWordStagger from '../MaskedWordStagger';
+import { AnimatePresence } from 'framer-motion';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -379,17 +380,17 @@ export default function ServicesCardsSection() {
                 {currentCard.description}
               </p>
             ) : (
-              /* Site-wide masked line stagger; the key replays it every time the active card changes */
-              <MaskedWordStagger
-                key={currentCard.id}
-                as="div"
-                amount={0.01}
-                delay={0.1}
-                fade={false}
+              /* Stagger 1: the old description slides out, then the new card's slides in */
+              <AnimatePresence mode="wait">
+                <MaskedWordStagger
+                  key={currentCard.id}
+                  as="div"
+                  amount={0.01}
                 className="w-full text-center text-[0.9722vw] font-normal leading-[1.38] text-white tracking-[-0.03em]"
-              >
-                {currentCard.description}
-              </MaskedWordStagger>
+                >
+                  {currentCard.description}
+                </MaskedWordStagger>
+              </AnimatePresence>
             )}
           </div>
         </div>

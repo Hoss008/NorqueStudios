@@ -1,6 +1,6 @@
 # Works Database Management (`works.json`)
 
-This file is your local content database for the **Works** page. Modifying it will **only affect the Works page** and has zero impact on the Homepage.
+This file is the project list for the **Works** page and the home **Selected Works** grid (entries with `"selectedWork": true`). There is no admin panel at the moment, so edit this file to change projects.
 
 ---
 

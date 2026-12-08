@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useLayoutEffect, useState, useCallback } from
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import MaskedWordStagger from '../MaskedWordStagger';
+import { stagger1Hidden, stagger1In, stagger1Out } from '../../utils/stagger1';
 import useIsMobile from '../../utils/useIsMobile';
 import hamzaImage from '../../assets/about/Team A Pictures/Hamza.webp';
 
@@ -258,9 +259,9 @@ function useTeamTag() {
                     <motion.div
                       key={active.name}
                       className={`text-[0.6944vw] font-semibold tracking-[-0.03em] leading-snug ${i === 0 ? 'text-white' : 'text-[#747474]'}`}
-                      initial={{ y: '105%' }}
-                      animate={{ y: '0%', transition: { duration: 0.6, ease: TAG_EASE_CURVE, delay: 0.12 + i * 0.1 } }}
-                      exit={{ y: '105%', transition: { duration: 0.25, ease: TAG_EASE_CURVE, delay: i * 0.05 } }}
+                      initial={stagger1Hidden}
+                      animate={stagger1In(i, 0.12)} // 0.12: let the box start opening
+                      exit={stagger1Out(i)}
                     >
                       {i === 0 ? active.name : active.role}
                     </motion.div>
@@ -318,7 +319,7 @@ export default function AboutTeam() {
 
         {/* ─── 2. Multidisciplinary Network Statement ─── */}
         <div className="about-team-network-statement max-w-[74vw] mb-[3.4722vw]">
-          <MaskedWordStagger amount={0.01} delay={0.1} className="text-[18px] sm:text-[1.5278vw] font-bold text-white tracking-[-0.03em] leading-[1.2] motion-blur-target pt-[2.4vw]">
+          <MaskedWordStagger amount={0.01} className="text-[18px] sm:text-[1.5278vw] font-bold text-white tracking-[-0.03em] leading-[1.2] motion-blur-target pt-[2.4vw]">
             Behind NORQUE is a growing network of designers, developers, creatives and specialists who bring their own way of thinking to the table. Different backgrounds, different disciplines, one shared obsession with making things that feel right.
           </MaskedWordStagger>
         </div>

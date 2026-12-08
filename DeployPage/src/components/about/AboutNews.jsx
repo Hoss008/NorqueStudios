@@ -93,7 +93,7 @@ export default function AboutNews() {
               className="about-news-card w-[calc(50vw-24px)] min-w-[145px] sm:w-[23.9583vw] shrink-0 flex flex-col pointer-events-none select-none"
             >
               {/* Media Card */}
-              <div className={`w-full ${item.aspect} rounded-[4px] overflow-hidden mb-2 sm:mb-[0.6944vw] bg-[#121214] flex flex-col justify-end`}>
+              <div className={`w-full ${item.aspect} rounded-[4px] md:rounded-[0.2778vw] overflow-hidden mb-2 sm:mb-[0.6944vw] bg-[#121214] flex flex-col justify-end`}>
                 {item.isVideo ? (
                   <video 
                     src={item.src} 

@@ -82,12 +82,12 @@ function NewsCard({ item, onNavigate }) {
       className={`news-home-card w-full will-change-[transform,opacity] flex flex-col group ${isStephenson ? 'cursor-pointer' : 'cursor-default'}`}
     >
       {/* Image Frame - 1:1 Aspect Ratio with Rounded Corners */}
-      <div className="news-home-card-media relative w-full overflow-hidden rounded-[2px] bg-[#121212] aspect-square">
+      <div className="news-home-card-media relative w-full overflow-hidden rounded-[2px] md:rounded-[0.1389vw] bg-[#121212] aspect-square">
         <div className="w-full h-full relative transition-transform duration-500 ease-out group-hover:scale-[1]">
           <img
             src={item.image}
             alt={item.alt}
-            className="w-full h-full object-cover rounded-[2px] select-none pointer-events-none"
+            className="w-full h-full object-cover rounded-[2px] md:rounded-[0.1389vw] select-none pointer-events-none"
             loading="lazy"
             decoding="async"
           />

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import useIsMobile from '../../utils/useIsMobile';
-import useSeamlessLoop from '../../utils/useSeamlessLoop';
 import reviewsBackground from '../../assets/about/Client Reviews/Clients Reviews BG.webm';
 
 /* ========================================================================= */
@@ -19,7 +18,7 @@ const REVIEWS = [
   {
     name: 'Andrew Mulcahy',
     quote:
-      '“I enjoy the collaborative process personally. ”',
+      '“I enjoy the collaborative process personally.”',
     role: 'CEO of DrewBrands | United States',
   },
 ];
@@ -123,7 +122,7 @@ function ReviewText({ review, onHeight }) {
 
 function Arrow({ flip }) {
   return (
-    <svg width="8" height="13" viewBox="0 0 8 13" fill="none" style={flip ? { transform: 'scaleX(-1)' } : undefined} aria-hidden="true">
+    <svg viewBox="0 0 8 13" fill="none" className="block w-[0.5556vw] h-[0.9028vw]" style={flip ? { transform: 'scaleX(-1)' } : undefined} aria-hidden="true">
       <path d="M7 1L1.5 6.5L7 12" stroke="white" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -131,8 +130,6 @@ function Arrow({ flip }) {
 
 export default function AboutReviews() {
   const isMobile = useIsMobile();
-  const videoRef = useRef(null);
-  useSeamlessLoop(videoRef, reviewsBackground, !isMobile);
   const [index, setIndex] = useState(0);
   const count = REVIEWS.length;
   const review = REVIEWS[index];
@@ -152,13 +149,25 @@ export default function AboutReviews() {
 
   return (
     <section className="about-reviews-section relative w-full h-[39.1667vw] mt-[6.6667vw] mb-[6.6667vw] overflow-hidden flex items-center justify-center py-[4.1667vw] px-[0.8333vw]">
+      {/* Same looping setup as the videos in "What happened lately" */}
       <video
-        ref={videoRef}
-        className="absolute inset-0 w-full h-full object-fill pointer-events-none"
+        src={reviewsBackground}
         autoPlay
         muted
+        loop
         playsInline
-        preload="auto"
+        ref={(el) => {
+          if (el) {
+            el.muted = true;
+            el.play().catch(() => {});
+          }
+        }}
+        // Safety net: some phone browsers (iOS Safari) ignore `loop` on WebM, so restart manually
+        onEnded={(e) => {
+          e.currentTarget.currentTime = 0;
+          e.currentTarget.play().catch(() => {});
+        }}
+        className="absolute inset-0 w-full h-full object-fill select-none pointer-events-none"
         aria-hidden="true"
       />
 
@@ -199,8 +208,8 @@ export default function AboutReviews() {
             ))}
           </div>
           <div className="flex items-center gap-[1.5vw]">
-            <button type="button" aria-label="Previous review" onClick={() => go(-1)} className="p-1 -m-1"><Arrow /></button>
-            <button type="button" aria-label="Next review" onClick={() => go(1)} className="p-1 -m-1"><Arrow flip /></button>
+            <button type="button" aria-label="Previous review" onClick={() => go(-1)} className="p-[0.2778vw] -m-[0.2778vw]"><Arrow /></button>
+            <button type="button" aria-label="Next review" onClick={() => go(1)} className="p-[0.2778vw] -m-[0.2778vw]"><Arrow flip /></button>
           </div>
         </div>
       </div>

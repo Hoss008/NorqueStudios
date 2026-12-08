@@ -62,9 +62,7 @@ export default function PhoneNotice() {
       {/* ─── 4. Centered Message with Line/Word Stagger Effect ─── */}
       <div className="relative z-10 w-full flex flex-col items-center justify-center my-auto px-4">
         {isSplashComplete && (
-          <MaskedWordStagger 
-            delay={0.12}
-            stagger={0.07}
+          <MaskedWordStagger
             className="w-full max-w-[340px] sm:max-w-[380px] text-center"
           >
             <p className="text-[19px] sm:text-[22px] font-semibold text-white tracking-[-0.03em] leading-[1.32] text-center selection:bg-white selection:text-black">

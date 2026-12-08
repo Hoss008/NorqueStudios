@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import { useWorksData } from '../data/worksStore';
+import { StaggerSlot, LocationHoverStagger } from './HoverStagger';
 import Footer from './Footer';
 import './WorksMobile.css';
 import mmsFallback from '../assets/works/project-mms.png';
@@ -30,12 +31,31 @@ function checkIsPhone() {
 /* Natural responsive vertical feed on mobile (Figma node 22:396)           */
 /* ========================================================================= */
 
+/* Slider feel (desktop). Heavier: raise mass. Longer slide: lower stiffness.
+   Keep damping at or above 2 * sqrt(stiffness * mass) so it never bounces. */
+const SLIDER_SPRING = { stiffness: 22, damping: 13.5, mass: 2 };
+const SLIDER_WHEEL_SPEED = 0.6;  // distance travelled per unit of mouse wheel
+const SLIDER_THROW_MS = 400;     // how far it keeps going after a drag is released
+
 const WORKS_CATEGORY_STORAGE_KEY = 'norque_works_active_category';
 const WORKS_VIEW_STORAGE_KEY = 'norque_works_view_mode';
 const WORKS_CATEGORIES = ['All', 'Websites', 'Branding'];
+// Card hover: the title rolls first, then the location (seconds)
+const LOCATION_HOVER_DELAY = 0.18;
 
-export default function WorksPage({ onNavigate, onOpenCMS }) {
+// List view preview: each hovered project grows in on top of the previous one
+const PREVIEW_TRANSITION = { duration: 0.4, ease: [0.64, 0.01, 0, 0.98] };
+const PREVIEW_VARIANTS = {
+  hidden: { scale: 0 },
+  shown: { scale: 1, transition: PREVIEW_TRANSITION },
+  // swapping: stay put underneath while the next one grows over it (1.0001 keeps it mounted for the duration)
+  // leaving the list: shrink away
+  exit: (swapping) => ({ scale: swapping ? 1.0001 : 0, transition: PREVIEW_TRANSITION })
+};
+
+export default function WorksPage({ onNavigate }) {
   const { works } = useWorksData();
+  const [hoveredCard, setHoveredCard] = useState(null);
 
   /* ─── Works Filter Categories: Strictly 'All', 'Websites', 'Branding' ─── */
   const categories = WORKS_CATEGORIES;
@@ -57,8 +77,13 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
       return 'SLIDER';
     }
   }); // 'SLIDER' | 'LIST'
-  const [sliderX, setSliderX] = useState(0);
+  // Scroll and drag move the target; the track trails behind it on a heavy spring
+  const targetX = useMotionValue(0);
+  const sliderX = useSpring(targetX, SLIDER_SPRING);
+  const dragRef = useRef(null);
+  const draggedRef = useRef(false);
   const [hoveredListProject, setHoveredListProject] = useState(null);
+  const previewCountRef = useRef(0); // newer previews get a higher number, so they stack on top
 
   useEffect(() => {
     try {
@@ -139,7 +164,7 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
     const rawOverflow = Math.max(0, targetTrackWidth - containerWidth);
     const overflow = rawOverflow <= 2 ? 0 : rawOverflow;
     setMaxDrag(overflow);
-    setSliderX((prev) => Math.max(-overflow, Math.min(0, prev)));
+    targetX.set(Math.max(-overflow, Math.min(0, targetX.get())));
   };
 
   useEffect(() => {
@@ -162,13 +187,50 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
 
   /* ─── Reset / Clamp slider on category change ─── */
   useEffect(() => {
-    setSliderX(0);
+    targetX.set(0);
     setHoveredListProject(null);
   }, [activeCategory]);
 
   /* ─── Horizontal Wheel / Trackpad Handling (Global across entire page) ─── */
   const maxDragRef = useRef(0);
   maxDragRef.current = maxDrag;
+
+  const slideTo = (x) => targetX.set(Math.max(-maxDragRef.current, Math.min(0, x)));
+
+  /* ─── Mouse drag, with the same weight as the wheel ─── */
+  const handleDragStart = (e) => {
+    draggedRef.current = false;
+    if (maxDrag <= 0 || e.button !== 0) return;
+    dragRef.current = { startX: e.clientX, from: targetX.get(), lastX: e.clientX, lastT: e.timeStamp, velocity: 0 };
+  };
+
+  const handleDragMove = (e) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    if (!(e.buttons & 1)) {
+      dragRef.current = null;
+      return;
+    }
+    const dx = e.clientX - drag.startX;
+    if (!draggedRef.current) {
+      if (Math.abs(dx) < 5) return; // still a click
+      draggedRef.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    drag.velocity = (e.clientX - drag.lastX) / Math.max(1, e.timeStamp - drag.lastT); // px per ms
+    drag.lastX = e.clientX;
+    drag.lastT = e.timeStamp;
+    slideTo(drag.from + dx);
+  };
+
+  const handleDragEnd = (e) => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    // throw it onward, unless the mouse had already stopped before release
+    if (drag && draggedRef.current && e.timeStamp - drag.lastT < 100) {
+      slideTo(targetX.get() + drag.velocity * SLIDER_THROW_MS);
+    }
+  };
 
   useEffect(() => {
     if (viewMode !== 'SLIDER' || checkIsPhone()) return;
@@ -190,10 +252,7 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
       // Prioritize horizontal delta if available, otherwise translate vertical scroll to horizontal
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       
-      setSliderX((prev) => {
-        const next = prev - delta * 0.9;
-        return Math.max(-maxDragRef.current, Math.min(0, next));
-      });
+      slideTo(targetX.get() - delta * SLIDER_WHEEL_SPEED);
     };
 
     window.addEventListener('wheel', handleWheel, { passive: false });
@@ -265,43 +324,43 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
               {/* View Toggle Buttons ("LIST" | "SLIDER") */}
               <div className="works-view-toggle flex items-center bg-transparent pl-[0.4vw]">
                 <div className="inline-flex items-center p-[2px] md:p-[0.1389vw] rounded-full bg-transparent space-x-[0.35vw]">
-                  {/* LIST Button */}
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('LIST')}
-                    className={`h-[1.11vw] px-[0.65vw] rounded-full text-[0.5556vw] font-bold tracking-[-0.03em] uppercase flex items-center justify-center transition-all duration-200 cursor-pointer ${
-                      viewMode === 'LIST'
-                        ? 'bg-white text-black'
-                        : 'bg-[#171717] text-[#6f6f6f] hover:text-white'
-                    }`}
-                  >
-                    LIST
-                  </button>
-
-                  {/* SLIDER Button */}
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('SLIDER')}
-                    className={`h-[1.11vw] px-[0.75vw] rounded-full text-[0.5556vw] font-bold tracking-[-0.03em] uppercase flex items-center justify-center transition-all duration-200 cursor-pointer ${
-                      viewMode === 'SLIDER'
-                        ? 'bg-white text-black'
-                        : 'bg-[#171717] text-[#6f6f6f] hover:text-white'
-                    }`}
-                  >
-                    SLIDER
-                  </button>
+                  {/* One white pill slides between the buttons. Layers: grey backgrounds, pill, labels */}
+                  {[
+                    { mode: 'LIST', padding: 'px-[0.65vw]' },
+                    { mode: 'SLIDER', padding: 'px-[0.75vw]' }
+                  ].map(({ mode, padding }) => (
+                    <div key={mode} className="relative flex">
+                      <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#171717]" />
+                      {viewMode === mode && (
+                        <motion.span
+                          aria-hidden="true"
+                          layoutId="worksViewPill"
+                          className="absolute inset-0 z-10 bg-white"
+                          style={{ borderRadius: 9999 }}
+                          transition={{ duration: 0.4, ease: [0, 0.8, 0.2, 1] }}
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setViewMode(mode)}
+                        aria-pressed={viewMode === mode}
+                        className={`relative z-20 h-[1.11vw] ${padding} rounded-full will-change-transform text-[0.5556vw] font-bold tracking-[-0.03em] uppercase flex items-center justify-center transition-colors duration-300 cursor-pointer ${
+                          viewMode === mode ? 'text-black' : 'text-[#6f6f6f] hover:text-white'
+                        }`}
+                      >
+                        <span className="vertical-trim leading-none">{mode}</span>
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </div>
 
             </div>
 
-            {/* Right Hint: "SCROLL TO SEE MORE" & CMS Access */}
+            {/* Right Hint: "SCROLL TO SEE MORE" */}
             <div className="works-right-hint flex items-center justify-end space-x-[1vw]">
               <span className="text-[0.5556vw] font-semibold tracking-[-0.03em] text-white select-none uppercase">
-                {viewMode === 'SLIDER' 
-                  ? (maxDrag > 10 ? 'SCROLL TO SEE MORE' : `${filteredProjects.length} PROJECTS`)
-                  : `${filteredProjects.length} PROJECTS`
-                }
+                {viewMode === 'SLIDER' ? 'SCROLL TO SEE MORE' : `${filteredProjects.length} PROJECTS`}
               </span>
             </div>
 
@@ -324,26 +383,25 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                 exit={{ opacity: 0, y: 10 }}
                 transition={{ duration: 0.4, ease: [0, 0.8, 0.2, 1] }}
                 ref={containerRef}
+                onPointerDown={handleDragStart}
+                onPointerMove={handleDragMove}
+                onPointerUp={handleDragEnd}
+                onPointerCancel={handleDragEnd}
+                onClickCapture={(e) => { if (draggedRef.current) e.stopPropagation(); }} // a drag must not open a project
                 className={`w-full overflow-hidden pb-[0.5vw] ${maxDrag > 0 ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}
               >
                 <motion.div
                   ref={trackRef}
                   className="flex w-max will-change-transform"
-                  drag={maxDrag > 0 ? 'x' : false}
-                  dragConstraints={{ left: -maxDrag, right: 0 }}
-                  dragElastic={0.06}
-                  animate={{ x: sliderX }}
-                  onDragEnd={(e, { offset }) => {
-                    if (maxDrag <= 0) return;
-                    setSliderX((prev) => Math.max(-maxDrag, Math.min(0, prev + offset.x)));
-                  }}
-                  transition={{ type: 'spring', stiffness: 350, damping: 38 }}
+                  style={{ x: sliderX }}
                 >
                   <AnimatePresence initial={false}>
                     {filteredProjects.map((project, index) => (
                       <motion.div
                         key={project.id || project.title || index}
                         onClick={() => handleProjectClick(project)}
+                        onMouseEnter={() => setHoveredCard(project.id || project.title)}
+                        onMouseLeave={() => setHoveredCard(null)}
                         className="flex-shrink-0 overflow-hidden group select-none cursor-pointer"
                         initial={{ width: '0vw', opacity: 0, scale: 0.94 }}
                         animate={{ width: '24.7916vw', opacity: 1, scale: 1 }}
@@ -354,8 +412,8 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                         }}
                       >
                         <div className="w-[23.9583vw] mr-[0.8333vw]">
-                          {/* Project Image Card (345x230 ratio = 1.5 aspect, rounded-[2px] md:rounded-[0.1389vw]) */}
-                          <div className="relative w-full aspect-[345/230] rounded-[2px] md:rounded-[0.1389vw] overflow-hidden bg-[#111111] border border-white/5">
+                          {/* Project Image Card (Figma 702x434 ratio, rounded-[2px] md:rounded-[0.1389vw]) */}
+                          <div className="relative w-full aspect-[702/434] rounded-[2px] md:rounded-[0.1389vw] overflow-hidden bg-[#111111] border border-white/5">
                             <img 
                               src={project.image} 
                               alt={project.title}
@@ -373,30 +431,38 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                             {/* Optional Status Badge (e.g. "IN THE WORKS" / "AWARDED") */}
                             {project.badge && (
                               <div 
-                                className="absolute top-[0.55vw] right-[0.55vw] rounded-[2px] md:rounded-[0.1389vw] px-[0.55vw] py-[0.28vw] flex items-center justify-center select-none shadow-md"
+                                className="absolute top-[0.5556vw] right-[0.5556vw] rounded-[2px] md:rounded-[0.1389vw] h-[1.1458vw] px-[0.5556vw] will-change-transform flex items-center justify-center select-none"
                                 style={{ backgroundColor: project.badgeBg || '#171717' }}
                               >
-                                <span className="font-beausite vertical-trim text-[0.5556vw] font-bold tracking-[-0.03em] text-white uppercase leading-none">
+                                <span className="font-beausite vertical-trim text-[0.5556vw] font-medium tracking-[var(--tag-tracking)] text-white uppercase leading-none">
                                   {project.badge}
                                 </span>
                               </div>
                             )}
                           </div>
 
-                          {/* Project Meta Footer (10px = 0.6944vw Semibold, left: title, right: location) */}
+                          {/* Project Meta Footer (10px = 0.6944vw Semibold, left: title, right: location)
+                              On hover the title rolls to the project type and the location to "View Project" */}
                           <div className="w-full mt-[0.625vw] flex items-start justify-between">
-                            <div className="flex flex-col">
-                              <span className="text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-white leading-tight">
-                                {project.title}
-                              </span>
+                            <div className="flex flex-col items-start">
+                              <StaggerSlot
+                                isHovered={hoveredCard === (project.id || project.title)}
+                                className="text-[0.6944vw] font-semibold tracking-[-0.03em] text-white"
+                                topContent={<span className="uppercase">{project.title}</span>}
+                                bottomContent={project.projectType || project.selectedCategory || project.category}
+                              />
                               {project.subtitle && (
                                 <span className="text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#747474] leading-tight mt-[0.1vw]">
                                   {project.subtitle}
                                 </span>
                               )}
                             </div>
-                            <span className="text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-white leading-tight text-right flex-shrink-0 ml-[1vw]">
-                              {project.location}
+                            <span className="flex-shrink-0 ml-[0.5vw] flex">
+                              <LocationHoverStagger
+                                location={project.location}
+                                isHovered={hoveredCard === (project.id || project.title)}
+                                hoverDelay={LOCATION_HOVER_DELAY}
+                              />
                             </span>
                           </div>
                         </div>
@@ -417,15 +483,6 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                 transition={{ duration: 0.4, ease: [0, 0.8, 0.2, 1] }}
                 className="w-full flex flex-col justify-end pb-[1vw]"
               >
-                {/* List Table Header */}
-                <div className="w-full grid grid-cols-12 text-[0.5556vw] font-semibold tracking-[-0.03em] text-[#6f6f6f] uppercase pb-[0.6vw] border-b border-white/10 select-none">
-                  <div className="col-span-1">#</div>
-                  <div className="col-span-5">PROJECT</div>
-                  <div className="col-span-3">CATEGORY</div>
-                  <div className="col-span-2">LOCATION</div>
-                  <div className="col-span-1 text-right">YEAR</div>
-                </div>
-
                 {/* List Rows */}
                 <div className="w-full">
                   <AnimatePresence initial={false}>
@@ -440,23 +497,27 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                       >
                         <div
                           onClick={() => handleProjectClick(project)}
-                          onMouseEnter={() => setHoveredListProject(project)}
+                          onMouseEnter={() => {
+                            previewCountRef.current += 1;
+                            setHoveredListProject(project);
+                          }}
                           onMouseLeave={() => setHoveredListProject(null)}
-                          className="group w-full grid grid-cols-12 items-center py-[0.9vw] border-b border-white/5 transition-colors duration-200 hover:bg-white/[0.02] cursor-pointer"
+                          className="group relative isolate w-full grid grid-cols-12 items-center py-[0.9vw] border-b border-white/5 cursor-pointer"
                         >
-                          {/* Column 1: Index Number */}
-                          <div className="col-span-1 text-[0.6944vw] font-mono text-[#6f6f6f] group-hover:text-white transition-colors">
-                            {String(idx + 1).padStart(2, '0')}
-                          </div>
+                          {/* Grey hover fill, revealed from the bottom of the row to the top */}
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 -z-10 bg-white/[0.02] origin-bottom scale-y-0 group-hover:scale-y-100 transition-transform duration-300 ease-[cubic-bezier(.63,.09,0,1)]"
+                          />
 
-                          {/* Column 2: Title & Badges */}
-                          <div className="col-span-5 flex items-center space-x-[0.8vw]">
+                          {/* Column 1: Title & Badges */}
+                          <div className="col-span-6 flex items-center space-x-[0.8vw]">
                             <span className="text-[0.9722vw] font-semibold tracking-[-0.03em] uppercase text-white group-hover:translate-x-[0.3vw] transition-transform duration-200">
                               {project.title}
                             </span>
                             {project.badge && (
                               <span 
-                                className="inline-flex items-center justify-center font-beausite text-[0.4861vw] font-bold tracking-[-0.03em] uppercase leading-none px-[0.4vw] py-[0.22vw] rounded-[2px] md:rounded-[0.1389vw] text-white"
+                                className="inline-flex items-center justify-center font-beausite text-[0.4861vw] font-medium tracking-[var(--tag-tracking)] uppercase leading-none px-[0.4vw] py-[0.22vw] rounded-[2px] md:rounded-[0.1389vw] text-white"
                                 style={{ backgroundColor: project.badgeBg || '#171717' }}
                               >
                                 <span className="vertical-trim leading-none">{project.badge}</span>
@@ -469,17 +530,17 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                             )}
                           </div>
 
-                          {/* Column 3: Category */}
+                          {/* Column 2: Category */}
                           <div className="col-span-3 text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#6f6f6f] group-hover:text-white transition-colors">
                             {project.category}
                           </div>
 
-                          {/* Column 4: Location */}
+                          {/* Column 3: Location */}
                           <div className="col-span-2 text-[0.6944vw] font-semibold tracking-[-0.03em] uppercase text-[#6f6f6f] group-hover:text-white transition-colors">
                             {project.location}
                           </div>
 
-                          {/* Column 5: Year */}
+                          {/* Column 4: Year */}
                           <div className="col-span-1 text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#6f6f6f] group-hover:text-white transition-colors text-right">
                             {project.year}
                           </div>
@@ -582,7 +643,7 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
 
             {/* Mobile Footer (Figma Node 22:486) */}
             <div className="works-mobile-footer pt-[157px] w-full">
-              <Footer onOpenCMS={onOpenCMS} onNavigate={onNavigate} />
+              <Footer onNavigate={onNavigate} />
             </div>
           </div>
         </div>
@@ -590,29 +651,36 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
       </div>
 
       {/* Floating Hover Thumbnail for List View */}
-      <AnimatePresence>
-        {viewMode === 'LIST' && hoveredListProject && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="fixed pointer-events-none z-30 bottom-[6vw] right-[3vw] w-[16vw] aspect-[345/230] rounded-[4px] md:rounded-[0.2778vw] overflow-hidden border border-white/20 shadow-2xl bg-black"
-          >
-            <img 
-              src={hoveredListProject.image} 
-              alt={hoveredListProject.title} 
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                const fallback = getFallbackImage(hoveredListProject.id || hoveredListProject.title);
-                if (fallback && e.currentTarget.src !== fallback) {
-                  e.currentTarget.src = fallback;
-                }
-              }}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {viewMode === 'LIST' && (
+        <div className="fixed isolate pointer-events-none z-30 bottom-[6vw] right-[3vw] w-[16vw] aspect-[702/434]">
+          <AnimatePresence custom={Boolean(hoveredListProject)}>
+            {hoveredListProject && (
+              <motion.div
+                key={previewCountRef.current}
+                custom={Boolean(hoveredListProject)}
+                variants={PREVIEW_VARIANTS}
+                initial="hidden"
+                animate="shown"
+                exit="exit"
+                style={{ zIndex: previewCountRef.current }}
+                className="absolute inset-0 rounded-[4px] md:rounded-[0.2778vw] overflow-hidden border border-white/20 bg-black"
+              >
+                <img
+                  src={hoveredListProject.image}
+                  alt={hoveredListProject.title}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    const fallback = getFallbackImage(hoveredListProject.id || hoveredListProject.title);
+                    if (fallback && e.currentTarget.src !== fallback) {
+                      e.currentTarget.src = fallback;
+                    }
+                  }}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 }

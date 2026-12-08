@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { stagger1In, stagger1Out } from '../../utils/stagger1';
 import useIsMobile from '../../utils/useIsMobile';
 import reviewsBackground from '../../assets/about/Client Reviews/Clients Reviews BG.webm';
 
@@ -23,14 +24,13 @@ const REVIEWS = [
   },
 ];
 
-const EASE = [0, 0.8, 0.2, 1];
 const AUTO_ADVANCE_MS = 5000; // how long each review stays before moving to the next
-const LINE_STAGGER = 0.09;    // delay between consecutive lines (top to bottom)
 
 const lineVariants = {
+  // stagger 1, with a little more travel because these masks are padded
   hidden: { y: '125%' },
-  visible: (i) => ({ y: '0%', transition: { duration: 0.7, ease: EASE, delay: 0.3 + i * LINE_STAGGER } }),
-  exit: (i) => ({ y: '-125%', transition: { duration: 0.45, ease: EASE, delay: i * 0.04 } }),
+  visible: (i) => ({ ...stagger1In(i), y: '0%' }),
+  exit: (i) => ({ ...stagger1Out(i), y: '-125%' }),
 };
 
 /* Wrap the quote's words, then group them by their rendered line so each visual line can be masked and animated on its own */

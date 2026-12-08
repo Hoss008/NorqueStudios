@@ -20,8 +20,7 @@ export default function HomePage({
   onOpenContact,
   hasIntroPlayed = false, 
   onIntroComplete,
-  onBoxRevealComplete,
-  onOpenCMS
+  onBoxRevealComplete
 }) {
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -77,7 +76,7 @@ export default function HomePage({
 
       {/* 7. Universal Footer: Lazy loaded */}
       <Suspense fallback={<div className="w-full min-h-[30vh] bg-black" />}>
-        <Footer onOpenCMS={onOpenCMS} onNavigate={onNavigate} onOpenContact={onOpenContact} />
+        <Footer onNavigate={onNavigate} onOpenContact={onOpenContact} />
       </Suspense>
     </div>
   );

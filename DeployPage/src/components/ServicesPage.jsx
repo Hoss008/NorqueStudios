@@ -10,7 +10,7 @@ import './services/ServicesMobile.css';
 /* SERVICES PAGE VIEW COMPONENT                                              */
 /* Converted 1:1 from 'Services.fig' & 'SERVICES.png'                        */
 /* ========================================================================= */
-export default function ServicesPage({ onNavigate, onOpenCMS, onOpenContact }) {
+export default function ServicesPage({ onNavigate, onOpenContact }) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -34,7 +34,7 @@ export default function ServicesPage({ onNavigate, onOpenCMS, onOpenContact }) {
 
       {/* Shared Footer with Magnet Lines & Brand Mark */}
       <Footer
-        onOpenCMS={onOpenCMS}
+       
         onNavigate={onNavigate}
         onOpenContact={onOpenContact}
       />

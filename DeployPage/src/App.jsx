@@ -11,8 +11,6 @@ const MmsProjectPage = React.lazy(() => import('./components/projects/MmsProject
 const AxisProjectPage = React.lazy(() => import('./components/projects/AxisProjectPage'));
 const StephensonProjectPage = React.lazy(() => import('./components/projects/StephensonProjectPage'));
 const FusionFormProjectPage = React.lazy(() => import('./components/projects/FusionFormProjectPage'));
-const WorksCMSModal = React.lazy(() => import('./components/WorksCMSModal'));
-const AdminAuthModal = React.lazy(() => import('./components/AdminAuthModal'));
 import SplashScreen from './components/SplashScreen';
 import Navbar from './components/Navbar';
 import PhoneNotice from './components/PhoneNotice';
@@ -88,11 +86,6 @@ export default function App() {
   const isTransitioningRef = useRef(false);
   const [isNavScrollVisible, setIsNavScrollVisible] = useState(true);
   const [isContactOpen, setIsContactOpen] = useState(false);
-  const [isCmsOpen, setIsCmsOpen] = useState(false);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
-    return typeof window !== 'undefined' && sessionStorage.getItem('norque_admin_authenticated') === 'true';
-  });
   const lenisRef = useRef(null);
 
   const handleOpenContact = () => {
@@ -103,43 +96,20 @@ export default function App() {
     setIsContactOpen(false);
   };
 
-  const handleOpenCMS = () => {
-    if (isAdminAuthenticated) {
-      setIsCmsOpen(true);
-    } else {
-      setIsAuthModalOpen(true);
-    }
-  };
-
-  const handleLogout = () => {
-    sessionStorage.removeItem('norque_admin_authenticated');
-    setIsAdminAuthenticated(false);
-    setIsCmsOpen(false);
-  };
-
-  /* ─── Pause page smooth-scroll when CMS or Auth modal is active ─── */
+  /* ─── Resume page smooth-scroll when the page changes or the splash finishes ─── */
   useEffect(() => {
-    if (isCmsOpen || isAuthModalOpen) {
-      if (lenisRef.current) {
-        lenisRef.current.stop();
-      }
-    } else {
-      if (lenisRef.current && (currentPage !== 'works' || isPhone) && isSplashComplete) {
-        lenisRef.current.start();
-      }
+    if (lenisRef.current && (currentPage !== 'works' || isPhone) && isSplashComplete) {
+      lenisRef.current.start();
     }
-  }, [isCmsOpen, isAuthModalOpen, currentPage, isSplashComplete]);
+  }, [currentPage, isSplashComplete]);
 
-  /* ─── Hash Listeners: #contact & #admin/#cms ─── */
+  /* ─── Hash Listener: #contact ─── */
   useEffect(() => {
     const handleHash = () => {
       if (typeof window === 'undefined') return;
       if (window.location.hash === '#contact') {
         history.replaceState(null, '', window.location.pathname + window.location.search);
         setIsContactOpen(true);
-      } else if (window.location.hash === '#admin' || window.location.hash === '#cms') {
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-        handleOpenCMS();
       }
     };
 
@@ -149,7 +119,7 @@ export default function App() {
     return () => {
       window.removeEventListener('hashchange', handleHash);
     };
-  }, [isAdminAuthenticated]);
+  }, []);
 
   /* ─── Scroll Locking when Contact Tab is Open ─── */
   useEffect(() => {
@@ -167,19 +137,6 @@ export default function App() {
       }
     }
   }, [isContactOpen, currentPage, isSplashComplete]);
-
-  /* ─── Stealth CMS Listeners: Ctrl+Shift+A / Cmd+Shift+A ─── */
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-        e.preventDefault();
-        handleOpenCMS();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAdminAuthenticated]);
 
   /* ─── Idle Route Preloading: Download secondary routes after initial load ─── */
   useEffect(() => {
@@ -793,7 +750,6 @@ export default function App() {
                   hasIntroPlayed={hasIntroPlayed}
                   onIntroComplete={handleIntroComplete}
                   onBoxRevealComplete={setIsBoxRevealComplete}
-                  onOpenCMS={handleOpenCMS}
                 />
               } 
             />
@@ -803,7 +759,6 @@ export default function App() {
                 <AboutPage 
                   onNavigate={handleNavigate} 
                   onOpenContact={handleOpenContact}
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -813,7 +768,6 @@ export default function App() {
                 <ServicesPage 
                   onNavigate={handleNavigate} 
                   onOpenContact={handleOpenContact}
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -822,7 +776,6 @@ export default function App() {
               element={
                 <WorksPage 
                   onNavigate={handleNavigate} 
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -831,7 +784,6 @@ export default function App() {
               element={
                 <WorksPage 
                   onNavigate={handleNavigate} 
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -840,7 +792,6 @@ export default function App() {
               element={
                 <MmsProjectPage 
                   onNavigate={handleNavigate} 
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -849,7 +800,6 @@ export default function App() {
               element={
                 <MmsProjectPage 
                   onNavigate={handleNavigate} 
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -858,7 +808,6 @@ export default function App() {
               element={
                 <AxisProjectPage 
                   onNavigate={handleNavigate} 
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -867,7 +816,6 @@ export default function App() {
               element={
                 <AxisProjectPage 
                   onNavigate={handleNavigate} 
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -876,7 +824,6 @@ export default function App() {
               element={
                 <StephensonProjectPage 
                   onNavigate={handleNavigate} 
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -885,7 +832,6 @@ export default function App() {
               element={
                 <StephensonProjectPage 
                   onNavigate={handleNavigate} 
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -894,7 +840,6 @@ export default function App() {
               element={
                 <FusionFormProjectPage 
                   onNavigate={handleNavigate} 
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -903,7 +848,6 @@ export default function App() {
               element={
                 <FusionFormProjectPage 
                   onNavigate={handleNavigate} 
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -912,7 +856,6 @@ export default function App() {
               element={
                 <FusionFormProjectPage 
                   onNavigate={handleNavigate} 
-                  onOpenCMS={handleOpenCMS} 
                 />
               } 
             />
@@ -923,33 +866,6 @@ export default function App() {
           </Routes>
         </React.Suspense>
       </main>
-
-      {/* ─── Admin Authentication Gate ─── */}
-      {isAuthModalOpen && (
-        <React.Suspense fallback={null}>
-          <AdminAuthModal 
-            isOpen={isAuthModalOpen} 
-            onClose={() => setIsAuthModalOpen(false)} 
-            onSuccess={() => {
-              setIsAdminAuthenticated(true);
-              setIsAuthModalOpen(false);
-              setIsCmsOpen(true);
-            }}
-          />
-        </React.Suspense>
-      )}
-
-      {/* ─── Works CMS Portfolio Management Modal ─── */}
-      {isCmsOpen && (
-        <React.Suspense fallback={null}>
-          <WorksCMSModal 
-            isOpen={isCmsOpen} 
-            onClose={() => setIsCmsOpen(false)} 
-            onNavigate={handleNavigate}
-            onLogout={handleLogout}
-          />
-        </React.Suspense>
-      )}
 
       {/* ─── Global Sliding Contact Us Side Tab ─── */}
       <ContactTab 

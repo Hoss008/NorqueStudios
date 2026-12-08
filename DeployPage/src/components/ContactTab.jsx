@@ -209,7 +209,7 @@ export default function ContactTab({ isOpen, onClose }) {
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex items-center gap-[5px] md:gap-[0.35vw] text-[10px] md:text-[0.6944vw] font-bold uppercase tracking-[-0.03em] text-[#0a0a0a] hover:opacity-60 transition-opacity p-[3px] cursor-pointer"
+                    className="flex items-center gap-[5px] md:gap-[0.35vw] text-[10px] md:text-[0.6944vw] font-bold uppercase tracking-[-0.03em] text-[#0a0a0a] hover:opacity-60 transition-opacity p-[3px] md:p-[0.2083vw] cursor-pointer"
                     aria-label="Close Contact Tab"
                   >
                     <svg width="7" height="7" viewBox="0 0 7 7" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-[7px] h-[7px] md:w-[0.4861vw] md:h-[0.4861vw]">
@@ -470,7 +470,7 @@ export default function ContactTab({ isOpen, onClose }) {
                       </div>
 
                       {/* Submit Button */}
-                      <div className="overflow-hidden px-[8px] -mx-[8px] mt-[16px] md:mt-[min(1.6667vw,2.6vh)] pt-[1px] pb-[2px]">
+                      <div className="overflow-hidden px-[8px] -mx-[8px] md:px-[0.5556vw] md:-mx-[0.5556vw] mt-[16px] md:mt-[min(1.6667vw,2.6vh)] pt-[1px] pb-[2px]">
                         <motion.div variants={maskedItemVariants} custom={10}>
                           <button
                             type="submit"
@@ -606,9 +606,9 @@ export default function ContactTab({ isOpen, onClose }) {
                     <a
                       href={PITCH_DECK_URL}
                       download={PITCH_DECK_FILENAME}
-                      className="flex items-center gap-[5px] text-[9px] md:text-[0.62vw] font-semibold text-[#737373] hover:text-black transition-colors mt-[6px] md:mt-[0.5vw]"
+                      className="flex items-center gap-[5px] md:gap-[0.3472vw] text-[9px] md:text-[0.62vw] font-semibold text-[#737373] hover:text-black transition-colors mt-[6px] md:mt-[0.5vw]"
                     >
-                      <svg width="8" height="10" viewBox="0 0 11 13" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-[8px] h-[10px] flex-shrink-0">
+                      <svg width="8" height="10" viewBox="0 0 11 13" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-[8px] h-[10px] md:w-[0.5556vw] md:h-[0.6944vw] flex-shrink-0">
                         <path d="M5.5 1V9M5.5 9L2 5.5M5.5 9L9 5.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
                         <path d="M1 12H10" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
                       </svg>

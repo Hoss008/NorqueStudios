@@ -151,14 +151,14 @@ export default function ServicesHeroSection() {
   return (
     <section
       id="services-hero"
-      className="services-hero-section relative w-full min-h-screen bg-black text-white px-[0.8333vw] pt-[2.5vw] pb-[2.5vw] flex flex-col justify-center"
+      className="services-hero-section relative w-full min-h-screen md:overflow-hidden bg-black text-white px-[0.8333vw] pt-[2.5vw] pb-[2.5vw] flex flex-col justify-center"
     >
       {/* 12-column responsive grid matching Universal Navbar */}
       <div className="services-hero-grid w-full grid grid-cols-12 gap-[0.8333vw] items-start">
-        {/* Left Side: Columns 1 to 6 - Wheel Component (data-lenis-prevent disables smooth scroll on service wheel only) */}
+        {/* Left Side: Columns 1 to 6 - Wheel Component (touch swipes here turn the wheel, not the page) */}
         <div
           className="services-wheel-container col-span-6 h-[42vw] max-h-[720px] min-h-[820px] relative flex items-center pr-[1vw]"
-          data-lenis-prevent="true"
+          data-lenis-prevent-touch="true"
         >
           <OptionWheel
             items={serviceNames}

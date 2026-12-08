@@ -264,7 +264,7 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
 
               {/* View Toggle Buttons ("LIST" | "SLIDER") */}
               <div className="works-view-toggle flex items-center bg-transparent pl-[0.4vw]">
-                <div className="inline-flex items-center p-[2px] rounded-full bg-transparent space-x-[0.35vw]">
+                <div className="inline-flex items-center p-[2px] md:p-[0.1389vw] rounded-full bg-transparent space-x-[0.35vw]">
                   {/* LIST Button */}
                   <button
                     type="button"
@@ -354,8 +354,8 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                         }}
                       >
                         <div className="w-[23.9583vw] mr-[0.8333vw]">
-                          {/* Project Image Card (345x230 ratio = 1.5 aspect, rounded-[2px]) */}
-                          <div className="relative w-full aspect-[345/230] rounded-[2px] overflow-hidden bg-[#111111] border border-white/5">
+                          {/* Project Image Card (345x230 ratio = 1.5 aspect, rounded-[2px] md:rounded-[0.1389vw]) */}
+                          <div className="relative w-full aspect-[345/230] rounded-[2px] md:rounded-[0.1389vw] overflow-hidden bg-[#111111] border border-white/5">
                             <img 
                               src={project.image} 
                               alt={project.title}
@@ -373,7 +373,7 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                             {/* Optional Status Badge (e.g. "IN THE WORKS" / "AWARDED") */}
                             {project.badge && (
                               <div 
-                                className="absolute top-[0.55vw] right-[0.55vw] rounded-[2px] px-[0.55vw] py-[0.28vw] flex items-center justify-center select-none shadow-md"
+                                className="absolute top-[0.55vw] right-[0.55vw] rounded-[2px] md:rounded-[0.1389vw] px-[0.55vw] py-[0.28vw] flex items-center justify-center select-none shadow-md"
                                 style={{ backgroundColor: project.badgeBg || '#171717' }}
                               >
                                 <span className="font-beausite vertical-trim text-[0.5556vw] font-bold tracking-[-0.03em] text-white uppercase leading-none">
@@ -456,7 +456,7 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                             </span>
                             {project.badge && (
                               <span 
-                                className="inline-flex items-center justify-center font-beausite text-[0.4861vw] font-bold tracking-[-0.03em] uppercase leading-none px-[0.4vw] py-[0.22vw] rounded-[2px] text-white"
+                                className="inline-flex items-center justify-center font-beausite text-[0.4861vw] font-bold tracking-[-0.03em] uppercase leading-none px-[0.4vw] py-[0.22vw] rounded-[2px] md:rounded-[0.1389vw] text-white"
                                 style={{ backgroundColor: project.badgeBg || '#171717' }}
                               >
                                 <span className="vertical-trim leading-none">{project.badge}</span>
@@ -504,12 +504,12 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
                   onClick={() => handleProjectClick(project)}
                   className="works-mobile-card group cursor-pointer select-none"
                 >
-                  {/* Media Card (345x218 ratio, rounded-[2px]) */}
+                  {/* Media Card (345x218 ratio, rounded-[2px] md:rounded-[0.1389vw]) */}
                   <div className="works-mobile-card-media relative w-full aspect-[345/218] rounded-[2px] overflow-hidden bg-[#111111] border border-white/5">
                     <img
                       src={project.image}
                       alt={project.title}
-                      className="w-full h-full object-cover rounded-[2px]"
+                      className="w-full h-full object-cover rounded-[2px] md:rounded-[0.1389vw]"
                       loading={index < 3 ? "eager" : "lazy"}
                       decoding="async"
                       onError={(e) => {
@@ -597,7 +597,7 @@ export default function WorksPage({ onNavigate, onOpenCMS }) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="fixed pointer-events-none z-30 bottom-[6vw] right-[3vw] w-[16vw] aspect-[345/230] rounded-[4px] overflow-hidden border border-white/20 shadow-2xl bg-black"
+            className="fixed pointer-events-none z-30 bottom-[6vw] right-[3vw] w-[16vw] aspect-[345/230] rounded-[4px] md:rounded-[0.2778vw] overflow-hidden border border-white/20 shadow-2xl bg-black"
           >
             <img 
               src={hoveredListProject.image} 

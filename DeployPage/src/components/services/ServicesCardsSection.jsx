@@ -61,6 +61,9 @@ export const TRACK_END_VW = -71;   // section unlocks here: the last card has ju
 const TRACK_EXIT_VW = -125;        // reached while the section scrolls away: all cards gone off the left
 // Track offset that puts the first card in the middle of the screen
 const TRACK_FIRST_CENTER_VW = ((EXPERIENCE_CARDS.length - 1) / 2) * CARD_STEP_VW;
+// Where the first card sits when the section fills the screen: on the right side,
+// one card step right of centre, so its left edge starts just past the title
+const TRACK_REST_VW = TRACK_FIRST_CENTER_VW + CARD_STEP_VW;
 
 // Phone carousel: how long each card is held before snapping to the next (milliseconds)
 const MOBILE_CAROUSEL_HOLD_MS = 5000;
@@ -126,7 +129,7 @@ export default function ServicesCardsSection() {
   const isSnappingRef = useRef(false);
 
   const getClosestCardIndex = (progress) => {
-    const curX = TRACK_FIRST_CENTER_VW - progress * (TRACK_FIRST_CENTER_VW - TRACK_END_VW);
+    const curX = TRACK_REST_VW - progress * (TRACK_REST_VW - TRACK_END_VW);
     const centerOffset = (EXPERIENCE_CARDS.length - 1) / 2;
     const rawIdx = Math.round(centerOffset - curX / CARD_STEP_VW);
     return Math.max(0, Math.min(EXPERIENCE_CARDS.length - 1, rawIdx));
@@ -150,7 +153,7 @@ export default function ServicesCardsSection() {
 
     const centerOffset = (EXPERIENCE_CARDS.length - 1) / 2;
     const targetX = (centerOffset - index) * CARD_STEP_VW;
-    const targetProgress = Math.max(0, Math.min(1, (TRACK_FIRST_CENTER_VW - targetX) / (TRACK_FIRST_CENTER_VW - TRACK_END_VW)));
+    const targetProgress = Math.max(0, Math.min(1, (TRACK_REST_VW - targetX) / (TRACK_REST_VW - TRACK_END_VW)));
     return pin.docPinTop + targetProgress * pin.pinDist;
   };
 
@@ -230,9 +233,10 @@ export default function ServicesCardsSection() {
 
         const progress = Math.max(0, Math.min(1, pin.pinned / pin.pinDist));
         // Past the last card it is leaving the screen: don't snap back, let the user scroll on
-        const lastCardX = -TRACK_FIRST_CENTER_VW;
-        const lastCardProgress = (TRACK_FIRST_CENTER_VW - lastCardX) / (TRACK_FIRST_CENTER_VW - TRACK_END_VW);
-        if (progress > lastCardProgress + 0.01) return;
+        const progressAt = (x) => (TRACK_REST_VW - x) / (TRACK_REST_VW - TRACK_END_VW);
+        if (progress > progressAt(-TRACK_FIRST_CENTER_VW) + 0.01) return;
+        // Same before the first card reaches the middle: don't pull it away from its resting spot
+        if (progress < progressAt(TRACK_FIRST_CENTER_VW) - 0.01) return;
         const idx = getClosestCardIndex(progress);
 
         const targetTop = getCardTargetTop(idx);
@@ -294,12 +298,12 @@ export default function ServicesCardsSection() {
   }, []);
 
   // Track horizontal translation, in three phases:
-  // 1) scrolling into view: from off-screen right (TRACK_START_VW) until the first card is centered
-  // 2) pinned: from the first card centered on to TRACK_END_VW
+  // 1) scrolling into view: from off-screen right (TRACK_START_VW) to the resting spot on the right
+  // 2) pinned: from that spot on to TRACK_END_VW
   // 3) unlocked and scrolling away: the cards keep drifting left to TRACK_EXIT_VW
   const trackTranslateX = entryProgress < 1
-    ? TRACK_START_VW - entryProgress * (TRACK_START_VW - TRACK_FIRST_CENTER_VW)
-    : TRACK_FIRST_CENTER_VW - scrollProgress * (TRACK_FIRST_CENTER_VW - TRACK_END_VW)
+    ? TRACK_START_VW - entryProgress * (TRACK_START_VW - TRACK_REST_VW)
+    : TRACK_REST_VW - scrollProgress * (TRACK_REST_VW - TRACK_END_VW)
       - exitProgress * (TRACK_END_VW - TRACK_EXIT_VW);
 
   const handleCardClick = (index) => {

@@ -78,16 +78,16 @@ export default function MaskedWordStagger({
   );
 
   // Extract spacing class (e.g. space-y-[1.5278vw]) or default for block paragraphs
-  const spaceMatch = className.match(/\bspace-y-\S+/);
+  const spaceMatch = className.match(/(?:[a-z0-9-]+:)*space-y-\S+/g);
   const spaceClass = spaceMatch
-    ? spaceMatch[0]
+    ? spaceMatch.join(' ')
     : hasBlockParagraphs
     ? 'space-y-[1.5278vw]'
     : '';
 
   // Clean container className so space-y is applied directly to the paragraphs wrapper
   const containerClassName = spaceMatch
-    ? className.replace(spaceMatch[0], '').trim()
+    ? spaceMatch.reduce((rest, cls) => rest.replace(cls, ''), className).trim()
     : className;
 
   const paragraphs = hasBlockParagraphs

@@ -225,8 +225,8 @@ export default function SelectedWorks({ onNavigate }) {
                 onMouseLeave={() => setHoveredId(null)}
                 className="selected-works-card group cursor-pointer select-none"
               >
-                {/* Media Card (345x230 ratio = 1.5 aspect, rounded-[2px], matching Works Page) */}
-                <div className="selected-works-media relative w-full aspect-[345/230] rounded-[2px] overflow-hidden bg-[#111111] border border-white/5">
+                {/* Media Card (345x230 ratio = 1.5 aspect, rounded-[2px] md:rounded-[0.1389vw], matching Works Page) */}
+                <div className="selected-works-media relative w-full aspect-[345/230] rounded-[2px] md:rounded-[0.1389vw] overflow-hidden bg-[#111111] border border-white/5">
                   <img 
                     src={project.image} 
                     alt={project.title} 
@@ -248,7 +248,7 @@ export default function SelectedWorks({ onNavigate }) {
                   {/* Optional Status Badge (e.g. "IN THE WORKS" / "AWARDED") */}
                   {project.badge && (
                     <div 
-                      className="absolute top-[0.55vw] right-[0.55vw] rounded-[2px] px-[0.55vw] py-[0.28vw] flex items-center justify-center select-none shadow-md z-10"
+                      className="absolute top-[0.55vw] right-[0.55vw] rounded-[2px] md:rounded-[0.1389vw] px-[0.55vw] py-[0.28vw] flex items-center justify-center select-none shadow-md z-10"
                       style={{ backgroundColor: project.badgeBg || '#171717' }}
                     >
                       <span className="font-beausite vertical-trim text-[0.5556vw] font-bold tracking-[-0.03em] text-white uppercase leading-none">

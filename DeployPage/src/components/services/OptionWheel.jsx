@@ -1,8 +1,15 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
-import { createGestureWheelStepper, normalizeWheelDelta } from '../../utils/wheelStepper';
+import { normalizeWheelDelta } from '../../utils/wheelStepper';
 import './OptionWheel.css';
 
 const MOBILE_MAX_WIDTH = 768;
+
+// Desktop wheel / touchpad: the wheel moves freely with the scroll, then settles on the nearest option
+const WHEEL_ZONE_RATIO = 0.385;   // only the left 38.5% of the screen turns the wheel; the rest scrolls the page
+const WHEEL_PX_PER_ROW = 260;     // scroll distance for one option (higher = less sensitive)
+const WHEEL_MAX_EVENT_PX = 120;   // stops a hard flick from spinning too far
+const WHEEL_SETTLE_MS = 180;      // quiet time before settling
+const WHEEL_MIN_NUDGE = 0.15;     // a smaller scroll than this (in options) snaps back
 const DRAG_SMOOTHING_MS = 60;     // how tightly the wheel follows a finger
 const FLICK_GLIDE_MS = 300;      // how far a flick keeps travelling (velocity * this = extra rows)
 const VELOCITY_WINDOW_MS = 120;   // only the last moments of the swipe decide the flick speed
@@ -195,94 +202,62 @@ export default function OptionWheel({
     return rect.top >= -10 && rect.top <= 10;
   };
 
-  // Wheel / touchpad scrolling, registered on rootRef only so it requires hovering over wheel
+  // Wheel / touchpad scrolling. Listens on window so the whole left zone works, including under the navbar
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
 
-    const stepper = createGestureWheelStepper({
-      threshold: 48,
-      minCooldownMs: 220,
-      settleMs: 130
-    });
+    let settleTimer = null;
+    let gestureStart = 0;
 
-    const handleMouseEnter = () => {
-      if (window.lenis && typeof window.lenis.stop === 'function') {
-        window.lenis.stop();
-      }
-    };
-
-    const handleMouseLeave = () => {
-      stepper.reset();
-      if (window.lenis && typeof window.lenis.start === 'function') {
-        window.lenis.start();
-      }
+    const settle = () => {
+      settleTimer = null;
+      const moved = targetRef.current - gestureStart;
+      let next = Math.round(targetRef.current);
+      // A single mouse notch is less than half an option, so still move one step for it
+      if (next === gestureStart && Math.abs(moved) >= WHEEL_MIN_NUDGE) next += Math.sign(moved);
+      applyTarget(next, true);
     };
 
     const onWheel = (e) => {
       const cfg = cfgRef.current;
+      if (cfg.mobile) return;
+
+      // Only over the hero (or the navbar above it), never over overlays such as the contact panel
+      const hero = el.closest('section');
+      const overHero = hero?.contains(e.target) || e.target.closest?.('nav, header');
+      const inZone = e.clientX < document.documentElement.clientWidth * WHEEL_ZONE_RATIO;
+
+      // Outside the zone, or once the page is scrolled away from the hero, the page scrolls normally
+      if (!overHero || !inZone || e.ctrlKey || !isHeroFillingViewport()) return;
+
       const delta = normalizeWheelDelta(e);
       const cur = targetRef.current;
-      const isAtFinalOption = !cfg.loop && cur >= cfg.count - 1 - 0.05;
-      const isAtFirstOption = !cfg.loop && cur <= 0.05;
+      // When loop is disabled and at a boundary, release to page scroll once the wheel has settled
+      const atBoundaryExit =
+        !cfg.loop && ((cur >= cfg.count - 1 - 0.05 && delta > 0) || (cur <= 0.05 && delta < 0));
+      if (atBoundaryExit && settleTimer == null) return;
 
-      // 1) When the hero section is NOT 100% filling the viewport (page is scrolled away),
-      // allow the page to scroll freely in either direction even if hovering on the wheel
-      if (!isHeroFillingViewport()) {
-        stepper.reset();
-        if (window.lenis && typeof window.lenis.start === 'function') {
-          window.lenis.start();
-        }
-        return;
-      }
-
-      // 2) When loop is disabled and at a boundary, release to page scroll once gesture has settled
-      const atBoundaryExit = (isAtFinalOption && delta > 0) || (isAtFirstOption && delta < 0);
-      if (atBoundaryExit && !stepper.isLocked()) {
-        if (window.lenis && typeof window.lenis.start === 'function') {
-          window.lenis.start();
-        }
-        return;
-      }
-
-      // 3) Otherwise strictly scroll only the wheel (1 option per swipe) and disable page smooth scroll
-      if (window.lenis && typeof window.lenis.stop === 'function') {
-        window.lenis.stop();
-      }
+      // Keep the event away from the page's smooth scroll
       e.preventDefault();
       e.stopPropagation();
-      if (e.stopImmediatePropagation) {
-        e.stopImmediatePropagation();
-      }
 
-      if (atBoundaryExit) {
-        stepper.consume(delta, Infinity);
-        return;
-      }
-
-      const stepThreshold = Math.min(Math.max(cfg.rowH * 0.65, 42), 65);
-      const step = stepper.consume(delta, stepThreshold);
-      if (step !== 0) {
-        applyTarget(Math.round(cur) + step, true);
-      }
+      if (settleTimer == null) gestureStart = Math.round(cur);
+      else clearTimeout(settleTimer);
+      const clamped = Math.max(-WHEEL_MAX_EVENT_PX, Math.min(WHEEL_MAX_EVENT_PX, delta));
+      applyTarget(cur + clamped / WHEEL_PX_PER_ROW, false);
+      settleTimer = setTimeout(settle, WHEEL_SETTLE_MS);
     };
 
-    el.addEventListener('mouseenter', handleMouseEnter);
-    el.addEventListener('mouseleave', handleMouseLeave);
-    el.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('wheel', onWheel, { passive: false, capture: true });
     return () => {
-      el.removeEventListener('mouseenter', handleMouseEnter);
-      el.removeEventListener('mouseleave', handleMouseLeave);
-      el.removeEventListener('wheel', onWheel);
-      stepper.destroy();
-      if (window.lenis && typeof window.lenis.start === 'function') {
-        window.lenis.start();
-      }
+      window.removeEventListener('wheel', onWheel, { capture: true });
+      clearTimeout(settleTimer);
     };
   }, [applyTarget]);
 
   const handlePointerDown = useCallback((e) => {
-    // Swipe-to-spin is on for phones (free scrolling); desktop keeps one-option-per-gesture unless draggable is set
+    // Swipe-to-spin is on for phones (free scrolling); desktop uses the scroll wheel unless draggable is set
     if (!cfgRef.current.draggable && !isMobileViewport()) return;
     dragRef.current = {
       y: e.clientY,
@@ -384,7 +359,7 @@ export default function OptionWheel({
       role="listbox"
       tabIndex={0}
       aria-label="Service wheel"
-      data-lenis-prevent="true"
+      data-lenis-prevent-touch="true"
       className={`service-option-wheel${side === 'right' ? ' service-option-wheel--right' : ''}${isDragging ? ' service-option-wheel--dragging' : ''}${className ? ` ${className}` : ''}`}
       style={{
         '--ow-text-color': textColor,

@@ -55,8 +55,8 @@ export default function DoneByHumans() {
 
         {/* ─── 3. Bottom Centered Circle Mark & Statement (Static, unaffected by parallax) ─── */}
         <div className="done-by-humans-bottom-wrap relative z-10 w-full pb-[4.1667vw] px-[0.8333vw] flex flex-col items-center motion-blur-target">
-          {/* Centered Circle Mark (47.27px / 1440px = 3.2825vw) */}
-          <div className="done-by-humans-circle-wrap w-[3.2825vw] h-auto mb-[1.8056vw]">
+          {/* Centered Circle Mark: two circles, each about 47px at 1440px wide */}
+          <div className="done-by-humans-circle-wrap w-[6.4vw] h-auto mb-[1.8056vw]">
             <NorqueCircleLogo className="w-full h-auto text-white" />
           </div>
 

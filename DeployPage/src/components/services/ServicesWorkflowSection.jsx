@@ -453,11 +453,11 @@ export default function ServicesWorkflowSection() {
                 <div
                   key={step.title}
                   onClick={() => handleStepClick(idx)}
-                  className="services-workflow-step flex flex-col cursor-pointer transition-opacity duration-300 group"
+                  className="services-workflow-step flex flex-col cursor-default transition-opacity duration-300 group"
                   style={{ opacity: isActive ? 1 : 0.4 }}
                 >
                   {/* Step Header */}
-                  <div className="flex items-baseline space-x-[0.6vw]">
+                  <div className="flex items-baseline space-x-[0.6vw] cursor-pointer">
                     <span className="services-workflow-step-title text-[1.5278vw] font-semibold tracking-[-0.03em] text-white">
                       {step.number} {step.title}
                     </span>

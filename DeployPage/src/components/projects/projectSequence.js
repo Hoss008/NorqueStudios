@@ -3,7 +3,20 @@ import axisCover from '../../assets/projects/axis/AXIS Cover.webp';
 import stpnCover from '../../assets/projects/stephenson/STPN Cover.webp';
 import fusionCover from '../../assets/projects/fusion/Fusion Cover.png';
 
-export const PROJECT_SEQUENCE = [
+/* The next project's cover is a peek at the bottom of a project page, and it glides up into the hero of that project.
+   On the way the image zooms out a little and the cover grows to the hero height (desktop). Tuned from the animation video.
+   Keep the hero's own size in step with these (PROJECT_HERO_HEIGHT_VH is also hard-coded as h-[64.6vh] in each project page). */
+export const PROJECT_HERO_HEIGHT_VH = 64.6;
+export const PROJECT_HERO_SCALE = 1.03; // the image zoom once the cover has become the hero
+// THE scale difference, shared by every project: a cover's intro starts this much bigger than its hero zoom and settles down to it.
+// Both the project page's own intro and the next-project peek (the glide into the project) use it, so they always match.
+export const PROJECT_INTRO_SCALE_RATIO = 1.15;
+export const introScaleFor = (heroScale = PROJECT_HERO_SCALE) => heroScale * PROJECT_INTRO_SCALE_RATIO;
+export const PROJECT_INTRO_SCALE = introScaleFor(PROJECT_HERO_SCALE);
+
+/* To add a project: add one entry (id, path, title, subtitle, bg, cover, next). heroScale and introScale are filled in below for
+   every entry, so a new project automatically gets the same scale difference. Set heroScale only if its cover needs another zoom. */
+const PROJECT_ENTRIES = [
   {
     id: 'project-mms',
     path: '/projects/mms',
@@ -12,6 +25,7 @@ export const PROJECT_SEQUENCE = [
     bg: '#0a0e17',
     cover: mmsCover,
     coverScale: 1.3,
+    heroScale: PROJECT_HERO_SCALE,
     next: 'project-axis'
   },
   {
@@ -22,6 +36,7 @@ export const PROJECT_SEQUENCE = [
     bg: '#170103',
     cover: axisCover,
     coverScale: 1.3,
+    heroScale: PROJECT_HERO_SCALE,
     next: 'project-stephenson'
   },
   {
@@ -32,6 +47,7 @@ export const PROJECT_SEQUENCE = [
     bg: '#100C0B',
     cover: stpnCover,
     coverScale: 1,
+    heroScale: 1,
     next: 'project-fusion-form'
   },
   {
@@ -42,9 +58,15 @@ export const PROJECT_SEQUENCE = [
     bg: '#0a0a0b',
     cover: fusionCover,
     coverScale: 1.3,
+    heroScale: PROJECT_HERO_SCALE,
     next: 'project-mms'
   }
 ];
+
+export const PROJECT_SEQUENCE = PROJECT_ENTRIES.map((project) => {
+  const heroScale = project.heroScale ?? PROJECT_HERO_SCALE;
+  return { ...project, heroScale, introScale: introScaleFor(heroScale) };
+});
 
 export function getProjectMeta(id) {
   return PROJECT_SEQUENCE.find((p) => p.id === id) || null;

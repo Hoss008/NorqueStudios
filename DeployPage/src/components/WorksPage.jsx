@@ -2,12 +2,18 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import { useWorksData } from '../data/worksStore';
 import { StaggerSlot, LocationHoverStagger } from './HoverStagger';
+import { WORKS_SLIDER } from '../utils/heavySlide'; // the slider's weight is tuned in that file
 import Footer from './Footer';
+import WorksCursor from './WorksCursor';
 import './WorksMobile.css';
 import mmsFallback from '../assets/works/project-mms.png';
 import juzenasFallback from '../assets/works/project-studio-juzenas.png';
 import axisFallback from '../assets/works/project-axis.png';
 import fusionFallback from '../assets/works/project-fusion-form.png';
+
+const SLIDER_SPRING = { stiffness: WORKS_SLIDER.stiffness, damping: WORKS_SLIDER.damping, mass: WORKS_SLIDER.mass };
+const SLIDER_WHEEL_SPEED = WORKS_SLIDER.wheelSpeed;
+const SLIDER_THROW_MS = WORKS_SLIDER.throwMs;
 
 function getFallbackImage(titleOrId) {
   const t = (titleOrId || '').toLowerCase();
@@ -30,12 +36,6 @@ function checkIsPhone() {
 /* Zero page scroll room strictly enforced on desktop                        */
 /* Natural responsive vertical feed on mobile (Figma node 22:396)           */
 /* ========================================================================= */
-
-/* Slider feel (desktop). Heavier: raise mass. Longer slide: lower stiffness.
-   Keep damping at or above 2 * sqrt(stiffness * mass) so it never bounces. */
-const SLIDER_SPRING = { stiffness: 22, damping: 13.5, mass: 2 };
-const SLIDER_WHEEL_SPEED = 0.6;  // distance travelled per unit of mouse wheel
-const SLIDER_THROW_MS = 400;     // how far it keeps going after a drag is released
 
 const WORKS_CATEGORY_STORAGE_KEY = 'norque_works_active_category';
 const WORKS_VIEW_STORAGE_KEY = 'norque_works_view_mode';
@@ -428,7 +428,7 @@ export default function WorksPage({ onNavigate }) {
                               }}
                             />
 
-                            {/* Optional Status Badge (e.g. "IN THE WORKS" / "AWARDED") */}
+                            {/* Optional Status Badge (e.g. "COMING SOON" / "AWARDED") */}
                             {project.badge && (
                               <div 
                                 className="absolute top-[0.5556vw] right-[0.5556vw] rounded-[2px] md:rounded-[0.1389vw] h-[1.1458vw] px-[0.5556vw] will-change-transform flex items-center justify-center select-none"
@@ -681,6 +681,7 @@ export default function WorksPage({ onNavigate }) {
           </AnimatePresence>
         </div>
       )}
+      <WorksCursor containerRef={containerRef} />
     </div>
   );
 }

@@ -179,6 +179,27 @@ picture {
   text-edge: cap alphabetic;
 }
 
+/* The arrow of the project buttons: the arrow in view leaves through the top right, the other comes in from the bottom left
+   (the exit and the entry use the same curve, with a pause between them). */
+@keyframes cta-arrow-out {
+  from { transform: translate(0, 0); }
+  to { transform: translate(100%, -100%); }
+}
+@keyframes cta-arrow-in {
+  from { transform: translate(-100%, 100%); }
+  to { transform: translate(0, 0); }
+}
+.cta-arrow svg {
+  /* The exit finishes, then there is a short pause before the entry. */
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0, 1);
+  animation-fill-mode: both;
+}
+.cta-arrow svg[style*="cta-arrow-in"] {
+  animation-duration: 0.4s;
+  animation-delay: 0.1s; 
+}
+
 /* 7. Invalid Form Submit Shake Feedback */
 @keyframes norqueShake {
   0%, 100% {
@@ -195,6 +216,13 @@ picture {
 .animate-norque-shake {
   animation: norqueShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
-
-
-
+/* About page, Team A: the real mouse cursor is hidden while it is over the photo row (the black box is the cursor).
+   Toggled from JS (see AboutTeam.jsx) so it also turns off when the page scrolls the row away from a still cursor. */
+@media (hover: hover) and (min-width: 769px) {
+  html.team-cursor-hidden,
+  html.team-cursor-hidden *,
+  html.works-cursor-hidden,
+  html.works-cursor-hidden * {
+    cursor: none !important;
+  }
+}

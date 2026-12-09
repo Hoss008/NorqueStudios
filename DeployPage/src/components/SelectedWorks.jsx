@@ -169,7 +169,7 @@ export default function SelectedWorks({ onNavigate }) {
                     }}
                   />
 
-                  {/* Optional Status Badge (e.g. "IN THE WORKS" / "AWARDED") */}
+                  {/* Optional Status Badge (e.g. "COMING SOON" / "AWARDED") */}
                   {project.badge && (
                     <div 
                       className="absolute top-[0.5556vw] right-[0.5556vw] rounded-[2px] md:rounded-[0.1389vw] h-[1.1458vw] px-[0.5556vw] will-change-transform flex items-center justify-center select-none z-10"

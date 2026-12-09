@@ -8,7 +8,9 @@ const MOBILE_MAX_WIDTH = 768;
 const WHEEL_ZONE_RATIO = 0.385;   // only the left 38.5% of the screen turns the wheel; the rest scrolls the page
 const WHEEL_PX_PER_ROW = 260;     // scroll distance for one option (higher = less sensitive)
 const WHEEL_MAX_EVENT_PX = 120;   // stops a hard flick from spinning too far
-const WHEEL_SETTLE_MS = 180;      // quiet time before settling
+const WHEEL_SETTLE_MS = 320;      // quiet time before settling (longer = fewer sudden pulls to an option)
+const WHEEL_FOLLOW_MS = 480;      // how closely the wheel trails the scroll (higher = smoother, floatier)
+const WHEEL_SETTLE_EASE_MS = 650; // how slowly it eases onto the nearest option
 const WHEEL_MIN_NUDGE = 0.15;     // a smaller scroll than this (in options) snaps back
 const DRAG_SMOOTHING_MS = 60;     // how tightly the wheel follows a finger
 const FLICK_GLIDE_MS = 300;      // how far a flick keeps travelling (velocity * this = extra rows)
@@ -55,6 +57,7 @@ export default function OptionWheel({
   const selectedRef = useRef(defaultSelected);
   const dragRef = useRef(null);
   const dragMovedRef = useRef(false);
+  const settlingRef = useRef(false);
   const [selectedIndex, setSelectedIndex] = useState(defaultSelected);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -82,11 +85,19 @@ export default function OptionWheel({
   };
 
   const runFrame = useCallback((now) => {
-    const dt = Math.min((now - lastRef.current) / 1000, 0.05);
+    // lastRef is null on the first frame of a run. Never let dt go negative: the wheel would step backwards.
+    const dt = lastRef.current == null ? 1 / 60 : Math.max(0, Math.min((now - lastRef.current) / 1000, 0.05));
     lastRef.current = now;
     const cfg = cfgRef.current;
     // While a finger is on the wheel, follow it closely instead of using the slow desktop easing
-    const tau = (dragRef.current && dragMovedRef.current ? DRAG_SMOOTHING_MS : Math.max(cfg.smoothing, 1)) / 1000;
+    const tauMs = dragRef.current && dragMovedRef.current
+      ? DRAG_SMOOTHING_MS
+      : cfg.mobile
+        ? cfg.smoothing // phones keep their own feel
+        : settlingRef.current
+          ? WHEEL_SETTLE_EASE_MS
+          : WHEEL_FOLLOW_MS;
+    const tau = Math.max(tauMs, 1) / 1000;
     const k = 1 - Math.exp(-dt / tau);
 
     const target = targetRef.current;
@@ -135,7 +146,9 @@ export default function OptionWheel({
       el.style.setProperty('--ow-p', Math.max(0, 1 - Math.min(dist, 1)).toFixed(4));
     }
 
-    if (settled && cfg.loop && n > 1) {
+    // Wrap the position back into range once it has stopped. Not while a finger/mouse is still held down:
+    // the drag measures from where it started, so wrapping mid-drag would send the wheel spinning round.
+    if (settled && cfg.loop && n > 1 && !dragRef.current) {
       const norm = ((target % n) + n) % n;
       posRef.current = norm;
       targetRef.current = norm;
@@ -145,10 +158,10 @@ export default function OptionWheel({
   }, []);
 
   const startLoop = useCallback(() => {
-    if (rafRef.current != null) {
-      cancelAnimationFrame(rafRef.current);
-    }
-    lastRef.current = performance.now();
+    // Already running: it will pick up the new target on its next frame. Restarting it on every
+    // mouse move made slow drags stutter and step backwards.
+    if (rafRef.current != null) return;
+    lastRef.current = null;
     rafRef.current = requestAnimationFrame(runFrame);
   }, [runFrame]);
 
@@ -190,7 +203,8 @@ export default function OptionWheel({
     }
   }, [controlledIndex, startLoop]);
 
-  // Helper to check if the hero section is currently 100% filling the viewport
+  // True when the hero fills the viewport, or the page is still gliding and about to land there.
+  // Without the second part, scrolling the wheel while the page is still settling would scroll the page.
   const isHeroFillingViewport = () => {
     if (typeof window === 'undefined') return true;
     if (window.scrollY <= 5) return true;
@@ -199,7 +213,14 @@ export default function OptionWheel({
     if (!heroSec) return window.scrollY <= 5;
 
     const rect = heroSec.getBoundingClientRect();
-    return rect.top >= -10 && rect.top <= 10;
+    if (rect.top >= -10 && rect.top <= 10) return true;
+
+    const lenis = window.lenis;
+    if (lenis && lenis.isScrolling && typeof lenis.targetScroll === 'number') {
+      const heroTop = rect.top + window.scrollY; // where the page has to stop for the hero to fill the screen
+      if (Math.abs(lenis.targetScroll - heroTop) <= 5) return true;
+    }
+    return false;
   };
 
   // Wheel / touchpad scrolling. Listens on window so the whole left zone works, including under the navbar
@@ -212,6 +233,7 @@ export default function OptionWheel({
 
     const settle = () => {
       settleTimer = null;
+      settlingRef.current = true;
       const moved = targetRef.current - gestureStart;
       let next = Math.round(targetRef.current);
       // A single mouse notch is less than half an option, so still move one step for it
@@ -242,6 +264,7 @@ export default function OptionWheel({
       e.preventDefault();
       e.stopPropagation();
 
+      settlingRef.current = false;
       if (settleTimer == null) gestureStart = Math.round(cur);
       else clearTimeout(settleTimer);
       const clamped = Math.max(-WHEEL_MAX_EVENT_PX, Math.min(WHEEL_MAX_EVENT_PX, delta));
@@ -314,6 +337,7 @@ export default function OptionWheel({
   const handleItemClick = useCallback(
     (index) => {
       if (dragMovedRef.current) return;
+      settlingRef.current = false;
       const cfg = cfgRef.current;
       if (cfg.loop && cfg.count > 1) {
         const cur = targetRef.current;
@@ -336,6 +360,7 @@ export default function OptionWheel({
       else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') delta = 1;
       if (delta == null) return;
       e.preventDefault();
+      settlingRef.current = false;
       applyTarget(Math.round(targetRef.current) + delta, true);
     },
     [applyTarget]

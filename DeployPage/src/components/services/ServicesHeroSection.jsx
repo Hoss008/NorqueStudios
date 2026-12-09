@@ -167,6 +167,7 @@ export default function ServicesHeroSection() {
             onChange={(idx) => setActiveIndex(idx)}
             className="w-full h-full"
             loop={true}
+            draggable
           />
         </div>
 
@@ -176,7 +177,7 @@ export default function ServicesHeroSection() {
           {/* Eyebrow Label */}
           <div className="overflow-hidden pb-[0.2vw] mb-[1.2vw]">
             <span className="services-eyebrow block text-[0.5556vw] font-semibold tracking-[-0.03em] text-white/50 uppercase select-none">
-              SCROLL THE WHEEL OR SELECT A SERVICE TO KNOW MORE
+              SCROLL, DRAG THE WHEEL OR SELECT A SERVICE TO KNOW MORE
             </span>
           </div>
 

@@ -34,6 +34,7 @@ import stpn122 from '../../assets/projects/stephenson/STPN 12.2.webp';
 import stpn131 from '../../assets/projects/stephenson/STPN 13.1.webp';
 import stpn132 from '../../assets/projects/stephenson/STPN 13.2.webp';
 import stpn14 from '../../assets/projects/stephenson/STPN 14.webp';
+import { introScaleFor } from './projectSequence';
 
 const GalleryImage = ProjectGalleryImage;
 
@@ -80,7 +81,7 @@ export default function StephensonProjectPage({ onNavigate }) {
               src={stpnCover} 
               alt="STEPHENSON® Cover"
               className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
-              initial={{ scale: seamlessEntry ? 1 : 1.38, opacity: 1 }}
+              initial={{ scale: seamlessEntry ? 1 : introScaleFor(1), opacity: 1 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{
                 scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
@@ -134,7 +135,7 @@ export default function StephensonProjectPage({ onNavigate }) {
               </div>
 
               {/* Action Buttons (Desktop & Mobile) */}
-              <ProjectCtaButtons />
+              <ProjectCtaButtons behanceUrl="https://www.behance.net/gallery/238774453/STEPHENSON-Men-Wear-Visual-identity" />
 
             </div>
 

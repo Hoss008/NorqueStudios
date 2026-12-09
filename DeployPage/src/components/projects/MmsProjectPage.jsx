@@ -30,6 +30,7 @@ import mms112 from '../../assets/projects/mms/MMS 11.2.webp';
 import mms12 from '../../assets/projects/mms/MMS 12.webp';
 import mms13 from '../../assets/projects/mms/MMS 13.webp';
 import mms14 from '../../assets/projects/mms/MMS 14.webp';
+import { PROJECT_HERO_SCALE, PROJECT_INTRO_SCALE } from './projectSequence';
 
 const GalleryImage = ProjectGalleryImage;
 
@@ -77,8 +78,8 @@ export default function MmsProjectPage({ onNavigate }) {
               src={mmsCover} 
               alt="MMS ARCHITECTS™ Cover"
               className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
-              initial={{ scale: seamlessEntry ? 1.30 : 1.38, opacity: 1 }}
-              animate={{ scale: 1.30, opacity: 1 }}
+              initial={{ scale: seamlessEntry ? PROJECT_HERO_SCALE : PROJECT_INTRO_SCALE, opacity: 1 }}
+              animate={{ scale: PROJECT_HERO_SCALE, opacity: 1 }}
               transition={{
                 scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
                 opacity: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
@@ -132,10 +133,7 @@ export default function MmsProjectPage({ onNavigate }) {
               </div>
 
               {/* Action Buttons (Desktop & Mobile) */}
-              <ProjectCtaButtons
-                websiteUrl="https://mms-architects.com"
-                behanceUrl="https://behance.net"
-              />
+              <ProjectCtaButtons behanceUrl="https://www.behance.net/gallery/240977011/MMS-Architects-Brand-Identity-Design" />
 
             </div>
 

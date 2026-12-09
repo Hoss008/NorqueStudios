@@ -10,6 +10,7 @@
 const projectAssets = import.meta.glob('../assets/projects/**/*.{webp,png,jpg,jpeg}', { eager: true, import: 'default' });
 const showcaseAssets = import.meta.glob('../assets/home/showcase/*.webp', { eager: true, import: 'default' });
 const newsAssets = import.meta.glob('../assets/home/news/*.{gif,png,jpg,webp}', { eager: true, import: 'default' });
+import reviewsBackgroundVideo from '../assets/about/Client Reviews/Clients Reviews BG.webm';
 const aboutNewsAssets = import.meta.glob('../assets/about/news/*.{webm,gif,png,jpg,webp}', { eager: true, import: 'default' });
 const rootAssets = import.meta.glob('../assets/{home,works}/*.{mp4,webm,jpg,png,webp}', { eager: true, import: 'default' });
 
@@ -139,6 +140,7 @@ export function getAssetsForPage(page) {
         'images/about/team-marwan-yasser.png',
       ];
       publicAbout.forEach((p) => images.push(getPublicUrl(p)));
+      videos.push(reviewsBackgroundVideo); // client reviews background: loaded up front, not lazily
 
       Object.entries(aboutNewsAssets).forEach(([k, v]) => {
         if (k.endsWith('.webm') || k.endsWith('.mp4')) {

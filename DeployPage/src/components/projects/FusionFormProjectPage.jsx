@@ -22,6 +22,7 @@ import fusion5 from '../../assets/projects/fusion/Fusion 5.png';
 import fusion6 from '../../assets/projects/fusion/Fusion 6.png';
 import fusion71 from '../../assets/projects/fusion/Fusion 7.1.png';
 import fusion72 from '../../assets/projects/fusion/Fusion 7.2.png';
+import { PROJECT_HERO_SCALE, PROJECT_INTRO_SCALE } from './projectSequence';
 
 const GalleryImage = ProjectGalleryImage;
 
@@ -68,8 +69,8 @@ export default function FusionFormProjectPage({ onNavigate }) {
               src={fusionCover} 
               alt="FUSION FORM® Cover"
               className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
-              initial={{ scale: seamlessEntry ? 1.30 : 1.38, opacity: 1 }}
-              animate={{ scale: 1.30, opacity: 1 }}
+              initial={{ scale: seamlessEntry ? PROJECT_HERO_SCALE : PROJECT_INTRO_SCALE, opacity: 1 }}
+              animate={{ scale: PROJECT_HERO_SCALE, opacity: 1 }}
               transition={{
                 scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
                 opacity: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
@@ -122,7 +123,7 @@ export default function FusionFormProjectPage({ onNavigate }) {
               </div>
 
               {/* Action Buttons (Desktop & Mobile) */}
-              <ProjectCtaButtons />
+              <ProjectCtaButtons websiteUrl="https://www.fusionformad.com/" />
 
             </div>
 

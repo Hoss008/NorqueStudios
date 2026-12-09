@@ -3,6 +3,7 @@ import { Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-
 import Lenis from 'lenis';
 import { motion, AnimatePresence } from 'framer-motion';
 import { preloadPage } from './utils/mediaPreloader';
+import { PROJECT_HERO_HEIGHT_VH } from './components/projects/projectSequence';
 import HomePage from './components/HomePage';
 const AboutPage = React.lazy(() => import('./components/AboutPage'));
 const ServicesPage = React.lazy(() => import('./components/ServicesPage'));
@@ -54,6 +55,37 @@ const PAGE_TITLES = {
 /* ========================================================================= */
 /* ROOT APPLICATION COMPONENT                                                */
 /* ========================================================================= */
+/* Project-to-project glide (scrolling past the bottom of a project): the next project's cover rises to the top while the
+   current page rides up with it. Tune the speed here. */
+const PROJECT_DOCK_MS = 1150;                      // longer = heavier
+const PROJECT_DOCK_EASE = [0.7, 0, 0.2, 1];        // starts slowly (weight to get moving), then a long, soft settle
+const PROJECT_DOCK_EASING = `cubic-bezier(${PROJECT_DOCK_EASE.join(', ')})`; // the same curve, for the page's own animation
+
+// Swallows the wheel input (the user's scroll momentum) that is still arriving after a project switch, until the wheel has
+// been quiet for a moment, so the new project opens at the top instead of being carried down by the old scroll.
+function swallowResidualWheel({ quietMs = 180, maxMs = 4000 } = {}) {
+  const started = performance.now();
+  let last = started;
+  const onWheel = (event) => {
+    last = performance.now();
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  window.addEventListener('wheel', onWheel, { capture: true, passive: false });
+  return new Promise((resolve) => {
+    const check = () => {
+      const now = performance.now();
+      if (now - last >= quietMs || now - started >= maxMs) {
+        window.removeEventListener('wheel', onWheel, { capture: true });
+        resolve();
+      } else {
+        setTimeout(check, 40);
+      }
+    };
+    check();
+  });
+}
+
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -83,6 +115,48 @@ export default function App() {
   const [transitionStage, setTransitionStage] = useState('idle'); // 'idle' | 'dimming' | 'black' | 'revealing'
   const transitionStageRef = useRef('idle');
   const [projectDock, setProjectDock] = useState(null);
+  const dockGlideStartedRef = useRef(false);
+  const dockBoxRef = useRef(null);
+  const dockImgRef = useRef(null);
+
+  // The whole current page rides up with the cover, as one continuous scroll (the cover rises to the top while everything
+  // above it leaves through the top). Started from here so it begins in the very frame the gliding cover appears, with the
+  // same duration and curve, which keeps the two locked together.
+  useEffect(() => {
+    if (!projectDock) { dockGlideStartedRef.current = false; return; }
+    if (dockGlideStartedRef.current || projectDock.stage !== 'docking') return;
+    dockGlideStartedRef.current = true;
+    const timing = { duration: PROJECT_DOCK_MS, easing: PROJECT_DOCK_EASING, fill: 'forwards' };
+    const { from, to, startScale, startOpacity, targetScale } = projectDock;
+    // Everything below is created in the same moment, so the page, the cover and its image share one clock
+    if (dockBoxRef.current) {
+      dockBoxRef.current.animate(
+        [
+          { top: `${from.top}px`, left: `${from.left}px`, width: `${from.width}px`, height: `${from.height}px` },
+          { top: `${to.top}px`, left: `${to.left}px`, width: `${to.width}px`, height: `${to.height}px` }
+        ],
+        timing
+      );
+    }
+    if (dockImgRef.current) {
+      dockImgRef.current.animate(
+        [{ transform: `scale(${startScale})`, opacity: startOpacity }, { transform: `scale(${targetScale})`, opacity: 1 }],
+        timing
+      );
+    }
+    const oldPage = document.querySelector('.project-page-root');
+    if (oldPage) {
+      const lift = -new DOMMatrix(getComputedStyle(oldPage).transform).m42; // the rubber-band lift already applied
+      oldPage.style.willChange = 'transform';
+      oldPage.animate(
+        [
+          { transform: `translate3d(0, ${-lift}px, 0)` },
+          { transform: `translate3d(0, ${-(lift + from.top)}px, 0)` }
+        ],
+        timing
+      );
+    }
+  }, [projectDock]);
   const isTransitioningRef = useRef(false);
   const [isNavScrollVisible, setIsNavScrollVisible] = useState(true);
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -339,14 +413,17 @@ export default function App() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const isMobile = vw <= 768;
-      const targetHeight = isMobile
-        ? Math.min(508, Math.max(300, vh * 0.52))
-        : Math.max(320, vh * 0.646);
-      const targetScale = isMobile ? 1 : (nextMeta.coverScale || 1.3);
+      // Exactly the height of the next project's own cover (h-[64.6vh] with a 320px minimum), so the box ends on it with no jump
+      const targetHeight = Math.max(320, vh * (PROJECT_HERO_HEIGHT_VH / 100));
+      // The image settles from the zoom the project's intro starts at down to its hero zoom, as the box grows into the cover
+      const targetScale = nextMeta.heroScale || nextMeta.coverScale || 1;
+      const startScale = nextMeta.introScale || targetScale;
+      const startOpacity = 1;
 
       if (lenisRef.current) {
         lenisRef.current.stop();
       }
+      const residualWheelDone = swallowResidualWheel();
       setIsPageTransitioning(true);
       document.body.style.backgroundColor = nextMeta.bg;
       document.documentElement.style.backgroundColor = nextMeta.bg;
@@ -366,14 +443,22 @@ export default function App() {
           width: vw,
           height: targetHeight,
         },
+        startScale,
+        startOpacity,
         targetScale,
         stage: 'docking',
       });
 
-      // Let backdrop reach 100% nextMeta.bg and cover glide before swapping route underneath
+      // (The current page rides up with the cover: see the effect on projectDock below, which starts both in the same frame.)
+
+      // Swap the route underneath only once the glide has finished (the cover then sits exactly where the new hero is)
       const preloadPromise = preloadPage(targetLogical, { skipMinTimer: true });
-      await new Promise((resolve) => setTimeout(resolve, 240));
-      await preloadPromise;
+      await Promise.all([preloadPromise, new Promise((resolve) => setTimeout(resolve, PROJECT_DOCK_MS))]);
+
+      // Hide the old page BEFORE the scroll jumps back to the top: mounting the new page can hold the screen for a moment,
+      // and without this its top would show for that moment (a flash of the previous page)
+      const leavingPage = document.querySelector('.project-page-root');
+      if (leavingPage) leavingPage.style.visibility = 'hidden';
 
       setPendingSection(sectionId);
       navigate(targetPath, { state: { seamlessProjectEntry: true } });
@@ -383,8 +468,7 @@ export default function App() {
         lenisRef.current.scrollTo(0, { immediate: true });
       }
 
-      // Finish the 540ms cover glide (240ms already elapsed -> 300ms remaining)
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await new Promise((resolve) => setTimeout(resolve, 60));
       setIsNavScrollVisible(true);
       setProjectDock((prev) => (prev ? { ...prev, stage: 'clearing' } : null));
       await new Promise((resolve) => setTimeout(resolve, 150));
@@ -393,6 +477,11 @@ export default function App() {
       document.documentElement.style.backgroundColor = '';
       setIsPageTransitioning(false);
       isTransitioningRef.current = false;
+
+      // Let the previous scroll's momentum die out before the new page can scroll
+      await residualWheelDone;
+      window.scrollTo(0, 0);
+      if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
 
       if (lenisRef.current) {
         lenisRef.current.resize();
@@ -692,30 +781,20 @@ export default function App() {
           animate={{ opacity: projectDock.stage === 'clearing' ? 0 : 1 }}
           transition={{ duration: 0.15, ease: 'easeOut' }}
         >
-          {/* Smooth background fade into target project's color */}
-          <motion.div
-            className="absolute inset-0"
-            style={{ backgroundColor: projectDock.bg }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
-          />
-          {/* Peek cover gliding cleanly up to the top hero slot */}
-          <motion.div
+          {/* Peek cover gliding up to the top hero slot (animated in the effect above, together with the page) */}
+          <div
+            ref={dockBoxRef}
             className="fixed overflow-hidden"
-            initial={projectDock.from}
-            animate={projectDock.to}
-            transition={{ duration: 0.54, ease: [0.22, 1, 0.36, 1] }}
+            style={{ top: projectDock.from.top, left: projectDock.from.left, width: projectDock.from.width, height: projectDock.from.height }}
           >
-            <motion.img
+            <img
+              ref={dockImgRef}
               src={projectDock.cover}
               alt=""
               className="w-full h-full object-cover object-center block"
-              initial={{ scale: projectDock.targetScale * 1.03, opacity: 0.92 }}
-              animate={{ scale: projectDock.targetScale, opacity: 1 }}
-              transition={{ duration: 0.54, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transform: `scale(${projectDock.startScale})`, opacity: projectDock.startOpacity }}
             />
-          </motion.div>
+          </div>
         </motion.div>
       )}
 

@@ -4,7 +4,6 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import MaskedWordStagger from '../MaskedWordStagger';
 import ProjectGalleryImage from './ProjectGalleryImage';
 import ProjectNextOverscroll from './ProjectNextOverscroll';
-import ProjectCtaButtons from './ProjectCtaButtons';
 import './ProjectMobile.css';
 
 // Gallery Images following project guidelines & naming conventions:
@@ -26,6 +25,7 @@ import axis7 from '../../assets/projects/axis/AXIS 7.webp';
 import axis8 from '../../assets/projects/axis/AXIS 8.webp';
 import axis9 from '../../assets/projects/axis/AXIS 9.webp';
 import axis10 from '../../assets/projects/axis/AXIS 10.webp';
+import { PROJECT_HERO_SCALE, PROJECT_INTRO_SCALE } from './projectSequence';
 
 const GalleryImage = ProjectGalleryImage;
 
@@ -72,8 +72,8 @@ export default function AxisProjectPage({ onNavigate }) {
               src={axisCover} 
               alt="AXIS® — RE Cover"
               className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
-              initial={{ scale: seamlessEntry ? 1.30 : 1.38, opacity: 1 }}
-              animate={{ scale: 1.30, opacity: 1 }}
+              initial={{ scale: seamlessEntry ? PROJECT_HERO_SCALE : PROJECT_INTRO_SCALE, opacity: 1 }}
+              animate={{ scale: PROJECT_HERO_SCALE, opacity: 1 }}
               transition={{
                 scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
                 opacity: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
@@ -125,8 +125,7 @@ export default function AxisProjectPage({ onNavigate }) {
                 ))}
               </div>
 
-              {/* Action Buttons (Desktop & Mobile) */}
-              <ProjectCtaButtons />
+              {/* Axis has no website or Behance link yet: add <ProjectCtaButtons websiteUrl="…" behanceUrl="…" /> here when it does */}
 
             </div>
 
@@ -142,14 +141,12 @@ export default function AxisProjectPage({ onNavigate }) {
                 ease={[0.16, 1, 0.3, 1]}
               >
                 <p>
-                  MMS ARCHITECTS is a modern architectural and interior design studio focused on creating refined, calm, and luxurious spaces through minimal design. The studio believes that true luxury is not found in excess, but in clarity, balance, and thoughtful simplicity. Specializing in modern villas, residential architecture, and interior design, MMS delivers spaces that feel elegant, functional, and timeless. Each project is treated as a unique artistic composition — where form, space, light, and proportion work together seamlessly.
+                  AXIS is a real estate brokerage company with over 10 years of market experience, connecting clients with the right real estate opportunities while building strong relationships with developers and industry partners. Operating across residential and commercial sectors, AXIS serves as a trusted bridge between people seeking value and developers seeking growth.
                 </p>
                 <p>
-                  With international experience across different cultures and building codes, MMS Architecture offers a global design perspective while maintaining a strong, recognizable minimal identity. From concept to execution, the studio provides fully integrated design solutions that balance aesthetics, practicality, and technical precision.
+                  As the company evolves, the goal is to establish a stronger and more recognizable brand presence that reflects its expertise, professionalism, and modern outlook. The new identity should communicate trust and credibility while remaining approachable and relevant to a new generation of clients.
                 </p>
-                <p>
-                  MMS ARCHITECTS aims to establish itself as a globally recognized name in modern minimal architecture — creating work that stands quietly confident, visually powerful, and unmistakably refined.
-                </p>
+                
               </MaskedWordStagger>
             </div>
 

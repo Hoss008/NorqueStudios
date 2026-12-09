@@ -386,7 +386,7 @@ export default function ServicesCardsSection() {
                   key={currentCard.id}
                   as="div"
                   amount={0.01}
-                className="w-full text-center text-[0.9722vw] font-normal leading-[1.38] text-white tracking-[-0.03em]"
+                  className="w-full text-center text-[0.9722vw] font-bold leading-[1.38] text-white tracking-[-0.03em]"
                 >
                   {currentCard.description}
                 </MaskedWordStagger>

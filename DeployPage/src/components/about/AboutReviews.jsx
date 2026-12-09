@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { stagger1In, stagger1Out } from '../../utils/stagger1';
+import VisibleVideo from '../VisibleVideo';
 import useIsMobile from '../../utils/useIsMobile';
 import reviewsBackground from '../../assets/about/Client Reviews/Clients Reviews BG.webm';
 
@@ -150,24 +151,15 @@ export default function AboutReviews() {
   return (
     <section className="about-reviews-section relative w-full h-[39.1667vw] mt-[6.6667vw] mb-[6.6667vw] overflow-hidden flex items-center justify-center py-[4.1667vw] px-[0.8333vw]">
       {/* Same looping setup as the videos in "What happened lately" */}
-      <video
+      <VisibleVideo
         src={reviewsBackground}
-        autoPlay
-        muted
-        loop
-        playsInline
-        ref={(el) => {
-          if (el) {
-            el.muted = true;
-            el.play().catch(() => {});
-          }
-        }}
+        preload="auto" // no lazy loading: start fetching the whole video right away, even while off screen
         // Safety net: some phone browsers (iOS Safari) ignore `loop` on WebM, so restart manually
         onEnded={(e) => {
           e.currentTarget.currentTime = 0;
           e.currentTarget.play().catch(() => {});
         }}
-        className="absolute inset-0 w-full h-full object-fill select-none pointer-events-none"
+        className="absolute inset-0 w-full h-full object-fill [image-rendering:auto] select-none pointer-events-none"
         aria-hidden="true"
       />
 

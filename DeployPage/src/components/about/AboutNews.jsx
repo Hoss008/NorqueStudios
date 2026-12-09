@@ -1,5 +1,6 @@
 import React from 'react';
 import InteractiveInfiniteCarousel from '../InteractiveInfiniteCarousel';
+import VisibleVideo from '../VisibleVideo';
 import doneByHumansVideo from '../../assets/about/news/content-01-done-by-humans.webm';
 import btsTheStudioCollabVideo from '../../assets/about/news/content-02-bts-the-studio-collab.webm';
 import btsEngineeredCodeVideo from '../../assets/about/news/content-03-bts-engineered-code.webm';
@@ -95,18 +96,8 @@ export default function AboutNews() {
               {/* Media Card */}
               <div className={`w-full ${item.aspect} rounded-[4px] md:rounded-[0.2778vw] overflow-hidden mb-2 sm:mb-[0.6944vw] bg-[#121214] flex flex-col justify-end`}>
                 {item.isVideo ? (
-                  <video 
-                    src={item.src} 
-                    autoPlay 
-                    muted 
-                    loop 
-                    playsInline 
-                    ref={(el) => {
-                      if (el) {
-                        el.muted = true;
-                        el.play().catch(() => {});
-                      }
-                    }}
+                  <VisibleVideo
+                    src={item.src}
                     // Safety net: some phone browsers (iOS Safari) ignore `loop` on WebM, so restart manually
                     onEnded={(e) => {
                       e.currentTarget.currentTime = 0;

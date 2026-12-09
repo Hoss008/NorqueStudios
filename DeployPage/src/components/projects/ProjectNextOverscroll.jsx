@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { normalizeWheelDelta } from '../../utils/wheelStepper';
 import { preloadPage } from '../../utils/mediaPreloader';
@@ -16,9 +16,11 @@ import {
 /* - Triggers on total overscroll distance past the end (rubber-band feel)   */
 /* ========================================================================= */
 
-const PULL_THRESHOLD = 460; // Cumulative overscroll px past the end to trigger
+const PULL_THRESHOLD = 700; // Cumulative overscroll px past the end to trigger (higher = heavier: more scrolling needed)
 const TOUCH_PULL_MULTIPLIER = 1.6;
-const IDLE_BEFORE_SNAP_BACK_MS = 280;
+const IDLE_BEFORE_SNAP_BACK_MS = 420;
+const PULL_FOLLOW = 0.12; // how quickly the lift and the bar follow the scroll (0-1)
+const SNAP_BACK = 0.92;
 const ARRIVAL_SETTLE_MS = 160;
 const MAX_RUBBER_LIFT_PX = 46;
 
@@ -34,8 +36,9 @@ export default function ProjectNextOverscroll({
   const coverBoxRef = useRef(null);
   const coverImgRef = useRef(null);
   const headerRef = useRef(null);
-
-  const [isTriggered, setIsTriggered] = useState(false);
+  const extraRef = useRef(0);        // px the cover box has grown while the page is lifted (so nothing black shows beneath it)
+  const baseCoverHeightRef = useRef(null);
+  const progressRef = useRef(null); // the white fill under "Keep scrolling"; grows as you pull, full when it triggers
 
   const currentMeta = getProjectMeta(currentProject) || {
     id: currentProject || 'project-mms',
@@ -73,7 +76,7 @@ export default function ProjectNextOverscroll({
   const triggerNext = () => {
     if (hasTriggeredRef.current) return;
     hasTriggeredRef.current = true;
-    setIsTriggered(true);
+    if (progressRef.current) progressRef.current.style.transform = 'scaleX(1)';
     rawPullRef.current = PULL_THRESHOLD;
 
     const coverRect = coverBoxRef.current?.getBoundingClientRect();
@@ -89,7 +92,15 @@ export default function ProjectNextOverscroll({
     document.documentElement.style.backgroundColor = nextMeta.bg;
 
     if (onNavigate) {
-      onNavigate(nextMeta.id, null, { coverRect, nextMeta });
+      // The gliding copy of the cover starts exactly where this one is (same box, same zoom), so there is never a double image
+      const imgStyle = coverImgRef.current ? getComputedStyle(coverImgRef.current) : null;
+      const startScale = imgStyle ? new DOMMatrix(imgStyle.transform).a : undefined;
+      const startOpacity = imgStyle ? parseFloat(imgStyle.opacity) : undefined;
+      onNavigate(nextMeta.id, null, { coverRect, nextMeta, startScale, startOpacity });
+      // Hide this one only once the gliding copy is on screen (two frames later), so there is never a gap or a double
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (coverBoxRef.current) coverBoxRef.current.style.visibility = 'hidden';
+      }));
     } else if (nextMeta.path) {
       navigate(nextMeta.path, { state: { seamlessProjectEntry: true } });
     }
@@ -114,9 +125,26 @@ export default function ProjectNextOverscroll({
           const liftPx = damped * MAX_RUBBER_LIFT_PX;
           pageRoot.style.willChange = 'transform';
           pageRoot.style.transform = `translate3d(0, -${liftPx.toFixed(2)}px, 0)`;
-        } else if (pageRoot.style.transform) {
-          pageRoot.style.transform = '';
-          pageRoot.style.willChange = '';
+          // The page lifts, so the cover box grows by the same amount: its bottom edge stays on the bottom of the screen
+          const box = coverBoxRef.current;
+          if (box) {
+            if (baseCoverHeightRef.current == null) {
+              box.style.height = '';
+              baseCoverHeightRef.current = box.offsetHeight;
+            }
+            box.style.height = `${(baseCoverHeightRef.current + liftPx).toFixed(2)}px`;
+            extraRef.current = liftPx;
+          }
+        } else {
+          if (pageRoot.style.transform) {
+            pageRoot.style.transform = '';
+            pageRoot.style.willChange = '';
+          }
+          if (coverBoxRef.current && baseCoverHeightRef.current != null) {
+            coverBoxRef.current.style.height = '';
+            baseCoverHeightRef.current = null;
+            extraRef.current = 0;
+          }
         }
       }
       if (appShell) {
@@ -126,20 +154,18 @@ export default function ProjectNextOverscroll({
       document.documentElement.style.backgroundColor = blendedBg;
 
       if (galleryEl) {
-        galleryEl.style.opacity = pullP > 0.001 ? String((1 - pullP * 0.28).toFixed(3)) : '';
       }
 
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, pullP)).toFixed(4)})`;
+
       if (headerRef.current) {
-        const headerOpacity = Math.min(1, 0.55 + revealP * 0.35 + pullP * 0.1);
-        headerRef.current.style.opacity = String(headerOpacity.toFixed(3));
+        headerRef.current.style.opacity = '1'; // the title stays fully white
       }
 
       if (coverImgRef.current) {
-        const baseScale = nextMeta.coverScale || 1.3;
-        const imgScale = baseScale + (1 - pullP) * 0.06;
-        const imgOpacity = Math.min(1, 0.52 + revealP * 0.2 + pullP * 0.28);
-        coverImgRef.current.style.transform = `scale(${imgScale.toFixed(4)})`;
-        coverImgRef.current.style.opacity = String(imgOpacity.toFixed(3));
+        // The peek sits at the zoom the next project's own intro starts from (see PROJECT_INTRO_SCALE); the glide then settles it
+        const imgScale = nextMeta.introScale || nextMeta.heroScale || nextMeta.coverScale || 1;
+        coverImgRef.current.style.transform = `scale(${imgScale})`;
       }
     };
 
@@ -157,7 +183,7 @@ export default function ProjectNextOverscroll({
       const windowHeight = window.innerHeight;
       const scrollY = window.scrollY || document.documentElement.scrollTop;
       const fullHeight = document.documentElement.scrollHeight;
-      return windowHeight + scrollY >= fullHeight - 18;
+      return windowHeight + scrollY >= fullHeight - extraRef.current - 18; // the box's own growth does not count as page
     };
 
     const updateBottomArrival = () => {
@@ -240,7 +266,7 @@ export default function ProjectNextOverscroll({
         const isIdle = !isTouchingRef.current && now - lastPullAtRef.current > IDLE_BEFORE_SNAP_BACK_MS;
 
         if (isIdle && rawPullRef.current > 0) {
-          rawPullRef.current = Math.max(0, rawPullRef.current * 0.84 - 2);
+          rawPullRef.current = Math.max(0, rawPullRef.current * SNAP_BACK - 2); // closer to 1 = a slower, weightier snap back
         }
 
         const targetPull = Math.min(1, rawPullRef.current / PULL_THRESHOLD);
@@ -252,11 +278,11 @@ export default function ProjectNextOverscroll({
         const nextPull =
           Math.abs(targetPull - curPull) < 0.002
             ? targetPull
-            : curPull + (targetPull - curPull) * 0.24;
+            : curPull + (targetPull - curPull) * PULL_FOLLOW; // lower = the box and bar trail your scrolling more
         const nextReveal =
           Math.abs(targetReveal - curReveal) < 0.002
             ? targetReveal
-            : curReveal + (targetReveal - curReveal) * 0.22;
+            : curReveal + (targetReveal - curReveal) * (PULL_FOLLOW * 0.9);
 
         if (nextPull !== curPull || nextReveal !== curReveal) {
           visualPullRef.current = nextPull;
@@ -306,7 +332,7 @@ export default function ProjectNextOverscroll({
         galleryEl.style.opacity = '';
       }
     };
-  }, [currentMeta.bg, nextMeta.bg, nextMeta.coverScale, nextMeta.id, nextMeta.path]);
+  }, [currentMeta.bg, nextMeta.bg, nextMeta.coverScale, nextMeta.introScale, nextMeta.heroScale, nextMeta.id, nextMeta.path]);
 
   return (
     <section
@@ -335,15 +361,21 @@ export default function ProjectNextOverscroll({
           <h2 className="font-beausite font-bold text-[16px] md:text-[1.25vw] tracking-[-0.03em] uppercase text-white leading-[1.15] mt-[4px] md:mt-[0.28vw]">
             {nextMeta.title}
             {nextMeta.subtitle ? (
-              <span className="font-semibold text-white/60 ml-[8px] md:ml-[0.6vw]">
+              <span className="font-semibold text-white ml-[8px] md:ml-[0.6vw]">
                 — {nextMeta.subtitle}
               </span>
             ) : null}
           </h2>
         </div>
 
-        <span className="font-beausite font-semibold text-[10px] md:text-[0.6944vw] tracking-[-0.03em] text-white/60 group-hover:text-white transition-colors uppercase">
-          {isTriggered ? 'Loading…' : 'Keep scrolling'}
+        <span className="flex flex-col items-stretch gap-[3px] md:gap-[0.2083vw]">
+          <span className="font-beausite font-semibold text-[10px] md:text-[0.6944vw] tracking-[-0.03em] text-white/60 group-hover:text-white transition-colors uppercase whitespace-nowrap">
+            KEEP SCROLLING OR CLICK HERE
+          </span>
+          {/* Pull progress: grey track with a white fill that grows as you scroll past the end */}
+          <span aria-hidden="true" className="block w-full h-[2px] md:h-[0.1389vw] bg-white/40 overflow-hidden">
+            <span ref={progressRef} className="block w-full h-full bg-white origin-left will-change-transform" style={{ transform: 'scaleX(0)' }} />
+          </span>
         </span>
       </div>
 
@@ -362,13 +394,6 @@ export default function ProjectNextOverscroll({
             decoding="async"
           />
         )}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0) 45%)'
-          }}
-        />
       </div>
     </section>
   );

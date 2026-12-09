@@ -41,7 +41,7 @@ This file is the project list for the **Works** page and the home **Selected Wor
 | `location` | `string` | Country or city (e.g. `"LITHUANIA"`, `"Egypt"`, `"Italy"`). |
 | `category` | `string` | Category (e.g. `"Websites"`, `"Branding"`, etc.). Filter tabs on the page automatically update with any categories used here! |
 | `image` | `string` | Relative path to image inside `public/` (e.g. `"/images/works/my-image.png"`). |
-| `badge` | `string \| null` | Pill badge text in the top-right of the card (e.g. `"AWARDED"`, `"IN THE WORKS"`, or `null` for none). |
+| `badge` | `string \| null` | Pill badge text in the top-right of the card (e.g. `"AWARDED"`, `"COMING SOON"`, or `null` for none). |
 | `badgeBg` | `string \| null` | Background color for badge (e.g. `"#a87f2f"` for warm gold, `"#171717"` for dark gray, or `null`). |
 | `subtitle` | `string \| null` | Secondary description line under the title (e.g. `"Brand Development"`), or `null`. |
 | `year` | `string` | Release year shown in the List view (e.g. `"2024"`). |

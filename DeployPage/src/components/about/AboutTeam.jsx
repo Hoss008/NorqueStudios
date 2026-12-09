@@ -61,7 +61,7 @@ const TEAM = [
   },
   {
     name: 'Hamza Hassan',
-    role: 'Video Editor ',
+    role: 'Video Editor / Data Analyst ',
     image: hamzaImage,
   },
 ];

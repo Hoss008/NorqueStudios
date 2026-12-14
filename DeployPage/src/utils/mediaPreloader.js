@@ -10,8 +10,8 @@
 const projectAssets = import.meta.glob('../assets/projects/**/*.{webp,png,jpg,jpeg}', { eager: true, import: 'default' });
 const showcaseAssets = import.meta.glob('../assets/home/showcase/*.webp', { eager: true, import: 'default' });
 const newsAssets = import.meta.glob('../assets/home/news/*.{gif,png,jpg,webp}', { eager: true, import: 'default' });
-import reviewsBackgroundVideo from '../assets/about/Client Reviews/Clients Reviews BG.webm';
-const aboutNewsAssets = import.meta.glob('../assets/about/news/*.{webm,gif,png,jpg,webp}', { eager: true, import: 'default' });
+import reviewsBackgroundVideo from '../assets/about/Client Reviews/Clients Reviews BG.mp4';
+const aboutNewsAssets = import.meta.glob('../assets/about/news/*.{mp4,gif,png,jpg,webp}', { eager: true, import: 'default' });
 const rootAssets = import.meta.glob('../assets/{home,works}/*.{mp4,webm,jpg,png,webp}', { eager: true, import: 'default' });
 
 function getPublicUrl(path) {
@@ -91,6 +91,8 @@ export function preloadPageChunk(page) {
       return Promise.resolve();
     case 'about':
       return import('../components/AboutPage');
+    case 'terms':
+      return import('../components/TermsPage');
     case 'services':
       return import('../components/ServicesPage');
     case 'works':
@@ -143,7 +145,7 @@ export function getAssetsForPage(page) {
       videos.push(reviewsBackgroundVideo); // client reviews background: loaded up front, not lazily
 
       Object.entries(aboutNewsAssets).forEach(([k, v]) => {
-        if (k.endsWith('.webm') || k.endsWith('.mp4')) {
+        if (k.endsWith('.mp4')) {
           videos.push(v);
         } else {
           images.push(v);

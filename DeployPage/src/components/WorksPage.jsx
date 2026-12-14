@@ -155,7 +155,7 @@ export default function WorksPage({ onNavigate }) {
     if (!containerRef.current) return;
     const containerWidth = containerRef.current.clientWidth;
     const vw = window.innerWidth;
-    const cardSlotWidth = vw * 0.247916;
+    const cardSlotWidth = vw * 0.233333; // card (22.5vw) + gap, as laid out below
     const trailingGutter = vw * 0.008333;
     const targetTrackWidth =
       filteredProjects.length > 0
@@ -404,20 +404,23 @@ export default function WorksPage({ onNavigate }) {
                         onMouseLeave={() => setHoveredCard(null)}
                         className="flex-shrink-0 overflow-hidden group select-none cursor-pointer"
                         initial={{ width: '0vw', opacity: 0, scale: 0.94 }}
-                        animate={{ width: '24.7916vw', opacity: 1, scale: 1 }}
+                        animate={{ width: '23.3333vw', opacity: 1, scale: 1 }}
                         exit={{ width: '0vw', opacity: 0, scale: 0.94 }}
                         transition={{
                           duration: 0.45,
                           ease: [0.16, 1, 0.3, 1],
                         }}
                       >
-                        <div className="w-[23.9583vw] mr-[0.8333vw]">
+                        {/* A little narrower than four-to-a-row (23.9583vw), so the fifth card peeks in at the right edge */}
+                        <div className="w-[22.5vw] mr-[0.8333vw]">
                           {/* Project Image Card (Figma 702x434 ratio, rounded-[2px] md:rounded-[0.1389vw]) */}
-                          <div className="relative w-full aspect-[702/434] rounded-[2px] md:rounded-[0.1389vw] overflow-hidden bg-[#111111] border border-white/5">
+                          {/* Only the frame narrows: it keeps its height, and the picture keeps the four-to-a-row width behind
+                              it, so its sides are trimmed instead of the picture being squashed or shrunk */}
+                          <div className="relative w-full h-[14.8117vw] rounded-[2px] md:rounded-[0.1389vw] overflow-hidden bg-[#111111] border border-white/5">
                             <img 
                               src={project.image} 
                               alt={project.title}
-                              className="w-full h-full object-cover  group-hover:scale-[1]"
+                              className="absolute top-0 left-1/2 -translate-x-1/2 w-[23.9583vw] max-w-none h-full object-cover  group-hover:scale-[1]"
                               loading="eager"
                               draggable={false}
                               onError={(e) => {

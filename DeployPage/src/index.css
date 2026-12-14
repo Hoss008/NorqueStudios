@@ -164,6 +164,16 @@ picture {
   max-width: 100%;
 }
 
+/* Safari draws `-webkit-optimize-contrast` as hard, jagged scaling, so it gets the normal smooth one
+   (this font keyword only exists in Safari / WebKit) */
+@supports (font: -apple-system-body) {
+  img,
+  video,
+  picture {
+    image-rendering: auto;
+  }
+}
+
 /* Letter spacing of the project tags (IN THE WORKS, AWARDED) on desktop.
    Edit this value: higher = more space between letters, e.g. -0.03em, 0em, 0.05em */
 :root {

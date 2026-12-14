@@ -1,9 +1,9 @@
 import React from 'react';
 import InteractiveInfiniteCarousel from '../InteractiveInfiniteCarousel';
 import VisibleVideo from '../VisibleVideo';
-import doneByHumansVideo from '../../assets/about/news/content-01-done-by-humans.webm';
-import btsTheStudioCollabVideo from '../../assets/about/news/content-02-bts-the-studio-collab.webm';
-import btsEngineeredCodeVideo from '../../assets/about/news/content-03-bts-engineered-code.webm';
+import doneByHumansVideo from '../../assets/about/news/content-01-done-by-humans.mp4';
+import btsTheStudioCollabVideo from '../../assets/about/news/content-02-bts-the-studio-collab.mp4';
+import btsEngineeredCodeVideo from '../../assets/about/news/content-03-bts-engineered-code.mp4';
 import socialMediaDevelopmentGif from '../../assets/about/news/content-04-social-media-development.gif';
 
 /* ========================================================================= */
@@ -98,7 +98,7 @@ export default function AboutNews() {
                 {item.isVideo ? (
                   <VisibleVideo
                     src={item.src}
-                    // Safety net: some phone browsers (iOS Safari) ignore `loop` on WebM, so restart manually
+                    // Safety net in case `loop` is ignored (the files are MP4 because Safari does not loop WebM reliably)
                     onEnded={(e) => {
                       e.currentTarget.currentTime = 0;
                       e.currentTarget.play().catch(() => {});

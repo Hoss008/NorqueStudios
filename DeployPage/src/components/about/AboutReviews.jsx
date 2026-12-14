@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { stagger1In, stagger1Out } from '../../utils/stagger1';
+import { stagger2In, stagger2Out } from '../../utils/stagger2';
 import VisibleVideo from '../VisibleVideo';
 import useIsMobile from '../../utils/useIsMobile';
-import reviewsBackground from '../../assets/about/Client Reviews/Clients Reviews BG.webm';
+import reviewsBackground from '../../assets/about/Client Reviews/Clients Reviews BG.mp4';
 
 /* ========================================================================= */
 /* ABOUT CLIENT REVIEWS SECTION                                              */
@@ -30,8 +30,8 @@ const AUTO_ADVANCE_MS = 5000; // how long each review stays before moving to the
 const lineVariants = {
   // stagger 1, with a little more travel because these masks are padded
   hidden: { y: '125%' },
-  visible: (i) => ({ ...stagger1In(i), y: '0%' }),
-  exit: (i) => ({ ...stagger1Out(i), y: '-125%' }),
+  visible: (i) => ({ ...stagger2In(i), y: '0%' }),
+  exit: (i) => ({ ...stagger2Out(i), y: '-125%' }),
 };
 
 /* Wrap the quote's words, then group them by their rendered line so each visual line can be masked and animated on its own */
@@ -154,7 +154,7 @@ export default function AboutReviews() {
       <VisibleVideo
         src={reviewsBackground}
         preload="auto" // no lazy loading: start fetching the whole video right away, even while off screen
-        // Safety net: some phone browsers (iOS Safari) ignore `loop` on WebM, so restart manually
+        // Safety net in case `loop` is ignored (the file is MP4 because Safari does not loop WebM reliably)
         onEnded={(e) => {
           e.currentTarget.currentTime = 0;
           e.currentTarget.play().catch(() => {});

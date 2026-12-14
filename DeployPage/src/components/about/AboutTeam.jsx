@@ -67,8 +67,9 @@ const TEAM = [
 ];
 
 /* Over the founder and team photos the mouse cursor IS the name box (hover-capable devices only): the real cursor is hidden
-   and a small black square sits exactly where it is, then grows into the box. One shared box serves all photos.
-   Moving between photos keeps the box open and only swaps the lines with a masked stagger. */
+   and a small black square sits exactly where it is, then grows into the box. The founders and Team A each have their
+   own box: moving between photos of one set keeps its box open and only swaps the lines with a masked stagger, while
+   going from one set to the other closes one box and opens a separate one. */
 const TAG_EASE = CURSOR_EASE;
 /* Hover box, in steps: a small black square pops in (scale 0 to 1), then it grows (wider and taller) into the
    full box, then the name and title slide in. Leaving is one quick motion: the text slides out while the box
@@ -95,17 +96,24 @@ const tagLineGap = (member, i) => (member.kind === 'founder' && i === 1 ? 'mt-[0
 const TAG_TEXT_OUT_MS = 70;   // leaving: the text starts sliding out, and the box starts closing just behind it
 const LEAVE_GRACE_MS = 80; // lets the pointer cross the gap between photos without closing the box
 
+/* Desktop row: the cards are a little narrower than four-to-a-row (which would be 23.9583vw), so the next one peeks in
+   at the right edge (by about 5vw). Only the frame narrows: it keeps its height, and the photo keeps the full
+   four-to-a-row size behind it, so its sides are trimmed instead of the picture being squashed or shrunk. */
+const ROW_CARD = 'shrink-0 basis-[22.5vw]';
+const ROW_FRAME = 'h-[18.5139vw]';
+const ROW_PHOTO = 'absolute top-0 left-1/2 -translate-x-1/2 w-[23.9583vw] max-w-none h-full object-cover';
+
 function TeamCard({ member, onEnter, onMove, onLeave, scroller }) {
   return (
-    <div className={`about-core-team-card flex flex-col group ${scroller ? 'shrink-0 basis-[calc((100%-2.5vw)/4)]' : ''}`}>
+    <div className={`about-core-team-card flex flex-col group ${scroller ? ROW_CARD : ''}`}>
       <div
         data-member={member.name}
-        className="about-core-team-media relative w-full aspect-[345/266.6] rounded-[4px] md:rounded-[0.2778vw] overflow-hidden mb-[0.6944vw] bg-[#121214]"
+        className={`about-core-team-media relative w-full ${scroller ? ROW_FRAME : 'aspect-[345/266.6]'} rounded-[4px] md:rounded-[0.2778vw] overflow-hidden mb-[0.6944vw] bg-[#121214]`}
         onMouseEnter={(e) => onEnter(member, e)}
         onMouseMove={onMove}
         onMouseLeave={onLeave}
       >
-        <img src={member.image} alt={member.name} className="w-full h-full object-cover" loading="lazy" decoding="async" draggable={false} />
+        <img src={member.image} alt={member.name} className={scroller ? ROW_PHOTO : 'w-full h-full object-cover'} loading="lazy" decoding="async" draggable={false} />
       </div>
       <div className="about-core-team-info motion-blur-target [@media(hover:hover)_and_(min-width:769px)]:hidden">
         <h3 className="about-core-team-name text-[12px] sm:text-[0.6944vw] font-semibold text-white tracking-[-0.03em] leading-snug">{member.name}</h3>
@@ -115,7 +123,7 @@ function TeamCard({ member, onEnter, onMove, onLeave, scroller }) {
   );
 }
 
-/* Desktop: 4 cards visible; the wheel over the cards reveals the rest (finite, not looping; no click-and-drag).
+/* Desktop: 4 cards visible and the fifth peeking; the wheel over the cards reveals the rest (finite, not looping; no click-and-drag).
    The page stays locked whenever the cursor is anywhere over the row, gaps included, until the last card has
    arrived (or the first is back); scrolling further in that direction scrolls the page.
    Scrolling moves a target; the row trails it on the same heavy spring as the Works slider. */
@@ -199,7 +207,11 @@ function TeamScroller({ children }) {
   );
 }
 
-function useTeamTag() {
+// The real cursor is hidden over either set of photos (both boxes use this same test, so they never disagree)
+const CURSOR_AREAS = '.about-core-team-view, .about-founders-grid';
+
+// One box for one set of photos: `members` are its people and `photoSelector` matches their photos
+function useTeamTag(members, photoSelector) {
   const tagRef = useRef(null);
   const target = useRef({ x: 0, y: 0 });
   const current = useRef({ x: 0, y: 0 });
@@ -260,11 +272,11 @@ function useTeamTag() {
     if (!pointerKnownRef.current) return;
     const { x, y } = pointerRef.current;
     const el = document.elementFromPoint(x, y);
-    document.documentElement.classList.toggle('team-cursor-hidden', !!el?.closest?.('.about-core-team-view, .about-founders-grid'));
-    const photo = el?.closest?.('.about-core-team-media, .about-founder-card');
+    document.documentElement.classList.toggle('team-cursor-hidden', !!el?.closest?.(CURSOR_AREAS));
+    const photo = el?.closest?.(photoSelector); // the other set's photos belong to the other box
     if (photo) {
       if (photo === boundsRef.current && trackingRef.current && !leavingRef.current) return;
-      const member = [...FOUNDERS, ...TEAM].find((m) => m.name === photo.dataset.member);
+      const member = members.find((m) => m.name === photo.dataset.member);
       if (member) enterCard(member, photo);
     } else if (trackingRef.current && !leavingRef.current) {
       onLeave();
@@ -425,7 +437,8 @@ function useTeamTag() {
 }
 
 export default function AboutTeam() {
-  const teamTag = useTeamTag();
+  const founderTag = useTeamTag(FOUNDERS, '.about-founder-card');
+  const teamTag = useTeamTag(TEAM, '.about-core-team-media');
   const isMobile = useIsMobile();
   const teamCards = TEAM.map((member) => (
     <TeamCard key={member.name} member={member} scroller={!isMobile} onEnter={teamTag.onEnter} onMove={teamTag.onMove} onLeave={teamTag.onLeave} />
@@ -445,9 +458,9 @@ export default function AboutTeam() {
               key={founder.name}
               data-member={founder.name}
               className="about-founder-card relative w-full aspect-[242/314] rounded-[4px] md:rounded-[0.2778vw] overflow-hidden bg-[#121214]"
-              onMouseEnter={(e) => teamTag.onEnter(founder, e)}
-              onMouseMove={teamTag.onMove}
-              onMouseLeave={teamTag.onLeave}
+              onMouseEnter={(e) => founderTag.onEnter(founder, e)}
+              onMouseMove={founderTag.onMove}
+              onMouseLeave={founderTag.onLeave}
             >
               <img 
                 src={founder.image} 
@@ -490,6 +503,7 @@ export default function AboutTeam() {
             </p>
           </>
         )}
+        {founderTag.tag}
         {teamTag.tag}
       </div>
     </section>

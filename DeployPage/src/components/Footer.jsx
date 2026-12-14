@@ -89,7 +89,7 @@ export default function Footer({ onNavigate, onOpenContact }) {
               </MaskedWordStagger>
             </div>
           ) : (
-            <div className="flex items-center justify-between">
+            <div className="flex items-start justify-between">
               {/* Fixed width: the line stagger measures its lines against it */}
               <MaskedWordStagger className="w-[16vw] shrink-0 text-[2.1528vw] font-semibold tracking-[-0.03em] leading-none text-white">
                 TELL US<br />
@@ -99,7 +99,8 @@ export default function Footer({ onNavigate, onOpenContact }) {
               <button
                 type="button"
                 onClick={onOpenContact}
-                className="h-[2.9167vw] px-[1.5278vw] rounded-full bg-white text-black text-[0.9722vw] font-semibold tracking-[-0.03em] leading-none whitespace-nowrap cursor-pointer select-none hover:opacity-80 transition-opacity"
+                /* top margin: levels the button with the top of the capitals in "TELL US", not the line box */
+                className="mt-[0.2626vw] h-[2.9167vw] px-[1.5278vw] rounded-full bg-white text-black text-[0.9722vw] font-semibold tracking-[-0.03em] leading-none whitespace-nowrap cursor-pointer select-none hover:opacity-80 transition-opacity"
               >
                 CONTACT US
               </button>
@@ -190,7 +191,10 @@ export default function Footer({ onNavigate, onOpenContact }) {
               >
                 INSTAGRAM
               </a>
-              <a href="#terms" className="about-footer-legal-link text-[#797979] hover:text-white transition-colors">
+              <a 
+                href="/terms" 
+                onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate('terms'); } }} 
+                className="about-footer-legal-link text-[#797979] hover:text-white transition-colors">
                 • TERMS &amp; CONDITIONS
               </a>
               <a href="#privacy" className="about-footer-legal-link text-[#797979] hover:text-white transition-colors">

@@ -163,11 +163,9 @@ export default function Navbar({
           isPinned 
             ? 'fixed top-0 left-0 right-0 z-40' 
             : 'w-full z-20'
-        } bg-black/60 md:bg-transparent backdrop-blur-md md:backdrop-blur-none mix-blend-normal md:mix-blend-difference h-[56px] md:h-[2.5vw] px-4 md:px-[0.8333vw] flex items-center justify-between`}
-        style={{ 
-          pointerEvents: isPinned && (!isVisible || isPageTransitioning) ? 'none' : 'auto',
-          WebkitBackdropFilter: 'blur(12px)'
-        }}
+        } max-md:bg-black/60 max-md:backdrop-blur-md mix-blend-normal md:mix-blend-difference h-[56px] md:h-[2.5vw] px-4 md:px-[0.8333vw] flex items-center justify-between`}
+        // No inline backdrop filter here: it would also apply on desktop Safari and paint a dark fill over the blend mode
+        style={{ pointerEvents: isPinned && (!isVisible || isPageTransitioning) ? 'none' : 'auto' }}
         initial={
           isPinned 
             ? { y: isInitialSlideDown ? '-100%' : (isVisible ? 0 : '-100%'), opacity: 0 } 

@@ -75,18 +75,36 @@ export default function Footer({ onNavigate, onOpenContact }) {
       <div className="about-footer-container w-full px-[0.8333vw] flex flex-col justify-between flex-1">
         {/* ─── 1. Top Callout Section ─── */}
         <div className="about-footer-callout border-t border-[#363636] pt-[1.6667vw]">
-          <div className="max-w-[23.9583vw]">
-            <MaskedWordStagger className="about-footer-callout-text text-[1.5278vw] font-bold tracking-[-0.03em] leading-[1.18] text-white">
-              Got a project on mind?<br />
-              Let’s make it alive!<br />
-              <a 
-                href="mailto:norquestudios@gmail.com"
-                className="hover:opacity-70 transition-opacity"
+          {isMobile ? (
+            <div className="max-w-[23.9583vw]">
+              <MaskedWordStagger className="about-footer-callout-text text-[1.5278vw] font-bold tracking-[-0.03em] leading-[1.18] text-white">
+                Got a project on mind?<br />
+                Let’s make it alive!<br />
+                <a
+                  href="mailto:norquestudios@gmail.com"
+                  className="hover:opacity-70 transition-opacity"
+                >
+                  norquestudios@gmail.com
+                </a>
+              </MaskedWordStagger>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between">
+              {/* Fixed width: the line stagger measures its lines against it */}
+              <MaskedWordStagger className="w-[16vw] shrink-0 text-[2.1528vw] font-semibold tracking-[-0.03em] leading-none text-white">
+                TELL US<br />
+                ABOUT<br />
+                YOUR IDEA!
+              </MaskedWordStagger>
+              <button
+                type="button"
+                onClick={onOpenContact}
+                className="h-[2.9167vw] px-[1.5278vw] rounded-full bg-white text-black text-[0.9722vw] font-semibold tracking-[-0.03em] leading-none whitespace-nowrap cursor-pointer select-none hover:opacity-80 transition-opacity"
               >
-                norquestudios@gmail.com
-              </a>
-            </MaskedWordStagger>
-          </div>
+                CONTACT US
+              </button>
+            </div>
+          )}
         </div>
 
         {/* ─── 2. Interactive Magnet Lines Element (Fits Red Box) ─── */}

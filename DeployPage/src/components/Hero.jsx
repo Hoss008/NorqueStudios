@@ -1,12 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { stagger1Hidden, stagger1In } from '../utils/stagger1';
 import { logoPaths } from './logoPaths';
 import heroBackgroundVideo from '../assets/home/hero-background.mp4';
 import heroPoster from '../assets/home/hero-poster.jpg';
-
-// Parallax: how far the background lags behind while the hero scrolls away (share of the hero's height; 0 = no parallax)
-const HERO_PARALLAX_SHIFT = 40;
 
 /* ========================================================================= */
 /* HERO SECTION COMPONENT                                                    */
@@ -19,13 +16,6 @@ export default function Hero({ onNavigate, onOpenContact, hasIntroPlayed = false
   const [isVideoVisible, setIsVideoVisible] = useState(hasIntroPlayed);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const videoRef = useRef(null);
-
-  /* ─── Parallax (desktop): the video scrolls up slower than the text and logo above it ─── */
-  const sectionRef = useRef(null);
-  const [isDesktop] = useState(() => window.matchMedia('(min-width: 769px)').matches);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] });
-  // The gap this opens at the top of the hero is always already above the screen, so no extra zoom is needed to hide it
-  const backgroundY = useTransform(scrollYProgress, [0, 1], ['0%', `${isDesktop ? HERO_PARALLAX_SHIFT : 0}%`]);
 
   useEffect(() => {
     if (videoRef.current) {
@@ -92,11 +82,10 @@ export default function Hero({ onNavigate, onOpenContact, hasIntroPlayed = false
 
   /* ─── Render ─── */
   return (
-    <section ref={sectionRef} className="hero-section relative w-full h-screen min-h-screen flex flex-col justify-between overflow-hidden bg-black select-none">
+    <section className="hero-section relative w-full h-screen min-h-screen flex flex-col justify-between overflow-hidden bg-black select-none">
       {/* ─── 1. Background Video Layer ─── */}
-      <motion.div 
-        style={{ y: backgroundY }}
-        className={`absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-[1200ms] z-0 will-change-transform ${
+      <div 
+        className={`absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-[1200ms] z-0 ${
           isVideoVisible ? 'opacity-100' : 'opacity-0'
         }`}
         aria-hidden="true"
@@ -125,7 +114,7 @@ export default function Hero({ onNavigate, onOpenContact, hasIntroPlayed = false
           }`}
           src={heroBackgroundVideo}
         />
-      </motion.div>
+      </div>
 
       {/* ─── 2. Top Header Spacer (Matches 2.5vw global pinned Navbar) ─── */}
       <div className="w-full h-[2.5vw] flex-shrink-0" aria-hidden="true" />

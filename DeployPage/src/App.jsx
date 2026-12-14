@@ -41,15 +41,18 @@ function getLogicalPage(pathname) {
   return 'home';
 }
 
+// Tab titles: the page name first, so it stays visible in a narrow tab
+const SITE_TITLE = 'NRQ — STDS';
+const pageTitle = (name) => `${name} - ${SITE_TITLE}`;
 const PAGE_TITLES = {
-  home: 'NORQUE STUDIOS™',
-  about: 'NORQUE STUDIOS™ - ABOUT',
-  works: 'NORQUE STUDIOS™ - WORKS',
-  services: 'NORQUE STUDIOS™ - SERVICES',
-  'project-mms': 'NORQUE STUDIOS™ - MMS ARCHITECTS™',
-  'project-axis': 'NORQUE STUDIOS™ - AXIS® RE',
-  'project-stephenson': 'NORQUE STUDIOS™ - STEPHENSON®',
-  'project-fusion-form': 'NORQUE STUDIOS™ - FUSION FORM®',
+  home: SITE_TITLE,
+  about: pageTitle('About'),
+  works: pageTitle('Works'),
+  services: pageTitle('Services'),
+  'project-mms': pageTitle('MMS Architects™'),
+  'project-axis': pageTitle('AXIS® RE'),
+  'project-stephenson': pageTitle('Stephenson®'),
+  'project-fusion-form': pageTitle('Fusion Form®'),
 };
 
 /* ========================================================================= */
@@ -99,7 +102,7 @@ export default function App() {
   const currentPage = getLogicalPage(displayedLocation.pathname);
 
   useEffect(() => {
-    document.title = PAGE_TITLES[currentPage] || 'NORQUE STUDIOS™';
+    document.title = PAGE_TITLES[currentPage] || SITE_TITLE;
   }, [currentPage]);
 
   // If visitor directly hits an inner page (e.g. /projects or /services), skip splash intro

@@ -6,6 +6,7 @@ import { preloadPage } from './utils/mediaPreloader';
 import { PROJECT_HERO_HEIGHT_VH } from './components/projects/projectSequence';
 import HomePage from './components/HomePage';
 const AboutPage = React.lazy(() => import('./components/AboutPage'));
+const TermsPage = React.lazy(() => import('./components/TermsPage'));
 const ServicesPage = React.lazy(() => import('./components/ServicesPage'));
 const WorksPage = React.lazy(() => import('./components/WorksPage'));
 const MmsProjectPage = React.lazy(() => import('./components/projects/MmsProjectPage'));
@@ -32,6 +33,7 @@ function getLogicalPage(pathname) {
   const p = (pathname || '').replace(/\/+$/, '').toLowerCase();
   if (!p || p === '') return 'home';
   if (p === '/about') return 'about';
+  if (p === '/terms') return 'terms';
   if (p === '/services') return 'services';
   if (p === '/projects' || p === '/works') return 'works';
   if (p === '/projects/mms' || p === '/project-mms') return 'project-mms';
@@ -41,15 +43,19 @@ function getLogicalPage(pathname) {
   return 'home';
 }
 
+// Tab titles: the page name first, so it stays visible in a narrow tab
+const SITE_TITLE = 'NRQ — STDS';
+const pageTitle = (name) => `${name} - ${SITE_TITLE}`;
 const PAGE_TITLES = {
-  home: 'NORQUE STUDIOS™',
-  about: 'NORQUE STUDIOS™ - ABOUT',
-  works: 'NORQUE STUDIOS™ - WORKS',
-  services: 'NORQUE STUDIOS™ - SERVICES',
-  'project-mms': 'NORQUE STUDIOS™ - MMS ARCHITECTS™',
-  'project-axis': 'NORQUE STUDIOS™ - AXIS® RE',
-  'project-stephenson': 'NORQUE STUDIOS™ - STEPHENSON®',
-  'project-fusion-form': 'NORQUE STUDIOS™ - FUSION FORM®',
+  home: SITE_TITLE,
+  about: pageTitle('About'),
+  terms: pageTitle('Terms & Conditions'),
+  works: pageTitle('Works'),
+  services: pageTitle('Services'),
+  'project-mms': pageTitle('MMS Architects™'),
+  'project-axis': pageTitle('AXIS® RE'),
+  'project-stephenson': pageTitle('Stephenson®'),
+  'project-fusion-form': pageTitle('Fusion Form®'),
 };
 
 /* ========================================================================= */
@@ -86,6 +92,15 @@ function swallowResidualWheel({ quietMs = 180, maxMs = 4000 } = {}) {
   });
 }
 
+/* Sits beside the routes inside Suspense, so it only reports once the new page has really replaced the old one (a
+   page's code can arrive a moment after the route changes, with the old page still on screen) */
+function ShownPage({ page, shownRef }) {
+  useEffect(() => {
+    shownRef.current = page;
+  }, [page, shownRef]);
+  return null;
+}
+
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -97,9 +112,10 @@ export default function App() {
   latestLocationRef.current = location;
 
   const currentPage = getLogicalPage(displayedLocation.pathname);
+  const shownPageRef = useRef(currentPage); // the page actually on screen (see ShownPage)
 
   useEffect(() => {
-    document.title = PAGE_TITLES[currentPage] || 'NORQUE STUDIOS™';
+    document.title = PAGE_TITLES[currentPage] || SITE_TITLE;
   }, [currentPage]);
 
   // If visitor directly hits an inner page (e.g. /projects or /services), skip splash intro
@@ -303,6 +319,16 @@ export default function App() {
     };
   }, [isSplashComplete]);
 
+  const waitForPage = (page, maxMs = 4000) =>
+    new Promise((resolve) => {
+      const started = performance.now();
+      const check = () => {
+        if (shownPageRef.current === page || performance.now() - started >= maxMs) resolve();
+        else requestAnimationFrame(check);
+      };
+      check();
+    });
+
   const runCurtainTransition = async (targetLogical, swapRouteFn) => {
     // 1. FREEZE CURRENT SCROLL: The current page stays in its exact scroll position
     if (lenisRef.current) {
@@ -325,6 +351,7 @@ export default function App() {
       setIsBoxRevealComplete(false);
     }
     await swapRouteFn();
+    await waitForPage(targetLogical); // stay black until the old page is gone
 
     // Reset scroll to 0 (or pending target) while screen is 100% black
     window.scrollTo(0, 0);
@@ -362,6 +389,7 @@ export default function App() {
     const pageToPath = {
       home: '/',
       about: '/about',
+      terms: '/terms',
       services: '/services',
       works: '/projects',
       projects: '/projects',
@@ -701,6 +729,7 @@ export default function App() {
 
   const isMobileAllowedPage =
     currentPage === 'about' ||
+    currentPage === 'terms' ||
     currentPage === 'home' ||
     currentPage === 'works' ||
     currentPage === 'services' ||
@@ -819,6 +848,7 @@ export default function App() {
       {/* ─── Page Content (Excludes Pinned Navbar and Pinned GIF) ─── */}
       <main className="w-full">
         <React.Suspense fallback={<div className="w-full min-h-screen bg-black" />}>
+          <ShownPage page={currentPage} shownRef={shownPageRef} />
           <Routes location={displayedLocation}>
             <Route 
               path="/" 
@@ -836,6 +866,15 @@ export default function App() {
               path="/about" 
               element={
                 <AboutPage 
+                  onNavigate={handleNavigate} 
+                  onOpenContact={handleOpenContact}
+                />
+              } 
+            />
+            <Route 
+              path="/terms" 
+              element={
+                <TermsPage 
                   onNavigate={handleNavigate} 
                   onOpenContact={handleOpenContact}
                 />

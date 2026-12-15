@@ -3,6 +3,7 @@ import './ServicesMobile.css';
 import SnapInfiniteCarousel from '../SnapInfiniteCarousel';
 import useIsMobile from '../../utils/useIsMobile';
 import MaskedWordStagger from '../MaskedWordStagger';
+import VisibleVideo from '../VisibleVideo';
 import { AnimatePresence } from 'framer-motion';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
@@ -75,24 +76,20 @@ function CardContent({ card, showVideo = true }) {
     <>
       {/* Card Background Image (Dimmed) */}
       {card.video && showVideo ? (
-        <video
+        /* H.264 MP4: Safari does not loop WebM reliably. VisibleVideo starts it from an on-screen check, which also
+           works for cards that begin off to the side (Safari's own autoplay can miss those) */
+        <VisibleVideo
+          src={`${card.video}.mp4`}
           poster={card.image}
-          autoPlay
-          muted
-          loop
-          playsInline
           preload="auto"
-          ref={(el) => { if (el) el.muted = true; }}
-          // Safety net: some phone browsers (iOS Safari) ignore `loop`, so restart manually
+          // Safety net in case `loop` is ignored
           onEnded={(e) => {
             e.currentTarget.currentTime = 0;
             e.currentTarget.play().catch(() => {});
           }}
           style={{ opacity: CARD_BG_OPACITY }}
           className="w-full h-full object-cover object-top select-none pointer-events-none"
-        >
-          <source src={`${card.video}.webm`} type="video/webm" />
-        </video>
+        />
       ) : (
         <img
           src={card.image}

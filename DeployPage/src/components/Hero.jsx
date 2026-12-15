@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { stagger1Hidden, stagger1In } from '../utils/stagger1';
+import { stagger2Hidden, stagger2In } from '../utils/stagger2';
 import { logoPaths } from './logoPaths';
 import heroBackgroundVideo from '../assets/home/hero-background.mp4';
 import heroPoster from '../assets/home/hero-poster.jpg';
@@ -127,8 +127,8 @@ export default function Hero({ onNavigate, onOpenContact, hasIntroPlayed = false
             <div className="overflow-hidden">
               <motion.p
                 className="hero-statement-text text-[0.6944vw] font-semibold tracking-[-0.03em] leading-[1.2] text-white uppercase"
-                initial={hasIntroPlayed ? { y: "0%" } : stagger1Hidden}
-                animate={isTextStarted ? stagger1In(0) : stagger1Hidden}
+                initial={hasIntroPlayed ? { y: "0%" } : stagger2Hidden}
+                animate={isTextStarted ? stagger2In(0) : stagger2Hidden}
               >
                 BUILT FOR BRANDS THAT WANT
               </motion.p>
@@ -136,8 +136,8 @@ export default function Hero({ onNavigate, onOpenContact, hasIntroPlayed = false
             <div className="overflow-hidden">
               <motion.p
                 className="hero-statement-text text-[0.6944vw] font-semibold tracking-[-0.03em] leading-[1.2] text-white uppercase"
-                initial={hasIntroPlayed ? { y: "0%" } : stagger1Hidden}
-                animate={isTextStarted ? stagger1In(1) : stagger1Hidden}
+                initial={hasIntroPlayed ? { y: "0%" } : stagger2Hidden}
+                animate={isTextStarted ? stagger2In(1) : stagger2Hidden}
               >
                 SOMETHING REAL
               </motion.p>
@@ -148,8 +148,8 @@ export default function Hero({ onNavigate, onOpenContact, hasIntroPlayed = false
           <div className="hero-statement-right overflow-hidden">
             <motion.p
               className="hero-statement-text text-[0.6944vw] font-semibold tracking-[-0.03em] leading-[1.2] text-white uppercase block"
-              initial={hasIntroPlayed ? { y: "0%" } : stagger1Hidden}
-              animate={isTextStarted ? stagger1In(1) : stagger1Hidden}
+              initial={hasIntroPlayed ? { y: "0%" } : stagger2Hidden}
+              animate={isTextStarted ? stagger2In(1) : stagger2Hidden}
             >
               CREATING WORLDWIDE ©
             </motion.p>

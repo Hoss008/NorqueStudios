@@ -1,31 +1,31 @@
 import React, { useState, useRef, useLayoutEffect, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { STAGGER_1, stagger1Hidden, stagger1Out } from '../utils/stagger1';
+import { motion, useInView } from 'framer-motion';
+import { STAGGER_2, stagger2Hidden, stagger2Out } from '../utils/stagger2';
 
 /* ========================================================================= */
 /* UNIVERSAL MASKED LINE STAGGER COMPONENT                                   */
 /* Automatically detects line breaks across text, paragraphs & inline links  */
 /* Staggers line-by-line in sequential order across all paragraphs           */
 /* Preserves inter-paragraph spacing (e.g. space-y-[1.5278vw])                */
-/* Animates with "stagger 1" (utils/stagger1.js) unless props override it    */
+/* Animates with "stagger 2" (utils/stagger2.js) unless props override it    */
 /* ========================================================================= */
 
 const lineVariants = {
   hidden: (custom = {}) => ({
-    ...stagger1Hidden,
+    ...stagger2Hidden,
     opacity: custom.fade ? 0 : 1,
   }),
   visible: (custom = {}) => ({
     y: '0%',
     opacity: 1,
     transition: {
-      duration: custom.duration ?? STAGGER_1.duration,
-      ease: custom.ease ?? STAGGER_1.ease,
-      delay: (custom.delay ?? 0) + (custom.index ?? 0) * (custom.stagger ?? STAGGER_1.lineDelay),
+      duration: custom.duration ?? STAGGER_2.duration,
+      ease: custom.ease ?? STAGGER_2.ease,
+      delay: (custom.delay ?? 0) + (custom.index ?? 0) * (custom.stagger ?? STAGGER_2.lineDelay),
     },
   }),
   // plays when the block is removed inside an <AnimatePresence>
-  exit: (custom = {}) => stagger1Out(custom.index ?? 0),
+  exit: (custom = {}) => stagger2Out(custom.index ?? 0),
 };
 
 function tokenizeNode(node) {
@@ -64,7 +64,7 @@ export default function MaskedWordStagger({
   children,
   className = '',
   delay = 0,
-  stagger = STAGGER_1.lineDelay,
+  stagger = STAGGER_2.lineDelay,
   duration,
   ease,
   amount = 0.05,
@@ -73,6 +73,8 @@ export default function MaskedWordStagger({
 }) {
   const containerRef = useRef(null);
   const [lineLayout, setLineLayout] = useState(null);
+  // Held as state (not whileInView) so lines added after the reveal (font load, resize) show up too
+  const inView = useInView(containerRef, { once: true, amount });
 
   // Normalize children into array of paragraphs
   const rawChildren = React.Children.toArray(children);
@@ -209,9 +211,8 @@ export default function MaskedWordStagger({
       <motion.div
         ref={containerRef}
         initial="hidden"
-        whileInView="visible"
+        animate={inView ? 'visible' : 'hidden'}
         exit="exit"
-        viewport={{ once: true, amount }}
         className="w-full relative"
       >
         {/* Permanent hidden measurement DOM rendered with exact text metrics & spacing */}

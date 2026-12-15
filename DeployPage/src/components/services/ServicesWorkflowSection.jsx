@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { stagger1Hidden, stagger1In, stagger1Out } from '../../utils/stagger1';
+import { stagger2Hidden, stagger2In, stagger2Out } from '../../utils/stagger2';
 import { createGestureWheelStepper, normalizeWheelDelta } from '../../utils/wheelStepper';
 import './ServicesMobile.css';
 
@@ -489,9 +489,9 @@ export default function ServicesWorkflowSection() {
                           {headlineLines.map((line, hIdx) => (
                             <div key={`hl-${hIdx}`} className="overflow-hidden py-[1px] block">
                               <motion.p
-                                initial={stagger1Hidden}
-                                animate={stagger1In(hIdx)}
-                                exit={stagger1Out(hIdx)}
+                                initial={stagger2Hidden}
+                                animate={stagger2In(hIdx)}
+                                exit={stagger2Out(hIdx)}
                                 className="services-workflow-step-headline text-[1.0417vw] font-bold text-white tracking-[-0.03em] leading-[1.3] block"
                               >
                                 {line}
@@ -506,9 +506,9 @@ export default function ServicesWorkflowSection() {
                                 return (
                                   <div key={`b-${bIdx}`} className="overflow-hidden py-[1px] block">
                                     <motion.p
-                                      initial={stagger1Hidden}
-                                      animate={stagger1In(headlineLines.length + bIdx)}
-                                      exit={stagger1Out(headlineLines.length + bIdx)}
+                                      initial={stagger2Hidden}
+                                      animate={stagger2In(headlineLines.length + bIdx)}
+                                      exit={stagger2Out(headlineLines.length + bIdx)}
                                       className="services-workflow-step-body text-[0.8333vw] font-normal text-white/80 tracking-[-0.03em] leading-[1.4] block"
                                     >
                                       {line}

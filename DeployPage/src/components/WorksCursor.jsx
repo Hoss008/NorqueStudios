@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { STAGGER_1 } from '../utils/stagger1';
 import { CURSOR_EASE } from '../utils/cursorHeaviness';
-import cursorCircle from '../assets/works/hovered-cursor.svg'; // Figma: "Hovered Cursor" (white circle with an arrow)
+import cursorCircle from '../assets/works/hovered-cursor.svg'; // Figma: "Hovered Cursor" (circle with the arrow cut out)
 
 /* Works slider: while the mouse is anywhere over the slider area (the gaps between projects too), the real cursor is
-   hidden and replaced by the white arrow circle from Figma. It trails the mouse with the same heaviness as the About
+   hidden and replaced by the arrow circle from Figma: the circle shows the inverse of whatever is under
+   it, and the arrow is a hole that shows it unchanged. It trails the mouse with the same heaviness as the About
    cursors (see utils/cursorHeaviness.js). Hover-capable desktop screens only. */
 const SIZE_VW = 1.2826; // 18.47px in the 1440px design
 const [x1, y1, x2, y2] = STAGGER_1.ease;
@@ -71,7 +72,9 @@ export default function WorksCursor({ containerRef }) {
   }, [containerRef]);
 
   return createPortal(
-    <div ref={elRef} aria-hidden="true" className="fixed top-0 left-0 pointer-events-none" style={{ zIndex: 2147483000, willChange: 'transform' }}>
+    /* The blend sits on this outer box: it makes its own stacking context, so a blend on the image inside would
+       have nothing to invert. White + "difference" = the inverse of what is underneath */
+    <div ref={elRef} aria-hidden="true" className="fixed top-0 left-0 pointer-events-none mix-blend-difference" style={{ zIndex: 2147483000, willChange: 'transform' }}>
       <AnimatePresence>
         {shown && (
           <motion.img

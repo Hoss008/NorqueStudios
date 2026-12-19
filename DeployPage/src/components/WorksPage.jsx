@@ -143,6 +143,10 @@ export default function WorksPage({ onNavigate }) {
       onNavigate('project-stephenson');
     } else if (id.includes('fusion') || title.includes('fusion')) {
       onNavigate('project-fusion-form');
+    } else if (id.includes('saree')) {
+      onNavigate('project-saree');
+    } else if (id.includes('nourv')) {
+      onNavigate('project-nourv');
     } else if (project.link && project.link !== '#') {
       window.open(project.link, '_blank');
     }
@@ -414,13 +418,12 @@ export default function WorksPage({ onNavigate }) {
                         {/* A little narrower than four-to-a-row (23.9583vw), so the fifth card peeks in at the right edge */}
                         <div className="w-[22.5vw] mr-[0.8333vw]">
                           {/* Project Image Card (Figma 702x434 ratio, rounded-[2px] md:rounded-[0.1389vw]) */}
-                          {/* Only the frame narrows: it keeps its height, and the picture keeps the four-to-a-row width behind
-                              it, so its sides are trimmed instead of the picture being squashed or shrunk */}
-                          <div className="relative w-full h-[14.8117vw] rounded-[2px] md:rounded-[0.1389vw] overflow-hidden bg-[#111111] border border-white/5">
+                          {/* The frame has the thumbnails' own shape, so each picture fits the card's width with nothing cut off */}
+                          <div className="relative w-full aspect-[702/434] rounded-[2px] md:rounded-[0.1389vw] overflow-hidden bg-[#111111] border border-white/5">
                             <img 
                               src={project.image} 
                               alt={project.title}
-                              className="absolute top-0 left-1/2 -translate-x-1/2 w-[23.9583vw] max-w-none h-full object-cover  group-hover:scale-[1]"
+                              className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1]"
                               loading="eager"
                               draggable={false}
                               onError={(e) => {
@@ -445,14 +448,14 @@ export default function WorksPage({ onNavigate }) {
                           </div>
 
                           {/* Project Meta Footer (10px = 0.6944vw Semibold, left: title, right: location)
-                              On hover the title rolls to the project type and the location to "View Project" */}
-                          <div className="w-full mt-[0.625vw] flex items-start justify-between">
+                              On hover the title rolls to the client's purpose and the location to "View Project" */}
+                          <div className="w-full mt-[0.2778vw] flex items-start justify-between">
                             <div className="flex flex-col items-start">
                               <StaggerSlot
                                 isHovered={hoveredCard === (project.id || project.title)}
                                 className="text-[0.6944vw] font-semibold tracking-[-0.03em] text-white"
                                 topContent={<span className="uppercase">{project.title}</span>}
-                                bottomContent={project.projectType || project.selectedCategory || project.category}
+                                bottomContent={project.purpose || project.category}
                               />
                               {project.subtitle && (
                                 <span className="text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#747474] leading-tight mt-[0.1vw]">

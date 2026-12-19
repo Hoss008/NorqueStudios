@@ -13,6 +13,8 @@ const MmsProjectPage = React.lazy(() => import('./components/projects/MmsProject
 const AxisProjectPage = React.lazy(() => import('./components/projects/AxisProjectPage'));
 const StephensonProjectPage = React.lazy(() => import('./components/projects/StephensonProjectPage'));
 const FusionFormProjectPage = React.lazy(() => import('./components/projects/FusionFormProjectPage'));
+const SareeProjectPage = React.lazy(() => import('./components/projects/SareeProjectPage'));
+const NourvProjectPage = React.lazy(() => import('./components/projects/NourvProjectPage'));
 import SplashScreen from './components/SplashScreen';
 import Navbar from './components/Navbar';
 import PhoneNotice from './components/PhoneNotice';
@@ -40,6 +42,8 @@ function getLogicalPage(pathname) {
   if (p === '/projects/axis' || p === '/project-axis') return 'project-axis';
   if (p === '/projects/stephenson' || p === '/project-stephenson') return 'project-stephenson';
   if (p === '/projects/fusion-form' || p === '/project-fusion-form' || p === '/projects/fusion') return 'project-fusion-form';
+  if (p === '/projects/saree' || p === '/project-saree') return 'project-saree';
+  if (p === '/projects/nourv' || p === '/project-nourv') return 'project-nourv';
   return 'home';
 }
 
@@ -56,6 +60,8 @@ const PAGE_TITLES = {
   'project-axis': pageTitle('AXIS® RE'),
   'project-stephenson': pageTitle('Stephenson®'),
   'project-fusion-form': pageTitle('Fusion Form®'),
+  'project-saree': pageTitle('SARE’E'),
+  'project-nourv': pageTitle('NOURV'),
 };
 
 /* ========================================================================= */
@@ -238,6 +244,8 @@ export default function App() {
       import('./components/projects/AxisProjectPage');
       import('./components/projects/StephensonProjectPage');
       import('./components/projects/FusionFormProjectPage');
+      import('./components/projects/SareeProjectPage');
+      import('./components/projects/NourvProjectPage');
     };
     if ('requestIdleCallback' in window) {
       window.requestIdleCallback(preload);
@@ -396,7 +404,9 @@ export default function App() {
       'project-mms': '/projects/mms',
       'project-axis': '/projects/axis',
       'project-stephenson': '/projects/stephenson',
-      'project-fusion-form': '/projects/fusion-form'
+      'project-fusion-form': '/projects/fusion-form',
+      'project-saree': '/projects/saree',
+      'project-nourv': '/projects/nourv'
     };
 
     const targetPath = pageToPath[targetPage] || (targetPage.startsWith('/') ? targetPage : `/${targetPage}`);
@@ -408,7 +418,9 @@ export default function App() {
       (targetPath === '/projects/mms' && location.pathname === '/project-mms') ||
       (targetPath === '/projects/axis' && location.pathname === '/project-axis') ||
       (targetPath === '/projects/stephenson' && location.pathname === '/project-stephenson') ||
-      (targetPath === '/projects/fusion-form' && (location.pathname === '/project-fusion-form' || location.pathname === '/projects/fusion'));
+      (targetPath === '/projects/fusion-form' && (location.pathname === '/project-fusion-form' || location.pathname === '/projects/fusion')) ||
+      (targetPath === '/projects/saree' && location.pathname === '/project-saree') ||
+      (targetPath === '/projects/nourv' && location.pathname === '/project-nourv');
 
     if (isCurrent) {
       if (sectionId) {
@@ -766,6 +778,10 @@ export default function App() {
             ? 'bg-[#100C0B]'
             : currentPage === 'project-fusion-form'
               ? 'bg-[#0a0a0b]'
+              : currentPage === 'project-saree'
+              ? 'bg-[#120D09]'
+              : currentPage === 'project-nourv'
+              ? 'bg-[#170509]'
               : 'bg-black'
     } text-white font-beausite selection:bg-white selection:text-black`}>
       {/* Initial splash screen on first visit to home page */}
@@ -949,6 +965,38 @@ export default function App() {
               path="/project-stephenson" 
               element={
                 <StephensonProjectPage 
+                  onNavigate={handleNavigate} 
+                />
+              } 
+            />
+            <Route 
+              path="/projects/nourv" 
+              element={
+                <NourvProjectPage 
+                  onNavigate={handleNavigate} 
+                />
+              } 
+            />
+            <Route 
+              path="/project-nourv" 
+              element={
+                <NourvProjectPage 
+                  onNavigate={handleNavigate} 
+                />
+              } 
+            />
+            <Route 
+              path="/projects/saree" 
+              element={
+                <SareeProjectPage 
+                  onNavigate={handleNavigate} 
+                />
+              } 
+            />
+            <Route 
+              path="/project-saree" 
+              element={
+                <SareeProjectPage 
                   onNavigate={handleNavigate} 
                 />
               } 

@@ -113,6 +113,10 @@ export default function SelectedWorks({ onNavigate }) {
       onNavigate('project-stephenson');
     } else if (id.includes('fusion') || title.includes('fusion')) {
       onNavigate('project-fusion-form');
+    } else if (id.includes('saree')) {
+      onNavigate('project-saree');
+    } else if (id.includes('nourv')) {
+      onNavigate('project-nourv');
     } else if (project.link && project.link !== '#') {
       window.open(project.link, '_blank');
     } else {

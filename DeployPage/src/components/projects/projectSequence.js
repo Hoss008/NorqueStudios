@@ -2,6 +2,8 @@ import mmsCover from '../../assets/projects/mms/MMS Cover.webp';
 import axisCover from '../../assets/projects/axis/AXIS Cover.webp';
 import stpnCover from '../../assets/projects/stephenson/STPN Cover.webp';
 import fusionCover from '../../assets/projects/fusion/Fusion Cover.png';
+import sareeCover from '../../assets/projects/saree/SAREE Cover.webp';
+import nourvCover from '../../assets/projects/nourv/NRV Cover.webp';
 
 /* The next project's cover is a peek at the bottom of a project page, and it glides up into the hero of that project.
    On the way the image zooms out a little and the cover grows to the hero height (desktop). Tuned from the animation video.
@@ -57,6 +59,28 @@ const PROJECT_ENTRIES = [
     subtitle: 'Architecture Development',
     bg: '#0a0a0b',
     cover: fusionCover,
+    coverScale: 1.3,
+    heroScale: PROJECT_HERO_SCALE,
+    next: 'project-saree'
+  },
+  {
+    id: 'project-saree',
+    path: '/projects/saree',
+    title: 'SARE’E',
+    subtitle: 'Clothing Brand',
+    bg: '#120D09',
+    cover: sareeCover,
+    coverScale: 1.3,
+    heroScale: PROJECT_HERO_SCALE,
+    next: 'project-nourv'
+  },
+  {
+    id: 'project-nourv',
+    path: '/projects/nourv',
+    title: 'NOURV',
+    subtitle: 'Clothing Brand',
+    bg: '#170509',
+    cover: nourvCover,
     coverScale: 1.3,
     heroScale: PROJECT_HERO_SCALE,
     next: 'project-mms'

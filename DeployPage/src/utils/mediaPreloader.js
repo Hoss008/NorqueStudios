@@ -7,10 +7,11 @@
  */
 
 // Eagerly glob all project assets so URLs are resolved by Vite
-const projectAssets = import.meta.glob('../assets/projects/**/*.{webp,png,jpg,jpeg}', { eager: true, import: 'default' });
+const projectAssets = import.meta.glob('../assets/projects/**/*.{webp,png,jpg,jpeg,gif}', { eager: true, import: 'default' });
 const showcaseAssets = import.meta.glob('../assets/home/showcase/*.webp', { eager: true, import: 'default' });
 const newsAssets = import.meta.glob('../assets/home/news/*.{gif,png,jpg,webp}', { eager: true, import: 'default' });
 import reviewsBackgroundVideo from '../assets/about/Client Reviews/Clients Reviews BG.mp4';
+import sareeVideo from '../assets/projects/saree/SAREE 7.mp4';
 const aboutNewsAssets = import.meta.glob('../assets/about/news/*.{mp4,gif,png,jpg,webp}', { eager: true, import: 'default' });
 const rootAssets = import.meta.glob('../assets/{home,works}/*.{mp4,webm,jpg,png,webp}', { eager: true, import: 'default' });
 
@@ -105,6 +106,10 @@ export function preloadPageChunk(page) {
       return import('../components/projects/StephensonProjectPage');
     case 'project-fusion-form':
       return import('../components/projects/FusionFormProjectPage');
+    case 'project-saree':
+      return import('../components/projects/SareeProjectPage');
+    case 'project-nourv':
+      return import('../components/projects/NourvProjectPage');
     default:
       return Promise.resolve();
   }
@@ -193,6 +198,21 @@ export function getAssetsForPage(page) {
       Object.entries(projectAssets).forEach(([k, v]) => {
         if (/stephenson/i.test(k) || /stpn/i.test(k)) images.push(v);
       });
+      break;
+    }
+
+    case 'project-nourv': {
+      Object.entries(projectAssets).forEach(([k, v]) => {
+        if (/nourv/i.test(k)) images.push(v);
+      });
+      break;
+    }
+
+    case 'project-saree': {
+      Object.entries(projectAssets).forEach(([k, v]) => {
+        if (/saree/i.test(k)) images.push(v);
+      });
+      videos.push(sareeVideo);
       break;
     }
 

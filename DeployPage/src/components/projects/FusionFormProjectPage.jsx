@@ -215,12 +215,12 @@ export default function FusionFormProjectPage({ onNavigate }) {
 
       </div>
 
-      {/* ─── Seamless Peek & Overscroll Transition to Next Project (MMS) ─── */}
+      {/* ─── Seamless Peek & Overscroll Transition to Next Project (SARE’E) ─── */}
       <ProjectNextOverscroll 
         currentProject="project-fusion-form"
-        nextProject="project-mms"
-        nextPath="/projects/mms"
-        nextTitle="MMS ARCHITECTS™"
+        nextProject="project-saree"
+        nextPath="/projects/saree"
+        nextTitle="SARE’E"
         onNavigate={onNavigate}
       />
 

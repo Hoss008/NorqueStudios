@@ -128,6 +128,7 @@ export default function MaskedWordStagger({
       const lines = [];
       let currentLine = [];
       let currentLineTop = null;
+      let lastBreakWasBr = false;
 
       tokenEls.forEach((el) => {
         if (el.hasAttribute('data-t-br')) {
@@ -135,6 +136,7 @@ export default function MaskedWordStagger({
             lines.push(currentLine);
             currentLine = [];
             currentLineTop = null;
+            lastBreakWasBr = true;
           }
           return;
         }
@@ -145,6 +147,7 @@ export default function MaskedWordStagger({
         if (currentLineTop === null || Math.abs(top - currentLineTop) > 4) {
           if (currentLine.length > 0) {
             lines.push(currentLine);
+            lastBreakWasBr = false;
           }
           currentLine = [tIdx];
           currentLineTop = top;
@@ -155,6 +158,14 @@ export default function MaskedWordStagger({
 
       if (currentLine.length > 0) {
         lines.push(currentLine);
+      }
+
+      // No word alone on a paragraph's last line: bring the word before it down too (not across a written <br />,
+      // and only if that leaves at least two words above)
+      const lastLine = lines[lines.length - 1];
+      const lineAbove = lines[lines.length - 2];
+      if (!lastBreakWasBr && lastLine?.length === 1 && lineAbove?.length > 2) {
+        lastLine.unshift(lineAbove.pop());
       }
 
       // Convert index arrays to token slice ranges
@@ -230,7 +241,8 @@ export default function MaskedWordStagger({
                   return <br key={tIdx} data-t-br="true" />;
                 }
                 return (
-                  <span key={tIdx} data-t-idx={tIdx} className="inline">
+                  // words may not break at a hyphen: a split word would be counted on its first line, making that line too wide
+                  <span key={tIdx} data-t-idx={tIdx} className={token.type === 'word' ? 'inline whitespace-nowrap' : 'inline'}>
                     {token.value}
                   </span>
                 );

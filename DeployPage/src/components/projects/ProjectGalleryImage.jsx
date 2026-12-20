@@ -1,3 +1,4 @@
+import phoneSrc from '../../utils/phoneSrc';
 import React from 'react';
 import { motion } from 'framer-motion';
 
@@ -9,7 +10,7 @@ export default function ProjectGalleryImage({ src, alt, delay = 0, className = '
   return (
     <div className={`relative w-full overflow-hidden ${className}`}>
       <motion.img
-        src={src}
+        src={phoneSrc(src)}
         alt={alt}
         className="w-full h-auto object-cover block will-change-[transform,filter]"
         initial={{ filter: 'blur(10px)', scale: 1.08 }}

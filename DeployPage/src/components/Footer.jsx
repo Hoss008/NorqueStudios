@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { motion, useInView } from 'framer-motion';
 import MainLogo from './MainLogo';
 import NorqueCircleLogo from './NorqueCircleLogo';
 import MaskedWordStagger from './MaskedWordStagger';
@@ -20,6 +21,46 @@ function useIsMobile() {
     return () => mq.removeEventListener('change', update);
   }, []);
   return isMobile;
+}
+
+/* Phone footer entrance: the same masked rise as the menu, top row first */
+const RISE_EASE = [0.43, 0, 0, 1];
+const RISE_SECONDS = 1.6;
+const RISE_DELAY = 0.06; // between elements that come into view together
+
+// Each element starts when it scrolls into view; those arriving together still follow one another
+let lastArrival = 0;
+let queued = 0;
+function nextDelay() {
+  const now = performance.now();
+  queued = now - lastArrival < RISE_DELAY * 1000 ? queued + 1 : 0;
+  lastArrival = now;
+  return queued * RISE_DELAY;
+}
+
+// Each mask hugs its own element: text is clipped to its letters (ascender to descender), not the taller line box
+const TEXT_MASK = 'inset(calc(50% - 0.6em) -2px)';
+
+function Rise({ className = '', mask = TEXT_MASK, children }) {
+  const ref = useRef(null); // the mask is what's watched: the content itself starts hidden below it
+  const inView = useInView(ref, { once: true, amount: 0.5 }); // the mask itself trims the box, so not a full 1
+  const [delay, setDelay] = useState(null);
+  useEffect(() => {
+    if (inView) setDelay(nextDelay());
+  }, [inView]);
+
+  return (
+    <span ref={ref} className={`block ${className}`} style={{ clipPath: mask }}>
+      <motion.span
+        className="block h-full"
+        initial={{ y: '100%' }}
+        animate={{ y: delay === null ? '100%' : '0%' }}
+        transition={{ duration: RISE_SECONDS, ease: RISE_EASE, delay: delay ?? 0 }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
 }
 
 /* ========================================================================= */
@@ -92,30 +133,32 @@ export default function Footer({ onNavigate, onOpenContact }) {
     return (
       <footer id="contact" className="about-footer-section w-full bg-black motion-blur-target">
         <div className="about-footer-container w-full">
-          <p className="about-footer-mobile-heading">Navigate</p>
+          <p className="about-footer-mobile-heading"><Rise>Navigate</Rise></p>
           <nav className="about-footer-mobile-nav">
-            {links.map(({ label, href, onClick, external }) => (
+            {links.map(({ label, href, onClick, external }, i) => (
               <a
                 key={label}
                 href={href}
                 onClick={onClick}
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
-                {label}
+                <Rise>{label}</Rise>
               </a>
             ))}
           </nav>
 
-          <NorqueCircleLogo className="about-footer-mobile-mark" />
+          <Rise className="about-footer-mobile-mark" mask="inset(0)">
+            <NorqueCircleLogo className="block w-full h-full" />
+          </Rise>
 
           <div className="about-footer-mobile-legal">
             <span>
-              © 2026 NORQUESTUDIOS.<br />
-              ALL RIGHTS RESERVED
+              <Rise>© 2026 NORQUESTUDIOS.</Rise>
+              <Rise>ALL RIGHTS RESERVED</Rise>
             </span>
             <div>
-              <a href="/terms" onClick={goTo('terms')}>TERMS AND CONDITIONS</a>
-              <a href="#privacy">PRIVACY POLICY</a>
+              <a href="/terms" onClick={goTo('terms')}><Rise>TERMS AND CONDITIONS</Rise></a>
+              <a href="#privacy"><Rise>PRIVACY POLICY</Rise></a>
             </div>
           </div>
         </div>

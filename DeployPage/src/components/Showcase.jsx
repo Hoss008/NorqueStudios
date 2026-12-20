@@ -1,3 +1,4 @@
+import phoneSrc from '../utils/phoneSrc';
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
 import MaskedWordStagger from './MaskedWordStagger';
@@ -20,7 +21,7 @@ export default function Showcase({ onRevealCompleteChange, onNavigate }) {
   useEffect(() => {
     SHOWCASE_IMAGES.forEach((src) => {
       const img = new Image();
-      img.src = src;
+      img.src = phoneSrc(src);
     });
 
     const timer = setInterval(() => {
@@ -128,7 +129,7 @@ export default function Showcase({ onRevealCompleteChange, onNavigate }) {
                 {SHOWCASE_IMAGES.map((imgSrc, idx) => (
                   <img 
                     key={idx}
-                    src={imgSrc} 
+                    src={phoneSrc(imgSrc)} 
                     alt="Recent work by NORQUE STUDIOS™" 
                     className={`absolute inset-0 w-full h-full object-cover rounded-[0.1389vw] select-none pointer-events-none transition-none ${
                       idx === currentImageIndex ? 'visible' : 'invisible'

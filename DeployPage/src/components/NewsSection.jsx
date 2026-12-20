@@ -1,9 +1,10 @@
+import phoneSrc from '../utils/phoneSrc';
 import React from 'react';
 import { motion } from 'framer-motion';
-import studioJuzenasWebsiteGif from '../assets/home/news/Studio-Juzenas-Website.gif';
-import modishStudioGif from '../assets/home/news/Modish-Studio.gif';
-import studioJuzenasBrandingImg from '../assets/home/news/Studio-Juzenas-Branding.png';
-import stephensonFeatureGif from '../assets/home/news/STEPHENSON-Feature.gif';
+import studioJuzenasWebsiteGif from '../assets/home/news/Studio-Juzenas-Website.webp';
+import modishStudioGif from '../assets/home/news/Modish-Studio.webp';
+import studioJuzenasBrandingImg from '../assets/home/news/Studio-Juzenas-Branding.webp';
+import stephensonFeatureGif from '../assets/home/news/STEPHENSON-Feature.webp';
 
 /* ========================================================================= */
 /* NEWS SECTION COMPONENT ("WHAT’S HAPPENING NOW")                           */
@@ -85,7 +86,7 @@ function NewsCard({ item, onNavigate }) {
       <div className="news-home-card-media relative w-full overflow-hidden rounded-[2px] md:rounded-[0.1389vw] bg-[#121212] aspect-square">
         <div className="w-full h-full relative transition-transform duration-500 ease-out group-hover:scale-[1]">
           <img
-            src={item.image}
+            src={phoneSrc(item.image)}
             alt={item.alt}
             className="w-full h-full object-cover rounded-[2px] md:rounded-[0.1389vw] select-none pointer-events-none"
             loading="lazy"

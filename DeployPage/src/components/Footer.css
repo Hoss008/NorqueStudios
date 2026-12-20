@@ -6,12 +6,25 @@
 @media (max-width: 768px) {
   /* The extra "footer" specificity beats the per-page overrides */
   footer.about-footer-section {
+    /* One screen tall, divider and Navigate at the top, legal text on the bottom edge. --u is 1px of Figma's 390px frame, shrinking on short screens */
+    --u: min(1px, 0.1315vh);
+    --u: min(1px, 0.1315dvh);
+    height: 100vh;
+    height: 100dvh;
     min-height: 0 !important;
-    padding-top: 166px;
+    display: flex;
+    flex-direction: column;
+    padding-top: 10px;
+    /* content waiting to rise sits below its place: it must not make the page longer */
+    overflow: hidden;
+    overflow: clip;
   }
 
   footer.about-footer-section .about-footer-container {
-    padding: 0 10px 47px !important;
+    padding: 0 10px !important;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
   }
 
   /* The Works page wrapper already has the 10px side margins */
@@ -27,27 +40,33 @@
     letter-spacing: -0.03em;
     border-top: 1px solid #363636;
     padding-top: 10px;
-    margin-bottom: 37px;
+    margin-bottom: calc(47 * var(--u));
   }
 
   .about-footer-mobile-nav {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    font-size: 37px;
-    line-height: 47px;
+    font-size: calc(37 * var(--u));
+    line-height: calc(47 * var(--u));
     font-weight: 700;
     letter-spacing: -0.03em;
   }
 
   .about-footer-mobile-mark {
     display: block;
-    width: calc(100% - 8px);
-    height: auto;
-    margin: 38px auto 50px;
+    width: min(100% - 8px, calc(362 * var(--u)));
+    /* spare height is shared evenly above and below the mark */
+    margin: auto;
+    flex-shrink: 0;
+  }
+
+  .about-footer-mobile-nav {
+    margin-bottom: calc(40 * var(--u));
   }
 
   .about-footer-mobile-legal {
+    padding-top: calc(27 * var(--u));
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
@@ -55,6 +74,11 @@
     line-height: 14px;
     font-weight: 600;
     letter-spacing: -0.03em;
+  }
+
+  /* the copyright sits 4px above the last link, as in Figma */
+  .about-footer-mobile-legal > span {
+    padding-bottom: 4px;
   }
 
   .about-footer-mobile-legal div {

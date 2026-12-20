@@ -1,3 +1,4 @@
+import phoneSrc from '../../utils/phoneSrc';
 import React, { useRef, useEffect, useLayoutEffect, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -21,19 +22,19 @@ const FOUNDERS = [
   {
     name: 'Mostafa Yasser',
     role: 'Co-Founder / Brand Designer / UI/UX Designer',
-    image: `${base}images/about/founder-mostafa-yasser.png`,
+    image: `${base}images/about/founder-mostafa-yasser.webp`,
     kind: 'founder', // gets the bigger name box
   },
   {
     name: 'Hossam Hassan',
     role: 'Co-Founder / Head of Development / Software Engineer',
-    image: `${base}images/about/founder-hossam-hassan.png`,
+    image: `${base}images/about/founder-hossam-hassan.webp`,
     kind: 'founder', // gets the bigger name box
   },
   {
     name: 'Anas El Sharief',
     role: 'Co-Founder / Software Engineer',
-    image: `${base}images/about/team-anas-el-sharief.png`,
+    image: `${base}images/about/team-anas-el-sharief.webp`,
     kind: 'founder', // gets the bigger name box
   },
 ];
@@ -47,12 +48,12 @@ const TEAM = [
   {
     name: 'Alaa Kabil',
     role: 'Graphic Designer',
-    image: `${base}images/about/team-alaa-kabil.png`,
+    image: `${base}images/about/team-alaa-kabil.webp`,
   },
   {
     name: 'Okaby',
     role: 'Art Director / Photographer',
-    image: `${base}images/about/team-okaby.jpg`,
+    image: `${base}images/about/team-okaby.webp`,
   },
   {
     name: 'Marwan Yasser',
@@ -113,7 +114,7 @@ function TeamCard({ member, onEnter, onMove, onLeave, scroller }) {
         onMouseMove={onMove}
         onMouseLeave={onLeave}
       >
-        <img src={member.image} alt={member.name} className={scroller ? ROW_PHOTO : 'w-full h-full object-cover'} loading="lazy" decoding="async" draggable={false} />
+        <img src={phoneSrc(member.image)} alt={member.name} className={scroller ? ROW_PHOTO : 'w-full h-full object-cover'} loading="lazy" decoding="async" draggable={false} />
       </div>
       <div className="about-core-team-info motion-blur-target [@media(hover:hover)_and_(min-width:769px)]:hidden">
         <h3 className="about-core-team-name text-[12px] sm:text-[0.6944vw] font-semibold text-white tracking-[-0.03em] leading-snug">{member.name}</h3>
@@ -463,7 +464,7 @@ export default function AboutTeam() {
               onMouseLeave={founderTag.onLeave}
             >
               <img 
-                src={founder.image} 
+                src={phoneSrc(founder.image)} 
                 alt={`${founder.name} - ${founder.role}`} 
                 className="w-full h-full object-cover"
                 loading="lazy"

@@ -14,15 +14,15 @@ import './ProjectMobile.css';
 // 4) Decimal numbering placed next to each other in Two Columns (Fusion 3.1, Fusion 3.2)
 import fusionCover from '../../assets/projects/fusion/Fusion Cover.webp';
 import fusionCoverMobile from '../../assets/projects/fusion/Fusion Cover Mobile.webp';
-import fusion1 from '../../assets/projects/fusion/Fusion 1.png';
-import fusion2 from '../../assets/projects/fusion/Fusion 2.png';
-import fusion31 from '../../assets/projects/fusion/Fusion 3.1.png';
-import fusion32 from '../../assets/projects/fusion/Fusion 3.2.png';
-import fusion4 from '../../assets/projects/fusion/Fusion 4.png';
-import fusion5 from '../../assets/projects/fusion/Fusion 5.png';
-import fusion6 from '../../assets/projects/fusion/Fusion 6.png';
-import fusion71 from '../../assets/projects/fusion/Fusion 7.1.png';
-import fusion72 from '../../assets/projects/fusion/Fusion 7.2.png';
+import fusion1 from '../../assets/projects/fusion/Fusion 1.webp';
+import fusion2 from '../../assets/projects/fusion/Fusion 2.webp';
+import fusion31 from '../../assets/projects/fusion/Fusion 3.1.webp';
+import fusion32 from '../../assets/projects/fusion/Fusion 3.2.webp';
+import fusion4 from '../../assets/projects/fusion/Fusion 4.webp';
+import fusion5 from '../../assets/projects/fusion/Fusion 5.webp';
+import fusion6 from '../../assets/projects/fusion/Fusion 6.webp';
+import fusion71 from '../../assets/projects/fusion/Fusion 7.1.webp';
+import fusion72 from '../../assets/projects/fusion/Fusion 7.2.webp';
 import { PROJECT_HERO_SCALE, PROJECT_INTRO_SCALE } from './projectSequence';
 
 const GalleryImage = ProjectGalleryImage;

@@ -10,6 +10,7 @@
 const projectAssets = import.meta.glob('../assets/projects/**/*.{webp,png,jpg,jpeg,gif}', { eager: true, import: 'default' });
 const showcaseAssets = import.meta.glob('../assets/home/showcase/*.webp', { eager: true, import: 'default' });
 const newsAssets = import.meta.glob('../assets/home/news/*.{gif,png,jpg,webp}', { eager: true, import: 'default' });
+import phoneSrc from './phoneSrc';
 import reviewsBackgroundVideo from '../assets/about/Client Reviews/Clients Reviews BG.mp4';
 import sareeVideo from '../assets/projects/saree/SAREE 7.mp4';
 const aboutNewsAssets = import.meta.glob('../assets/about/news/*.{mp4,gif,png,jpg,webp}', { eager: true, import: 'default' });
@@ -28,8 +29,9 @@ const preloadedCache = new Set();
 /**
  * Preload and decode an image URL in browser memory/GPU
  */
-export function preloadImage(src) {
-  if (!src) return Promise.resolve();
+export function preloadImage(original) {
+  if (!original) return Promise.resolve();
+  const src = phoneSrc(original); // warm up the same file the page will show
   if (preloadedCache.has(src)) return Promise.resolve();
 
   return new Promise((resolve) => {
@@ -137,13 +139,13 @@ export function getAssetsForPage(page) {
 
     case 'about': {
       const publicAbout = [
-        'images/about/about-intro-image.png',
-        'images/about/founder-mostafa-yasser.png',
-        'images/about/founder-hossam-hassan.png',
-        'images/about/team-anas-el-sharief.png',
+        'images/about/about-intro-image.webp',
+        'images/about/founder-mostafa-yasser.webp',
+        'images/about/founder-hossam-hassan.webp',
+        'images/about/team-anas-el-sharief.webp',
         'images/about/team-qandil.png',
-        'images/about/team-alaa-kabil.png',
-        'images/about/team-okaby.jpg',
+        'images/about/team-alaa-kabil.webp',
+        'images/about/team-okaby.webp',
         'images/about/team-marwan-yasser.png',
       ];
       publicAbout.forEach((p) => images.push(getPublicUrl(p)));
@@ -167,7 +169,7 @@ export function getAssetsForPage(page) {
         'images/services/workFlow/04.png',
         'images/services/workFlow/05.png',
         'images/services/experience-card.png',
-        'images/services/pitch-deck-preview.png',
+        'images/services/pitch-deck-preview.webp',
       ];
       publicServices.forEach((p) => images.push(getPublicUrl(p)));
       break;

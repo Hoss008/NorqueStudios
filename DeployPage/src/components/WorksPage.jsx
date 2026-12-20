@@ -1,3 +1,4 @@
+import phoneSrc from '../utils/phoneSrc';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import { useWorksData } from '../data/worksStore';
@@ -6,10 +7,10 @@ import { WORKS_SLIDER } from '../utils/heavySlide'; // the slider's weight is tu
 import Footer from './Footer';
 import WorksCursor from './WorksCursor';
 import './WorksMobile.css';
-import mmsFallback from '../assets/works/project-mms.png';
-import juzenasFallback from '../assets/works/project-studio-juzenas.png';
-import axisFallback from '../assets/works/project-axis.png';
-import fusionFallback from '../assets/works/project-fusion-form.png';
+import mmsFallback from '../assets/works/project-mms.webp';
+import juzenasFallback from '../assets/works/project-studio-juzenas.webp';
+import axisFallback from '../assets/works/project-axis.webp';
+import fusionFallback from '../assets/works/project-fusion-form.webp';
 
 const SLIDER_SPRING = { stiffness: WORKS_SLIDER.stiffness, damping: WORKS_SLIDER.damping, mass: WORKS_SLIDER.mass };
 const SLIDER_WHEEL_SPEED = WORKS_SLIDER.wheelSpeed;
@@ -421,7 +422,7 @@ export default function WorksPage({ onNavigate }) {
                           {/* The frame has the thumbnails' own shape, so each picture fits the card's width with nothing cut off */}
                           <div className="relative w-full aspect-[702/434] rounded-[2px] md:rounded-[0.1389vw] overflow-hidden bg-[#111111] border border-white/5">
                             <img 
-                              src={project.image} 
+                              src={phoneSrc(project.image)} 
                               alt={project.title}
                               className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1]"
                               loading="eager"
@@ -574,7 +575,7 @@ export default function WorksPage({ onNavigate }) {
                   {/* Media Card (345x218 ratio, rounded-[2px] md:rounded-[0.1389vw]) */}
                   <div className="works-mobile-card-media relative w-full aspect-[345/218] rounded-[2px] overflow-hidden bg-[#111111] border border-white/5">
                     <img
-                      src={project.image}
+                      src={phoneSrc(project.image)}
                       alt={project.title}
                       className="w-full h-full object-cover rounded-[2px] md:rounded-[0.1389vw]"
                       loading={index < 3 ? "eager" : "lazy"}
@@ -639,7 +640,7 @@ export default function WorksPage({ onNavigate }) {
                 className="absolute inset-0 rounded-[4px] md:rounded-[0.2778vw] overflow-hidden border border-white/20 bg-black"
               >
                 <img
-                  src={hoveredListProject.image}
+                  src={phoneSrc(hoveredListProject.image)}
                   alt={hoveredListProject.title}
                   className="w-full h-full object-cover"
                   onError={(e) => {

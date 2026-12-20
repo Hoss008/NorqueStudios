@@ -1,3 +1,4 @@
+import phoneSrc from '../utils/phoneSrc';
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import DoneByHumansLogo from './DoneByHumansLogo';
@@ -33,7 +34,7 @@ export default function DoneByHumans() {
           style={{ y, willChange: 'transform' }}
         >
           <img 
-            src={doneByHumansBg} 
+            src={phoneSrc(doneByHumansBg)} 
             alt="Done by Humans" 
             className="absolute -top-[15%] left-0 w-full h-[130%] object-cover brightness-[0.9] contrast-[0.95]"
             loading="lazy"

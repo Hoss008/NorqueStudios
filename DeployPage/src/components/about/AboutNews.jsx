@@ -1,3 +1,4 @@
+import phoneSrc from '../../utils/phoneSrc';
 import React from 'react';
 import InteractiveInfiniteCarousel from '../InteractiveInfiniteCarousel';
 import VisibleVideo from '../VisibleVideo';
@@ -5,7 +6,7 @@ import useIsMobile from '../../utils/useIsMobile';
 import doneByHumansVideo from '../../assets/about/news/content-01-done-by-humans.mp4';
 import btsTheStudioCollabVideo from '../../assets/about/news/content-02-bts-the-studio-collab.mp4';
 import btsEngineeredCodeVideo from '../../assets/about/news/content-03-bts-engineered-code.mp4';
-import socialMediaDevelopmentGif from '../../assets/about/news/content-04-social-media-development.gif';
+import socialMediaDevelopmentGif from '../../assets/about/news/content-04-social-media-development.webp';
 
 /* ========================================================================= */
 /* ABOUT NEWS SECTION                                                        */
@@ -111,7 +112,7 @@ export default function AboutNews() {
                   />
                 ) : (
                   <img 
-                    src={item.src} 
+                    src={phoneSrc(item.src)} 
                     alt={item.title} 
                     draggable={false}
                     className="w-full h-full object-cover select-none pointer-events-none"

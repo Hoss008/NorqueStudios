@@ -1,12 +1,13 @@
+import phoneSrc from '../utils/phoneSrc';
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useWorksData } from '../data/worksStore';
 import useIsMobile from '../utils/useIsMobile';
 import { StaggerSlot, LocationHoverStagger, STAGGER_DURATION, STAGGER_EASE_OUT } from './HoverStagger';
-import mmsFallback from '../assets/works/project-mms.png';
-import juzenasFallback from '../assets/works/project-studio-juzenas.png';
-import axisFallback from '../assets/works/project-axis.png';
-import fusionFallback from '../assets/works/project-fusion-form.png';
+import mmsFallback from '../assets/works/project-mms.webp';
+import juzenasFallback from '../assets/works/project-studio-juzenas.webp';
+import axisFallback from '../assets/works/project-axis.webp';
+import fusionFallback from '../assets/works/project-fusion-form.webp';
 
 /**
  * "Discover more" CTA with single-line stagger and center-out reveal underline across text and arrow.
@@ -156,7 +157,7 @@ export default function SelectedWorks({ onNavigate }) {
                 {/* Media Card (Figma 702x434 ratio, rounded-[2px] md:rounded-[0.1389vw], matching Works Page) */}
                 <div className="selected-works-media relative w-full aspect-[702/434] rounded-[2px] md:rounded-[0.1389vw] overflow-hidden bg-[#111111] border border-white/5">
                   <img 
-                    src={project.image} 
+                    src={phoneSrc(project.image)} 
                     alt={project.title} 
                     className={`w-full h-full object-cover transition-[filter,opacity] duration-500 will-change-[filter,opacity] ${
                       isOtherHovered 

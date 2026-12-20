@@ -93,7 +93,7 @@ export default function ServicesContactSection() {
           >
             {/* Card Background Image & Dark Overlay */}
             <img
-              src={`${base}images/services/pitch-deck-preview.png`}
+              src={`${base}images/services/pitch-deck-preview.webp`}
               alt="Norque Pitch Deck Preview"
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />

@@ -11,7 +11,7 @@ import './ProjectMobile.css';
 // Gallery files are numbered in page order; the first one is an animated GIF
 import nourvCover from '../../assets/projects/nourv/NRV Cover.webp';
 import nourvCoverMobile from '../../assets/projects/nourv/NRV Cover Mobile.webp';
-import nourv1 from '../../assets/projects/nourv/NRV 1.gif';
+import nourv1 from '../../assets/projects/nourv/NRV 1.webp';
 import nourv2 from '../../assets/projects/nourv/NRV 2.webp';
 import nourv3 from '../../assets/projects/nourv/NRV 3.webp';
 import nourv4 from '../../assets/projects/nourv/NRV 4.webp';

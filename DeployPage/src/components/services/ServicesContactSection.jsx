@@ -1,4 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
+import useIsMobile from '../../utils/useIsMobile';
+import MaskedWordStagger from '../MaskedWordStagger';
+import { STAGGER_1, stagger1Hidden } from '../../utils/stagger1';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useContactForm } from '../../hooks/useContactForm';
 import { useInvalidSubmitShake } from '../../hooks/useInvalidSubmitShake';
@@ -14,6 +17,7 @@ const PITCH_DECK_URL = `${base}downloads/norque-studios-pitch-deck.pdf`;
 const PITCH_DECK_FILENAME = 'NORQUE STUDIOS - Pitch Deck.pdf';
 
 export default function ServicesContactSection() {
+  const isMobile = useIsMobile();
   const {
     id, inputProps, errors, spamField, handleSubmit, isSubmitting, isSubmitted, reset,
     countryIso, setCountryIso,
@@ -55,6 +59,21 @@ export default function ServicesContactSection() {
         <div className="services-contact-left col-span-12 lg:col-span-6 flex flex-col justify-between items-start min-h-[40.1389vw]">
           
           {/* Paragraph Statement */}
+          {isMobile ? (
+            /* Phones: Stagger 1, line by line, as the statement scrolls into view */
+            <MaskedWordStagger
+              as="div"
+              className="services-contact-intro-statement w-full space-y-[18px]"
+              amount={0.5}
+              duration={STAGGER_1.duration}
+              ease={STAGGER_1.ease}
+              stagger={STAGGER_1.lineDelay}
+              from={stagger1Hidden.y}
+            >
+              <p>We don’t just do some good designs, we actually look for your pain point, work on it and solve it. So the outcome is not just good visually, it is functional as well.</p>
+              <p>Fill the form and let’s talk.</p>
+            </MaskedWordStagger>
+          ) : (
           <div className="services-contact-intro-statement w-full max-w-[48.3333vw]">
             <p className="text-[1.5278vw] font-bold tracking-[-0.03em] leading-[1.14] text-white">
               We don’t just do some good designs, we actually look for your pain point, work on it and solve it. So the outcome is not just good visually, it is functional as well.
@@ -63,12 +82,13 @@ export default function ServicesContactSection() {
               Fill the form and let’s talk.
             </p>
           </div>
+          )}
 
           {/* 1:1 Pitch Deck Download Card (Desktop: Frame 51) */}
           <a
             href={PITCH_DECK_URL}
             download={PITCH_DECK_FILENAME}
-            className="group relative w-[15.4861vw] h-[6.7361vw] rounded-[0.2778vw] overflow-hidden cursor-pointer select-none block transition-transform duration-300 hover:scale-[1.02] shadow-xl mt-[2.7778vw] lg:mt-0 max-md:hidden"
+            className="group relative w-[15.4861vw] h-[6.7361vw] rounded-[0.2778vw] overflow-hidden cursor-pointer select-none block transition-transform duration-300 hover:scale-[1.02] mt-[2.7778vw] lg:mt-0 max-md:hidden"
             aria-label="Download Norque's Pitch Deck PDF"
           >
             {/* Card Background Image & Dark Overlay */}
@@ -345,7 +365,7 @@ export default function ServicesContactSection() {
 
                       {/* Dropdown Menu */}
                       {isSourceOpen && (
-                        <div className="absolute top-full left-0 right-0 mt-[0.1389vw] bg-[#171717] border border-white/10 rounded-[0.1389vw] py-[0.2778vw] z-50 shadow-2xl">
+                        <div className="absolute top-full left-0 right-0 mt-[0.1389vw] bg-[#171717] border border-white/10 rounded-[0.1389vw] py-[0.2778vw] z-50">
                           {SOURCE_OPTIONS.filter((s) => s !== 'Select your option').map((opt) => (
                             <div
                               key={opt}

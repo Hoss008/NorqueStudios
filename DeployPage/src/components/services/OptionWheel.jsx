@@ -176,6 +176,8 @@ export default function OptionWheel({
       if (idx !== selectedRef.current) {
         selectedRef.current = idx;
         setSelectedIndex(idx);
+        // Phones: a short tick as each option lands (iPhone browsers have no vibration support)
+        if (cfg.mobile) navigator.vibrate?.(15);
         onChangeRef.current?.(idx, cfg.items[idx]);
       }
       startLoop();

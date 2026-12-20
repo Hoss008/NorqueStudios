@@ -590,7 +590,7 @@ export default function WorksPage({ onNavigate }) {
                     {/* Optional Status Badge */}
                     {project.badge && (
                       <div
-                        className="works-mobile-badge absolute top-[9px] right-[9px] rounded-[2px] px-[8px] py-[5px] flex items-center justify-center select-none shadow-md z-10"
+                        className="works-mobile-badge absolute top-[9px] right-[9px] rounded-[2px] px-[8px] py-[5px] flex items-center justify-center select-none z-10"
                         style={{ backgroundColor: project.badgeBg || (project.badge.toUpperCase() === 'AWARDED' ? '#a87f2f' : '#171717') }}
                       >
                         <span className="font-beausite vertical-trim text-[10px] font-bold tracking-[-0.3px] text-white uppercase leading-none">
@@ -613,39 +613,6 @@ export default function WorksPage({ onNavigate }) {
               ))}
             </div>
 
-            {/* Mobile CTA Button (Figma Node 22:480) */}
-            <div className="works-mobile-cta w-full pt-[92px] flex flex-col items-center justify-center text-center">
-              <p className="works-mobile-cta-title text-[22px] font-bold text-white tracking-[-0.66px] leading-none mb-[13px]">
-                Know more about our Services
-              </p>
-              <a
-                href="/services"
-                onClick={(e) => {
-                  if (onNavigate) {
-                    e.preventDefault();
-                    onNavigate('services');
-                  }
-                }}
-                className="works-mobile-cta-btn inline-flex items-center gap-[4px] text-[14px] font-semibold tracking-[-0.42px] uppercase text-white underline cursor-pointer"
-              >
-                <span>Services</span>
-                <svg 
-                  className="w-[10px] h-[10px] text-white" 
-                  viewBox="0 0 10 10" 
-                  fill="none" 
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <path 
-                    d="M1 9L9 1M9 1H2M9 1V8" 
-                    stroke="currentColor" 
-                    strokeWidth="1.5" 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                  />
-                </svg>
-              </a>
-            </div>
 
             {/* Mobile Footer (Figma Node 22:486) */}
             <div className="works-mobile-footer pt-[157px] w-full">

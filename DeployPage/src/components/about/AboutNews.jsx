@@ -1,6 +1,7 @@
 import React from 'react';
 import InteractiveInfiniteCarousel from '../InteractiveInfiniteCarousel';
 import VisibleVideo from '../VisibleVideo';
+import useIsMobile from '../../utils/useIsMobile';
 import doneByHumansVideo from '../../assets/about/news/content-01-done-by-humans.mp4';
 import btsTheStudioCollabVideo from '../../assets/about/news/content-02-bts-the-studio-collab.mp4';
 import btsEngineeredCodeVideo from '../../assets/about/news/content-03-bts-engineered-code.mp4';
@@ -69,6 +70,9 @@ const NEWS_ITEMS = [
 ];
 
 export default function AboutNews() {
+  // Phone: the reader swipes through it; desktop keeps the self-moving strip
+  const isMobile = useIsMobile();
+
   return (
     <section className="about-news-section w-full pt-[4.1667vw] pb-[6.9444vw] px-[0.8333vw]">
       <div className="w-full">
@@ -85,10 +89,10 @@ export default function AboutNews() {
         {/* ─── 2. Interactive Infinite Loop Carousel ─── */}
         <InteractiveInfiniteCarousel
           items={NEWS_ITEMS}
-          gapClass="gap-4 sm:gap-[0.8333vw]"
-          paddingRightClass="pr-4 sm:pr-[0.8333vw]"
-          speed={-0.75}
-          interactive={false}
+          gapClass="gap-[4px] sm:gap-[0.8333vw]"
+          paddingRightClass="pr-[4px] sm:pr-[0.8333vw]"
+          speed={isMobile ? 0 : -0.75}
+          interactive={isMobile}
           renderItem={(item) => (
             <article 
               className="about-news-card w-[calc(50vw-24px)] min-w-[145px] sm:w-[23.9583vw] shrink-0 flex flex-col pointer-events-none select-none"

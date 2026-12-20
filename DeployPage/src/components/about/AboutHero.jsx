@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import MaskedWordStagger from '../MaskedWordStagger';
 import { stagger1In } from '../../utils/stagger1';
+import useIsMobile from '../../utils/useIsMobile';
 
 /* ========================================================================= */
 /* ABOUT HERO SECTION                                                        */
@@ -38,9 +39,11 @@ const revealLine = {
 
 // `from`: how far below the line starts. Lines that are not trimmed to their capitals are taller and need more.
 function RevealLine({ index = 0, delay = 0, from = '1.4em', children }) {
+  // Phone: start lower, so not even the tallest mark shows inside the mask before it moves
+  const isMobile = useIsMobile();
   return (
     <span className="block [clip-path:inset(-0.3em_-0.5em)]">
-      <motion.span className="block" variants={revealLine} custom={{ index, delay, from }}>
+      <motion.span className="block" variants={revealLine} custom={{ index, delay: delay + (isMobile ? PAGE_FADE_S : 0), from: isMobile ? '2.4em' : from }}>
         {children}
       </motion.span>
     </span>
@@ -49,20 +52,23 @@ function RevealLine({ index = 0, delay = 0, from = '1.4em', children }) {
 
 // Seconds the two right-hand columns wait, so the text on the left appears first
 const COLUMNS_DELAY = 0.2;
+// Phone: wait for the black page-change curtain to clear, or the rising text looks like it is fading in
+const PAGE_FADE_S = 0.45;
 
 const revealOnce = { initial: 'hidden', whileInView: 'visible', viewport: { once: true, amount: 0.05 } };
 
 export default function AboutHero() {
+  const isMobile = useIsMobile();
   return (
     <section className="about-hero-section w-full min-h-[calc(100svh-56px)] sm:min-h-[calc(100svh-2.5vw)] pt-[1vw] pb-[6.25vw] px-[0.8333vw]">
       <div className="about-hero-grid w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-y-12 lg:gap-x-[0.8333vw]">
         {/* ─── Column 1-5: Manifesto & Aesthetics Media ─── */}
         <div className="about-hero-manifesto-col sm:col-span-2 lg:col-span-5 flex flex-col justify-between">
           <div className="about-hero-text-block about-hero-manifesto-text w-full motion-blur-target">
-            <motion.span className="block text-[11px] sm:text-[0.6944vw] font-semibold text-white tracking-[-0.03em] uppercase mb-[1.0417vw] select-none md:mb-[0.7813vw] md:[text-box:trim-both_cap_alphabetic]" {...revealOnce}>
+            <motion.span className="about-hero-label block text-[11px] sm:text-[0.6944vw] font-semibold text-white tracking-[-0.03em] uppercase mb-[1.0417vw] select-none md:mb-[0.7813vw] md:[text-box:trim-both_cap_alphabetic]" {...revealOnce}>
               <RevealLine from="2em">[ ABOUT ]</RevealLine>
             </motion.span>
-            <MaskedWordStagger amount={0.01} className="text-[18px] sm:text-[1.5278vw] font-bold text-white tracking-[-0.03em] leading-none selection:bg-white selection:text-black space-y-[1.5278vw]">
+            <MaskedWordStagger amount={0.01} delay={isMobile ? PAGE_FADE_S : 0} from={isMobile ? '140%' : undefined} className="text-[18px] sm:text-[1.5278vw] font-bold text-white tracking-[-0.03em] leading-none selection:bg-white selection:text-black space-y-[1.5278vw]">
               <p>
                 — An independent creative studio built around design, digital experiences and the ideas that connect them. We work with brands, businesses and people who care about how things look, feel and exist in the real world.
               </p>

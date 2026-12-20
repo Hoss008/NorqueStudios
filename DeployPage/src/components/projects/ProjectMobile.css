@@ -24,10 +24,11 @@
 
   .project-cover-wrapper {
     width: 100% !important;
-    height: 52vh !important;
-    max-height: 508px !important;
-    min-height: 300px !important;
-    aspect-ratio: auto !important;
+    /* the shape of the portrait covers, so none of the picture is cut */
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    aspect-ratio: 1170 / 1524 !important;
     overflow: hidden !important;
     position: relative !important;
   }

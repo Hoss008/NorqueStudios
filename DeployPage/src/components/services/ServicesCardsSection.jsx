@@ -4,6 +4,8 @@ import SnapInfiniteCarousel from '../SnapInfiniteCarousel';
 import useIsMobile from '../../utils/useIsMobile';
 import MaskedWordStagger from '../MaskedWordStagger';
 import VisibleVideo from '../VisibleVideo';
+import Heatwave from '../Heatwave';
+import { STAGGER_1, stagger1Hidden, stagger1Out } from '../../utils/stagger1';
 import { AnimatePresence } from 'framer-motion';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
@@ -67,9 +69,6 @@ const TRACK_FIRST_CENTER_VW = ((EXPERIENCE_CARDS.length - 1) / 2) * CARD_STEP_VW
 // one card step right of centre, so its left edge starts just past the title
 const TRACK_REST_VW = TRACK_FIRST_CENTER_VW + CARD_STEP_VW;
 
-// Phone carousel: how long each card is held before snapping to the next (milliseconds)
-const MOBILE_CAROUSEL_HOLD_MS = 5000;
-
 /* Card background (looping video, or the still image) + bottom-left title & subtitle */
 function CardContent({ card, showVideo = true }) {
   return (
@@ -112,6 +111,29 @@ function CardContent({ card, showVideo = true }) {
         )}
       </div>
     </>
+  );
+}
+
+const HEATWAVE_COLORS = ['#262632', '#919191', '#606060', '#8e8e8e', '#000000'];
+
+/* Slow grey arcs behind the whole section (React Bits). Decoration only: it takes no clicks or swipes */
+function Background({ dpr, opacity = 1 }) {
+  return (
+    <div aria-hidden="true" className="services-cards-background absolute inset-0 pointer-events-none">
+      <Heatwave
+        colors={HEATWAVE_COLORS}
+        source="bottom"
+        spacing={1}
+        spread={1}
+        heat={1}
+        fade={0.6}
+        speed={1}
+        mouseInteraction={false}
+        clickWave={false}
+        dpr={dpr}
+        opacity={opacity}
+      />
+    </div>
   );
 }
 
@@ -316,10 +338,19 @@ export default function ServicesCardsSection() {
   return (
     <section
       ref={containerRef}
-      className="services-cards-section relative w-full h-[300vh] bg-black text-white pt-[10vw]"
+      className="services-cards-section relative w-full h-[300vh] bg-black text-white"
     >
+      {/* Phones: the section has its normal height, so the background covers all of it */}
+      {isMobile && <Background dpr={1.5} opacity={0.5} />}
+
       {/* Sticky Viewport Container: Locks while previewing cards */}
       <div className="services-cards-sticky sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between px-[0.8333vw] py-[2.5vw] z-10 select-none">
+        {/* Desktop: behind everything on the pinned screen */}
+        {!isMobile && (
+          <div className="absolute inset-0 -z-10">
+            <Background />
+          </div>
+        )}
         
         {/* Center Title Display: Fully white, un-dimmed, centered vertically and horizontally */}
         <div className="services-cards-title-display absolute inset-0 flex items-center justify-center pointer-events-none z-0">
@@ -330,17 +361,16 @@ export default function ServicesCardsSection() {
 
         {/* Sliding Cards Track: Controlled by scroll with no scale or opacity changes */}
         {isMobile ? (
-          /* Phones: one card is centered and held for a few seconds, then snaps to the next.
-             Swipe either way to loop endlessly; letting go settles on the closest card. */
+          /* Phones: the cards move only when swiped, endlessly either way; letting go settles on the closest one */
           <div className="services-cards-mobile-carousel w-full relative z-10">
             <SnapInfiniteCarousel
               items={EXPERIENCE_CARDS}
-              intervalMs={MOBILE_CAROUSEL_HOLD_MS}
+              intervalMs={0}
               gap={14}
               onActiveChange={setActiveCardIndex}
               renderItem={(card, idx, copy, cardWidth) => (
                 <div
-                  className="services-card-item relative h-[318px] rounded-[4px] overflow-hidden flex-shrink-0 bg-[#0B0B0B]"
+                  className="services-card-item relative rounded-[4px] overflow-hidden flex-shrink-0 bg-[#0B0B0B]"
                   style={{ width: cardWidth }}
                 >
                   <CardContent card={card} />
@@ -360,7 +390,7 @@ export default function ServicesCardsSection() {
               <div
                 key={card.id}
                 onClick={() => handleCardClick(idx)}
-                className="services-card-item relative w-[32.8vw] h-[22.2vw] rounded-[0.278vw] overflow-hidden flex-shrink-0 cursor-pointer shadow-2xl bg-[#0B0B0B]"
+                className="services-card-item relative w-[32.8vw] h-[22.2vw] rounded-[0.278vw] overflow-hidden flex-shrink-0 cursor-pointer bg-[#0B0B0B]"
               >
                 <CardContent card={card} />
               </div>
@@ -373,9 +403,31 @@ export default function ServicesCardsSection() {
         <div className="services-card-bottom-text w-full flex items-center justify-center z-10 pb-[1.5vw]">
           <div className="w-[40.64vw] max-md:w-full text-center min-h-[3.8vw] flex items-center justify-center">
             {isMobile ? (
-              <p className="text-[0.9722vw] max-md:text-[14px] font-normal max-md:font-bold leading-[1.38] text-white tracking-[-0.03em] max-md:tracking-[-0.42px]">
-                {currentCard.description}
-              </p>
+              /* Stagger 1. Every description sits unseen in the same spot, so the block is always as tall as the
+                 longest one and nothing below moves when the card changes */
+              <div className="grid w-full text-[14px] font-bold leading-[1] text-white tracking-[-0.42px]">
+                {EXPERIENCE_CARDS.map((card) => (
+                  <p key={card.id} aria-hidden="true" className="invisible [grid-area:1/1]">
+                    {card.description}
+                  </p>
+                ))}
+                <div className="[grid-area:1/1]">
+                  <AnimatePresence mode="wait">
+                    <MaskedWordStagger
+                      key={currentCard.id}
+                      as="div"
+                      amount={0.01}
+                      duration={STAGGER_1.duration}
+                      ease={STAGGER_1.ease}
+                      stagger={STAGGER_1.lineDelay}
+                      from={stagger1Hidden.y}
+                      out={stagger1Out}
+                    >
+                      {currentCard.description}
+                    </MaskedWordStagger>
+                  </AnimatePresence>
+                </div>
+              </div>
             ) : (
               /* Stagger 1: the old description slides out, then the new card's slides in */
               <AnimatePresence mode="wait">
@@ -383,7 +435,7 @@ export default function ServicesCardsSection() {
                   key={currentCard.id}
                   as="div"
                   amount={0.01}
-                  className="w-full text-center text-[0.9722vw] font-bold leading-[1.38] text-white tracking-[-0.03em]"
+                  className="w-full text-center text-[0.9722vw] font-bold leading-[1] text-white tracking-[-0.03em]"
                 >
                   {currentCard.description}
                 </MaskedWordStagger>

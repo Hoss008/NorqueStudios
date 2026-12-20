@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import MainLogo from './MainLogo';
+import NorqueCircleLogo from './NorqueCircleLogo';
 import MaskedWordStagger from './MaskedWordStagger';
 import MagnetLines from './MagnetLines';
 import './Footer.css';
@@ -69,56 +70,90 @@ const MAGNET_LINES_CONFIG = {
 export default function Footer({ onNavigate, onOpenContact }) {
   const isMobile = useIsMobile();
 
+  if (isMobile) {
+    const goTo = (page) => (e) => {
+      if (onNavigate) { e.preventDefault(); onNavigate(page); }
+    };
+    const openContact = (e) => {
+      e.preventDefault();
+      if (onOpenContact) onOpenContact();
+    };
+    const links = [
+      { label: 'About', href: '/about', onClick: goTo('about') },
+      { label: 'Works', href: '/projects', onClick: goTo('works') },
+      { label: 'Services', href: '/services', onClick: goTo('services') },
+      { label: 'Contact', href: '#contact', onClick: openContact },
+      { label: 'Behance', href: 'https://www.behance.net/norquestudios/', external: true },
+      { label: 'Linked In', href: 'https://www.linkedin.com/company/https-norquestudios.com-/', external: true },
+      { label: 'Instagram', href: 'https://www.instagram.com/norquestudios/', external: true }
+    ];
+
+    /* Figma phone footer ("Home Page - Mobile Version") */
+    return (
+      <footer id="contact" className="about-footer-section w-full bg-black motion-blur-target">
+        <div className="about-footer-container w-full">
+          <p className="about-footer-mobile-heading">Navigate</p>
+          <nav className="about-footer-mobile-nav">
+            {links.map(({ label, href, onClick, external }) => (
+              <a
+                key={label}
+                href={href}
+                onClick={onClick}
+                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          <NorqueCircleLogo className="about-footer-mobile-mark" />
+
+          <div className="about-footer-mobile-legal">
+            <span>
+              © 2026 NORQUESTUDIOS.<br />
+              ALL RIGHTS RESERVED
+            </span>
+            <div>
+              <a href="/terms" onClick={goTo('terms')}>TERMS AND CONDITIONS</a>
+              <a href="#privacy">PRIVACY POLICY</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer id="contact" className="about-footer-section w-full min-h-screen bg-black motion-blur-target flex flex-col justify-between">
       {/* Universal Container Margin: 12px (0.8333vw) */}
       <div className="about-footer-container w-full px-[0.8333vw] flex flex-col justify-between flex-1">
         {/* ─── 1. Top Callout Section ─── */}
         <div className="about-footer-callout border-t border-[#363636] pt-[1.6667vw]">
-          {isMobile ? (
-            <div className="max-w-[23.9583vw]">
-              <MaskedWordStagger className="about-footer-callout-text text-[1.5278vw] font-bold tracking-[-0.03em] leading-[1.18] text-white">
-                Got a project on mind?<br />
-                Let’s make it alive!<br />
-                <a
-                  href="mailto:norquestudios@gmail.com"
-                  className="hover:opacity-70 transition-opacity"
-                >
-                  norquestudios@gmail.com
-                </a>
-              </MaskedWordStagger>
-            </div>
-          ) : (
-            <div className="flex items-start justify-between">
-              {/* Fixed width: the line stagger measures its lines against it */}
-              <MaskedWordStagger className="w-[16vw] shrink-0 text-[2.1528vw] font-semibold tracking-[-0.03em] leading-none text-white">
-                TELL US<br />
-                ABOUT<br />
-                YOUR IDEA!
-              </MaskedWordStagger>
-              <button
-                type="button"
-                onClick={onOpenContact}
-                /* top margin: levels the button with the top of the capitals in "TELL US", not the line box */
-                className="mt-[0.2626vw] h-[2.9167vw] px-[1.5278vw] rounded-full bg-white text-black text-[0.9722vw] font-semibold tracking-[-0.03em] leading-none whitespace-nowrap cursor-pointer select-none hover:opacity-80 transition-opacity"
-              >
-                CONTACT US
-              </button>
-            </div>
-          )}
+                    <div className="flex items-start justify-between">
+            {/* Fixed width: the line stagger measures its lines against it */}
+            <MaskedWordStagger className="w-[16vw] shrink-0 text-[2.1528vw] font-semibold tracking-[-0.03em] leading-none text-white">
+              TELL US<br />
+              ABOUT<br />
+              YOUR IDEA!
+            </MaskedWordStagger>
+            <button
+              type="button"
+              onClick={onOpenContact}
+              /* top margin: levels the button with the top of the capitals in "TELL US", not the line box */
+              className="mt-[0.2626vw] h-[2.9167vw] px-[1.5278vw] rounded-full bg-white text-black text-[0.9722vw] font-semibold tracking-[-0.03em] leading-none whitespace-nowrap cursor-pointer select-none hover:opacity-80 transition-opacity"
+            >
+              CONTACT US
+            </button>
+          </div>
         </div>
 
         {/* ─── 2. Interactive Magnet Lines Element (Fits Red Box) ─── */}
-        {isMobile ? (
-          <div className="flex-1" aria-hidden="true" />
-        ) : (
-          <div className="about-footer-magnet-lines w-full my-[1.5vw] flex-1 min-h-[22vw] overflow-hidden flex flex-col">
-            <MagnetLines
-              {...MAGNET_LINES_CONFIG}
-              className="w-full flex-1"
-            />
-          </div>
-        )}
+                <div className="about-footer-magnet-lines w-full my-[1.5vw] flex-1 min-h-[22vw] overflow-hidden flex flex-col">
+          <MagnetLines
+            {...MAGNET_LINES_CONFIG}
+            className="w-full flex-1"
+          />
+        </div>
 
         {/* ─── 3. Bottom Giant Brand Mark & Legal Directory ─── */}
         <div className="w-full">

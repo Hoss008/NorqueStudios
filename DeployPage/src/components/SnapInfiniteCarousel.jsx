@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 
 /* ========================================================================= */
 /* SNAP INFINITE CAROUSEL                                                    */
-/* - One item is centered and held for `intervalMs`, then it glides to next  */
+/* - One item is centered; after `intervalMs` it glides to next (0 = never) */
 /* - Swipe/drag in either direction, endlessly; a flick can carry 1–2 items  */
 /* - On release it always settles on the closest item                        */
 /* - Items are rendered in 3 copies so the loop never shows a seam           */
@@ -96,6 +96,7 @@ export default function SnapInfiniteCarousel({
 
     const scheduleAuto = () => {
       clearTimeout(timerRef.current);
+      if (!intervalMs) return; // 0: it only moves when swiped
       timerRef.current = setTimeout(() => {
         if (!dragRef.current && !document.hidden) {
           glideTo(Math.round(targetRef.current) + 1, AUTO_GLIDE_MS, easeInOutCubic);

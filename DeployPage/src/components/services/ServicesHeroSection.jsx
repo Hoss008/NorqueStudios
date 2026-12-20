@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
+import useIsMobile from '../../utils/useIsMobile';
 import { motion, AnimatePresence } from "framer-motion";
 import { stagger1Hidden, stagger1In, stagger1Out } from '../../utils/stagger1';
 import OptionWheel from "./OptionWheel";
@@ -143,6 +144,113 @@ export const SERVICES_DATA = [
   },
 ];
 
+/* Phones: the intro is one flowing paragraph. It is laid out once, unseen, to find where the screen breaks it, so the
+   stagger can still run line by line */
+function useParagraphLines(text, enabled) {
+  const measureRef = useRef(null);
+  const [lines, setLines] = useState(null);
+  const [width, setWidth] = useState(0);
+
+  useLayoutEffect(() => {
+    if (!enabled) return undefined;
+    const onResize = () => {
+      if (window.innerWidth !== width) {
+        setWidth(window.innerWidth);
+        setLines(null);
+      }
+    };
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [enabled, width]);
+
+  // Measure again once the web font is in: the fallback font breaks the lines elsewhere
+  useEffect(() => {
+    if (enabled && document.fonts.status !== 'loaded') document.fonts.ready.then(() => setLines(null));
+  }, [enabled]);
+
+  useLayoutEffect(() => {
+    if (!enabled || lines || !measureRef.current) return;
+    const rows = [];
+    let top = null;
+    measureRef.current.querySelectorAll('span').forEach((word) => {
+      if (word.offsetTop !== top) rows.push([]);
+      top = word.offsetTop;
+      rows[rows.length - 1].push(word.textContent);
+    });
+    setLines(rows.map((row) => row.join(' ')));
+  });
+
+  // The last two words stay together, so no line is left with a single word
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length > 1) words.push(words.splice(-2).join('\u00a0'));
+  return { measureRef, words, lines };
+}
+
+function ServiceCopy({ service }) {
+  const isMobile = useIsMobile();
+  const { measureRef, words, lines } = useParagraphLines(service.introLines.map((l) => l.trim()).join(' '), isMobile);
+  const introLines = isMobile ? lines || [] : service.introLines;
+
+  return (
+    <>
+      {/* Intro Paragraph: Animated in masked stagger strictly by line */}
+      <div className="services-intro-wrap w-full flex flex-col space-y-[0.1vw] mb-[1.2vw]">
+        {isMobile && !lines && (
+          <div ref={measureRef} className="services-intro-line invisible relative">
+            {words.map((word, i) => (
+              <React.Fragment key={i}>
+                <span>{word}</span>{' '}
+              </React.Fragment>
+            ))}
+          </div>
+        )}
+        {introLines.map((line, lineIdx) => (
+          <div
+            key={lineIdx}
+            className="overflow-hidden w-full pb-[0.08em] -mb-[0.08em] block"
+          >
+            <motion.div
+              variants={{
+                initial: stagger1Hidden,
+                animate: stagger1In(lineIdx),
+                exit: stagger1Out(lineIdx),
+              }}
+              className="services-intro-line text-[0.9722vw] font-medium leading-[1] text-white tracking-[-0.03em] whitespace-nowrap block"
+            >
+              {line}
+            </motion.div>
+          </div>
+        ))}
+      </div>
+
+      {/* Core Capabilities List: Each item is animated in masked stagger by line */}
+      <div className="services-capabilities-wrap w-full flex flex-col space-y-[0.35vw]">
+        {service.items.map((item, itemIdx) => {
+          const globalLineIndex = introLines.length + itemIdx;
+          return (
+            <div
+              key={item}
+              className="overflow-hidden w-full pb-[0.08em] -mb-[0.08em] block"
+            >
+              <motion.div
+                variants={{
+                  initial: stagger1Hidden,
+                  animate: stagger1In(globalLineIndex),
+                  exit: stagger1Out(globalLineIndex),
+                }}
+                className="services-capability-item text-[0.9722vw] font-medium text-white/80 tracking-[-0.03em] leading-tight-[] whitespace-nowrap block"
+              >
+                {item}
+              </motion.div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 export default function ServicesHeroSection() {
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -191,51 +299,7 @@ export default function ServicesHeroSection() {
                 animate="animate"
                 exit="exit"
               >
-                {/* Intro Paragraph: Animated in masked stagger strictly by line */}
-                <div className="services-intro-wrap w-full flex flex-col space-y-[0.1vw] mb-[1.2vw]">
-                  {activeService.introLines.map((line, lineIdx) => (
-                    <div
-                      key={lineIdx}
-                      className="overflow-hidden w-full pb-[0.08em] -mb-[0.08em] block"
-                    >
-                      <motion.div
-                        variants={{
-                          initial: stagger1Hidden,
-                          animate: stagger1In(lineIdx),
-                          exit: stagger1Out(lineIdx),
-                        }}
-                        className="services-intro-line text-[0.9722vw] font-medium leading-[1] text-white tracking-[-0.03em] whitespace-nowrap block"
-                      >
-                        {line}
-                      </motion.div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Core Capabilities List: Each item is animated in masked stagger by line */}
-                <div className="services-capabilities-wrap w-full flex flex-col space-y-[0.35vw]">
-                  {activeService.items.map((item, itemIdx) => {
-                    const globalLineIndex =
-                      activeService.introLines.length + itemIdx;
-                    return (
-                      <div
-                        key={item}
-                        className="overflow-hidden w-full pb-[0.08em] -mb-[0.08em] block"
-                      >
-                        <motion.div
-                          variants={{
-                            initial: stagger1Hidden,
-                            animate: stagger1In(globalLineIndex),
-                            exit: stagger1Out(globalLineIndex),
-                          }}
-                          className="services-capability-item text-[0.9722vw] font-medium text-white/80 tracking-[-0.03em] leading-tight-[] whitespace-nowrap block"
-                        >
-                          {item}
-                        </motion.div>
-                      </div>
-                    );
-                  })}
-                </div>
+                <ServiceCopy service={activeService} />
               </motion.div>
             </AnimatePresence>
           </div>

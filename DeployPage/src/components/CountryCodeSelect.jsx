@@ -176,7 +176,7 @@ export default function CountryCodeSelect({
       {isOpen && (
         <div
           data-lenis-prevent="true"
-          className={`absolute top-full left-0 mt-[2px] md:mt-[0.1389vw] w-[230px] md:w-[17vw] rounded-[2px] md:rounded-[0.1389vw] shadow-2xl z-50 overflow-hidden ${menuTone}`}
+          className={`absolute top-full left-0 mt-[2px] md:mt-[0.1389vw] w-[230px] md:w-[17vw] rounded-[2px] md:rounded-[0.1389vw] z-50 overflow-hidden ${menuTone}`}
         >
           <div className="p-[6px] md:p-[0.4167vw]">
             <input

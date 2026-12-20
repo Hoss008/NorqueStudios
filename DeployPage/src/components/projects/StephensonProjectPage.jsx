@@ -13,6 +13,7 @@ import './ProjectMobile.css';
 // 3) Numbering system determines order (STPN 1, STPN 2, STPN 3, ...)
 // 4) Decimal numbering placed next to each other in Two Columns (STPN 3.1, STPN 3.2)
 import stpnCover from '../../assets/projects/stephenson/STPN Cover.webp';
+import stpnCoverMobile from '../../assets/projects/stephenson/STPN Cover Mobile.webp';
 import stpn1 from '../../assets/projects/stephenson/STPN 1.webp';
 import stpn2 from '../../assets/projects/stephenson/STPN 2.webp';
 import stpn31 from '../../assets/projects/stephenson/STPN 3.1.webp';
@@ -77,23 +78,26 @@ export default function StephensonProjectPage({ onNavigate }) {
             className="w-full h-full will-change-transform"
             style={{ y: parallaxY }}
           >
-            <motion.img 
-              src={stpnCover} 
-              alt="STEPHENSON® Cover"
-              className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
-              initial={{ scale: seamlessEntry ? 1 : introScaleFor(1), opacity: 1 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{
-                scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
-                opacity: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
-              }}
-              loading="eager"
-            />
+            <picture>
+              <source media="(max-width: 768px)" srcSet={stpnCoverMobile.replace(/ /g, '%20')} />
+              <motion.img 
+                src={stpnCover} 
+                alt="STEPHENSON® Cover"
+                className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
+                initial={{ scale: seamlessEntry ? 1 : introScaleFor(1), opacity: 1 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{
+                  scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
+                  opacity: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
+                }}
+                loading="eager"
+              />
+            </picture>
           </motion.div>
         </div>
 
         {/* Project Description beneath Cover Image: 14px (1vw) gap matching hero reference */}
-        <div className="project-info-container w-full px-[12px] md:px-[0.8333vw] pt-[14px] md:pt-[1vw] flex-shrink-0">
+        <div className="project-info-container w-full px-[10px] md:px-[0.8333vw] pt-[14px] md:pt-[1vw] flex-shrink-0">
           <div className="project-info-grid w-full grid grid-cols-12 gap-x-[16px] md:gap-x-[1.111vw]">
             
             {/* Column 1: Client Title & Metadata Table (3 cols) */}
@@ -167,7 +171,7 @@ export default function StephensonProjectPage({ onNavigate }) {
       </section>
 
       {/* ─── 2. SHOWCASE GALLERY: Numbered sequence with decimal 2-column pairings ─── */}
-      <div className="project-gallery-container w-full px-[12px] md:px-[0.8333vw] space-y-[12px] md:space-y-[0.8333vw] pb-[120px] md:pb-[8.3333vw]">
+      <div className="project-gallery-container w-full px-[10px] md:px-[0.8333vw] space-y-[12px] md:space-y-[0.8333vw] pb-[120px] md:pb-[8.3333vw]">
         
         {/* Gallery Image 1: STPN 1 (Full Width) */}
         <GalleryImage 

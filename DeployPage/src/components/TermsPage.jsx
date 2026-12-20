@@ -96,7 +96,7 @@ export default function TermsPage({ onNavigate, onOpenContact }) {
       {/* Room for the pinned navigation bar */}
       <div className="w-full h-[56px] md:h-[2.5vw]" aria-hidden="true" />
 
-      <main className="w-full px-4 md:px-0 pt-[40px] md:pt-[4.9306vw] pb-[64px] md:pb-[6.8056vw]">
+      <main className="w-full px-[10px] md:px-0 pt-[40px] md:pt-[4.9306vw] pb-[64px] md:pb-[6.8056vw]">
         <div className="w-full md:w-[48.75vw] md:ml-[25.625vw] flex flex-col gap-[12px] md:gap-[0.8333vw]">
           <MaskedWordStagger as="h1" className="text-[32px] md:text-[2.2222vw] font-bold tracking-[-0.03em] leading-none">
             Terms &amp; Conditions

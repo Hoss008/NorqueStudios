@@ -3,7 +3,7 @@ import { Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-
 import Lenis from 'lenis';
 import { motion, AnimatePresence } from 'framer-motion';
 import { preloadPage } from './utils/mediaPreloader';
-import { PROJECT_HERO_HEIGHT_VH } from './components/projects/projectSequence';
+import { PROJECT_HERO_HEIGHT_VH, PHONE_COVER_RATIO, PHONE_PEEK_SCALE } from './components/projects/projectSequence';
 import HomePage from './components/HomePage';
 const AboutPage = React.lazy(() => import('./components/AboutPage'));
 const TermsPage = React.lazy(() => import('./components/TermsPage'));
@@ -151,7 +151,23 @@ export default function App() {
     const timing = { duration: PROJECT_DOCK_MS, easing: PROJECT_DOCK_EASING, fill: 'forwards' };
     const { from, to, startScale, startOpacity, targetScale } = projectDock;
     // Everything below is created in the same moment, so the page, the cover and its image share one clock
-    if (dockBoxRef.current) {
+    if (projectDock.phone) {
+      // Phone: only transform and clip-path move (no layout work each frame). The box is already the finished cover's
+      // size; it rides up while its clip opens, and the picture stays centred in whatever is showing
+      const hidden = to.height - from.height;
+      dockBoxRef.current?.animate(
+        [
+          { transform: `translate3d(0, ${from.top}px, 0)`, clipPath: `inset(0px 0px ${hidden}px 0px)` },
+          { transform: 'translate3d(0, 0px, 0)', clipPath: 'inset(0px 0px 0px 0px)' }
+        ],
+        timing
+      );
+      dockImgRef.current?.animate(
+        [{ transform: `translate3d(0, ${-hidden / 2}px, 0) scale(${startScale})` }, { transform: 'translate3d(0, 0px, 0) scale(1)' }],
+        timing
+      );
+    }
+    if (!projectDock.phone && dockBoxRef.current) {
       dockBoxRef.current.animate(
         [
           { top: `${from.top}px`, left: `${from.left}px`, width: `${from.width}px`, height: `${from.height}px` },
@@ -160,7 +176,7 @@ export default function App() {
         timing
       );
     }
-    if (dockImgRef.current) {
+    if (!projectDock.phone && dockImgRef.current) {
       dockImgRef.current.animate(
         [{ transform: `scale(${startScale})`, opacity: startOpacity }, { transform: `scale(${targetScale})`, opacity: 1 }],
         timing
@@ -454,16 +470,24 @@ export default function App() {
       const vh = window.innerHeight;
       const isMobile = vw <= 768;
       // Exactly the height of the next project's own cover (h-[64.6vh] with a 320px minimum), so the box ends on it with no jump
-      const targetHeight = Math.max(320, vh * (PROJECT_HERO_HEIGHT_VH / 100));
+      // (phones: the cover keeps the portrait picture's own shape and is not zoomed)
+      const phoneWidth = document.documentElement.clientWidth;
+      const targetHeight = isMobile ? phoneWidth * PHONE_COVER_RATIO : Math.max(320, vh * (PROJECT_HERO_HEIGHT_VH / 100));
       // The image settles from the zoom the project's intro starts at down to its hero zoom, as the box grows into the cover
-      const targetScale = nextMeta.heroScale || nextMeta.coverScale || 1;
-      const startScale = nextMeta.introScale || targetScale;
+      const targetScale = isMobile ? 1 : nextMeta.heroScale || nextMeta.coverScale || 1;
+      const startScale = isMobile ? PHONE_PEEK_SCALE : nextMeta.introScale || targetScale;
       const startOpacity = 1;
 
       if (lenisRef.current) {
         lenisRef.current.stop();
       }
       const residualWheelDone = swallowResidualWheel();
+      // Phone: a finger still on the screen (or its momentum) must not scroll the page during the glide
+      const holdTouch = (event) => event.preventDefault();
+      if (isMobile) {
+        window.addEventListener('touchmove', holdTouch, { passive: false, capture: true });
+        document.documentElement.style.overflow = 'hidden';
+      }
       setIsPageTransitioning(true);
       document.body.style.backgroundColor = nextMeta.bg;
       document.documentElement.style.backgroundColor = nextMeta.bg;
@@ -480,12 +504,13 @@ export default function App() {
         to: {
           top: 0,
           left: 0,
-          width: vw,
+          width: isMobile ? phoneWidth : vw,
           height: targetHeight,
         },
         startScale,
         startOpacity,
         targetScale,
+        phone: isMobile,
         stage: 'docking',
       });
 
@@ -493,7 +518,10 @@ export default function App() {
 
       // Swap the route underneath only once the glide has finished (the cover then sits exactly where the new hero is)
       const preloadPromise = preloadPage(targetLogical, { skipMinTimer: true });
-      await Promise.all([preloadPromise, new Promise((resolve) => setTimeout(resolve, PROJECT_DOCK_MS))]);
+      const cover = new Image();
+      cover.src = nextMeta.cover;
+      const decoded = cover.decode().catch(() => {}); // ready to paint before the real hero takes over
+      await Promise.all([preloadPromise, decoded, new Promise((resolve) => setTimeout(resolve, PROJECT_DOCK_MS))]);
 
       // Hide the old page BEFORE the scroll jumps back to the top: mounting the new page can hold the screen for a moment,
       // and without this its top would show for that moment (a flash of the previous page)
@@ -508,12 +536,20 @@ export default function App() {
         lenisRef.current.scrollTo(0, { immediate: true });
       }
 
+      if (isMobile) {
+        await waitForPage(targetLogical); // keep the gliding cover until the new page is really there and painted
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }
       await new Promise((resolve) => setTimeout(resolve, 60));
       setIsNavScrollVisible(true);
       setProjectDock((prev) => (prev ? { ...prev, stage: 'clearing' } : null));
       await new Promise((resolve) => setTimeout(resolve, 150));
 
       setProjectDock(null);
+      if (isMobile) {
+        window.removeEventListener('touchmove', holdTouch, { capture: true });
+        document.documentElement.style.overflow = '';
+      }
       document.documentElement.style.backgroundColor = '';
       setIsPageTransitioning(false);
       isTransitioningRef.current = false;
@@ -830,14 +866,28 @@ export default function App() {
           <div
             ref={dockBoxRef}
             className="fixed overflow-hidden"
-            style={{ top: projectDock.from.top, left: projectDock.from.left, width: projectDock.from.width, height: projectDock.from.height }}
+            style={projectDock.phone
+              ? {
+                  top: 0,
+                  left: 0,
+                  width: projectDock.to.width,
+                  height: projectDock.to.height,
+                  transform: `translate3d(0, ${projectDock.from.top}px, 0)`,
+                  clipPath: `inset(0px 0px ${projectDock.to.height - projectDock.from.height}px 0px)`,
+                }
+              : { top: projectDock.from.top, left: projectDock.from.left, width: projectDock.from.width, height: projectDock.from.height }}
           >
             <img
               ref={dockImgRef}
               src={projectDock.cover}
               alt=""
               className="w-full h-full object-cover object-center block"
-              style={{ transform: `scale(${projectDock.startScale})`, opacity: projectDock.startOpacity }}
+              style={{
+                transform: projectDock.phone
+                  ? `translate3d(0, ${(projectDock.from.height - projectDock.to.height) / 2}px, 0) scale(${projectDock.startScale})`
+                  : `scale(${projectDock.startScale})`,
+                opacity: projectDock.startOpacity,
+              }}
             />
           </div>
         </motion.div>

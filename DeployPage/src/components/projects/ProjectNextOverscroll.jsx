@@ -5,7 +5,8 @@ import { preloadPage } from '../../utils/mediaPreloader';
 import {
   getProjectMeta,
   getNextProjectMeta,
-  lerpHexColor
+  lerpHexColor,
+  PHONE_PEEK_SCALE
 } from './projectSequence';
 
 /* ========================================================================= */
@@ -83,6 +84,7 @@ export default function ProjectNextOverscroll({
     const pageRoot = rootRef.current?.closest('.project-page-root');
     const appShell = document.querySelector('#root > div');
     if (pageRoot) {
+      if (window.innerWidth <= 768) pageRoot.style.transition = 'background-color 600ms ease';
       pageRoot.style.backgroundColor = nextMeta.bg;
     }
     if (appShell) {
@@ -111,7 +113,18 @@ export default function ProjectNextOverscroll({
     const getAppShell = () => document.querySelector('#root > div');
     const getGalleryEl = () => rootRef.current?.previousElementSibling || null;
 
+    // Phone: repainting the page colour or lifting and resizing the page on every frame stutters on real devices, so
+    // while pulling only the bar moves; the colour changes once, when the glide starts
+    const phone = window.innerWidth <= 768;
+    const root = document.documentElement;
+    if (phone) root.style.overscrollBehaviorY = 'none'; // the phone's own bounce would fight the pull
+
     const applyVisualState = (revealP, pullP) => {
+      if (phone) {
+        if (progressRef.current) progressRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, pullP)).toFixed(4)})`;
+        if (coverImgRef.current) coverImgRef.current.style.transform = `scale(${PHONE_PEEK_SCALE})`;
+        return;
+      }
       const pageRoot = getPageRoot();
       const appShell = getAppShell();
       const galleryEl = getGalleryEl();
@@ -306,6 +319,7 @@ export default function ProjectNextOverscroll({
     rafRef.current = requestAnimationFrame(tick);
 
     return () => {
+      root.style.overscrollBehaviorY = '';
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('touchstart', handleTouchStart);
@@ -352,7 +366,7 @@ export default function ProjectNextOverscroll({
       {/* Next Project Header Row */}
       <div
         ref={headerRef}
-        className="w-full px-[12px] md:px-[0.8333vw] pb-[14px] md:pb-[1vw] flex items-end justify-between"
+        className="w-full px-[10px] md:px-[0.8333vw] pb-[14px] md:pb-[1vw] flex items-end justify-between"
       >
         <div className="flex flex-col">
           <span className="font-beausite font-semibold text-[10px] md:text-[0.625vw] tracking-[-0.02em] uppercase text-white/50">
@@ -382,7 +396,7 @@ export default function ProjectNextOverscroll({
       {/* Full-Width Live Peek of the Next Project Cover */}
       <div
         ref={coverBoxRef}
-        className="relative w-full h-[24vh] min-h-[170px] md:h-[28vh] overflow-hidden"
+        className="relative w-full h-[40vh] min-h-[170px] md:h-[28vh] overflow-hidden"
       >
         {nextMeta.cover && (
           <img

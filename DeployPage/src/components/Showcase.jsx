@@ -119,7 +119,7 @@ export default function Showcase({ onRevealCompleteChange, onNavigate }) {
             {/* Reveal Bounding Box - expands to 100% full width flush with universal margins */}
             <motion.div 
               style={{ clipPath, scale: boxScale }}
-              className="showcase-media-box w-full aspect-[1416/645.5] overflow-hidden rounded-[0.1389vw] bg-[#121212] will-change-transform shadow-2xl relative"
+              className="showcase-media-box w-full aspect-[1416/645.5] overflow-hidden rounded-[0.1389vw] bg-[#121212] will-change-transform relative"
             >
               <motion.div 
                 style={{ scale: imageScale }}

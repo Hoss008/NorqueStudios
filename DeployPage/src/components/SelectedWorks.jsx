@@ -176,10 +176,10 @@ export default function SelectedWorks({ onNavigate }) {
                   {/* Optional Status Badge (e.g. "COMING SOON" / "AWARDED") */}
                   {project.badge && (
                     <div 
-                      className="absolute top-[0.5556vw] right-[0.5556vw] rounded-[2px] md:rounded-[0.1389vw] h-[1.1458vw] px-[0.5556vw] will-change-transform flex items-center justify-center select-none z-10"
+                      className="selected-works-badge absolute top-[0.5556vw] right-[0.5556vw] rounded-[2px] md:rounded-[0.1389vw] h-[1.1458vw] px-[0.5556vw] will-change-transform flex items-center justify-center select-none z-10"
                       style={{ backgroundColor: project.badgeBg || '#171717' }}
                     >
-                      <span className="font-beausite vertical-trim text-[0.5556vw] font-medium tracking-[var(--tag-tracking)] text-white uppercase leading-none">
+                      <span className="selected-works-badge-text font-beausite vertical-trim text-[0.5556vw] font-medium tracking-[var(--tag-tracking)] text-white uppercase leading-none">
                         {project.badge}
                       </span>
                     </div>
@@ -193,7 +193,7 @@ export default function SelectedWorks({ onNavigate }) {
                       {project.title}
                     </h3>
                     {(project.selectedCategory || project.subtitle || project.category) && (
-                      <p className="text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#747474] leading-tight mt-[0.1vw]">
+                      <p className="selected-works-tags text-[0.6944vw] font-semibold tracking-[-0.03em] text-[#747474] leading-tight mt-[0.1vw]">
                         {project.selectedCategory || project.subtitle || project.category}
                       </p>
                     )}

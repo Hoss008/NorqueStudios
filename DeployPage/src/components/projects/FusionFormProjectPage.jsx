@@ -12,7 +12,8 @@ import './ProjectMobile.css';
 // 2) Hero/cover named "Fusion Cover"
 // 3) Numbering system determines order (Fusion 1, Fusion 2, Fusion 3, ...)
 // 4) Decimal numbering placed next to each other in Two Columns (Fusion 3.1, Fusion 3.2)
-import fusionCover from '../../assets/projects/fusion/Fusion Cover.png';
+import fusionCover from '../../assets/projects/fusion/Fusion Cover.webp';
+import fusionCoverMobile from '../../assets/projects/fusion/Fusion Cover Mobile.webp';
 import fusion1 from '../../assets/projects/fusion/Fusion 1.png';
 import fusion2 from '../../assets/projects/fusion/Fusion 2.png';
 import fusion31 from '../../assets/projects/fusion/Fusion 3.1.png';
@@ -65,23 +66,26 @@ export default function FusionFormProjectPage({ onNavigate }) {
             className="w-full h-full will-change-transform"
             style={{ y: parallaxY }}
           >
-            <motion.img 
-              src={fusionCover} 
-              alt="FUSION FORM® Cover"
-              className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
-              initial={{ scale: seamlessEntry ? PROJECT_HERO_SCALE : PROJECT_INTRO_SCALE, opacity: 1 }}
-              animate={{ scale: PROJECT_HERO_SCALE, opacity: 1 }}
-              transition={{
-                scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
-                opacity: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
-              }}
-              loading="eager"
-            />
+            <picture>
+              <source media="(max-width: 768px)" srcSet={fusionCoverMobile.replace(/ /g, '%20')} />
+              <motion.img 
+                src={fusionCover} 
+                alt="FUSION FORM® Cover"
+                className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
+                initial={{ scale: seamlessEntry ? PROJECT_HERO_SCALE : PROJECT_INTRO_SCALE, opacity: 1 }}
+                animate={{ scale: PROJECT_HERO_SCALE, opacity: 1 }}
+                transition={{
+                  scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
+                  opacity: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
+                }}
+                loading="eager"
+              />
+            </picture>
           </motion.div>
         </div>
 
         {/* Project Description beneath Cover Image: 14px (1vw) gap matching hero reference */}
-        <div className="project-info-container w-full px-[12px] md:px-[0.8333vw] pt-[14px] md:pt-[1vw] flex-shrink-0">
+        <div className="project-info-container w-full px-[10px] md:px-[0.8333vw] pt-[14px] md:pt-[1vw] flex-shrink-0">
           <div className="project-info-grid w-full grid grid-cols-12 gap-x-[16px] md:gap-x-[1.111vw]">
             
             {/* Column 1: Client Title & Metadata Table (3 cols) */}
@@ -155,7 +159,7 @@ export default function FusionFormProjectPage({ onNavigate }) {
       </section>
 
       {/* ─── 2. SHOWCASE GALLERY: Numbered sequence with decimal 2-column pairings ─── */}
-      <div className="project-gallery-container w-full px-[12px] md:px-[0.8333vw] space-y-[12px] md:space-y-[0.8333vw] pb-[120px] md:pb-[8.3333vw]">
+      <div className="project-gallery-container w-full px-[10px] md:px-[0.8333vw] space-y-[12px] md:space-y-[0.8333vw] pb-[120px] md:pb-[8.3333vw]">
         
         {/* Gallery Image 1: Fusion 1 (Full Width) */}
         <GalleryImage 

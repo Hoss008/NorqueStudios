@@ -13,6 +13,7 @@ import './ProjectMobile.css';
 // 3) Numbering system determines order (MMS 1, MMS 2, MMS 3, ...)
 // 4) Decimal numbering placed next to each other in Two Columns (MMS 4.1, MMS 4.2)
 import mmsCover from '../../assets/projects/mms/MMS Cover.webp';
+import mmsCoverMobile from '../../assets/projects/mms/MMS Cover Mobile.webp';
 import mms1 from '../../assets/projects/mms/MMS 1.webp';
 import mms2 from '../../assets/projects/mms/MMS 2.webp';
 import mms3 from '../../assets/projects/mms/MMS 3.webp';
@@ -74,23 +75,26 @@ export default function MmsProjectPage({ onNavigate }) {
             className="w-full h-full will-change-transform"
             style={{ y: parallaxY }}
           >
-            <motion.img 
-              src={mmsCover} 
-              alt="MMS ARCHITECTS™ Cover"
-              className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
-              initial={{ scale: seamlessEntry ? PROJECT_HERO_SCALE : PROJECT_INTRO_SCALE, opacity: 1 }}
-              animate={{ scale: PROJECT_HERO_SCALE, opacity: 1 }}
-              transition={{
-                scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
-                opacity: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
-              }}
-              loading="eager"
-            />
+            <picture>
+              <source media="(max-width: 768px)" srcSet={mmsCoverMobile.replace(/ /g, '%20')} />
+              <motion.img 
+                src={mmsCover} 
+                alt="MMS ARCHITECTS™ Cover"
+                className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
+                initial={{ scale: seamlessEntry ? PROJECT_HERO_SCALE : PROJECT_INTRO_SCALE, opacity: 1 }}
+                animate={{ scale: PROJECT_HERO_SCALE, opacity: 1 }}
+                transition={{
+                  scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
+                  opacity: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
+                }}
+                loading="eager"
+              />
+            </picture>
           </motion.div>
         </div>
 
         {/* Project Description beneath Cover Image: 14px (1vw) gap matching hero reference */}
-        <div className="project-info-container w-full px-[12px] md:px-[0.8333vw] pt-[14px] md:pt-[1vw] flex-shrink-0">
+        <div className="project-info-container w-full px-[10px] md:px-[0.8333vw] pt-[14px] md:pt-[1vw] flex-shrink-0">
           <div className="project-info-grid w-full grid grid-cols-12 gap-x-[16px] md:gap-x-[1.111vw]">
             
             {/* Column 1: Client Title & Metadata Table (3 cols) */}
@@ -165,7 +169,7 @@ export default function MmsProjectPage({ onNavigate }) {
       </section>
 
       {/* ─── 2. SHOWCASE GALLERY: Numbered sequence with decimal 2-column pairings ─── */}
-      <div className="project-gallery-container w-full px-[12px] md:px-[0.8333vw] space-y-[12px] md:space-y-[0.8333vw] pb-[120px] md:pb-[8.3333vw]">
+      <div className="project-gallery-container w-full px-[10px] md:px-[0.8333vw] space-y-[12px] md:space-y-[0.8333vw] pb-[120px] md:pb-[8.3333vw]">
         
         {/* Gallery Image 1: MMS 1 (Full Width) */}
         <GalleryImage 

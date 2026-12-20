@@ -61,7 +61,7 @@
     font-size: 12px !important;
     font-weight: 600 !important;
     letter-spacing: -0.36px !important;
-    color: #ffffff !important;
+    color: #747474 !important;
     line-height: normal !important;
     text-transform: uppercase !important;
     margin-bottom: 12px !important;
@@ -103,143 +103,72 @@
   /* ─── 2. WORKFLOW SECTION (Node 26:647) ─── */
   /* Fills exactly the visible screen: the page locks here and swipes step through the options
      (same behaviour as the desktop wheel — see ServicesWorkflowSection.jsx). */
-  .services-workflow-section {
-    height: 100vh !important;
-    min-height: 100vh !important;
-    height: 100svh !important;
-    min-height: 100svh !important;
-    /* dvh follows the browser's toolbar, so the section fills the visible screen exactly */
-    height: 100dvh !important;
-    min-height: 100dvh !important;
-    position: relative !important;
-    padding: 68px 12px 20px !important;
-    overflow: hidden !important;
+  .services-workflow-stack {
+    padding: 80px 10px 40px;
   }
 
-  .services-workflow-sticky {
-    position: relative !important;
-    top: auto !important;
-    height: 100% !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    gap: 14px !important;
+  .services-workflow-stack-title {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.96px;
+    line-height: 32px;
+    margin-bottom: 40px;
   }
 
-  .services-workflow-title {
-    font-size: 32px !important;
-    font-weight: 600 !important;
-    letter-spacing: -0.96px !important;
-    line-height: 1.1 !important;
-    text-transform: uppercase !important;
-    color: #ffffff !important;
-    padding-bottom: 0 !important;
+  .services-workflow-stack-step h3 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.66px;
+    line-height: 24px;
+    margin-bottom: 13px;
   }
 
-  .services-workflow-grid {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    align-items: stretch !important;
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    gap: 16px !important;
-    width: 100% !important;
-    margin: 0 !important;
+  .services-workflow-stack-step img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 370 / 146;
+    object-fit: cover;
+    border-radius: 2px;
+    margin-bottom: 13px;
   }
 
-  .services-workflow-preview-col {
-    order: 1 !important;
-    width: 100% !important;
-    height: clamp(150px, 26svh, 230px) !important;
-    flex-shrink: 0 !important;
-    border-radius: 2px !important;
-    overflow: hidden !important;
-    position: relative !important;
+  .services-workflow-stack-step p {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: -0.36px;
+    line-height: 12px;
   }
 
-  .services-workflow-preview-inner {
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 2px !important;
-    overflow: hidden !important;
-    position: relative !important;
+  .services-workflow-stack-step p.services-workflow-stack-headline {
+    font-weight: 700;
+    line-height: 14px;
+    margin-bottom: 11px;
   }
 
-  .services-workflow-preview-inner > div {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    transform: none !important;
-    opacity: 1 !important;
-  }
-
-  .services-workflow-preview-inner img {
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 2px !important;
-    object-fit: cover !important;
-  }
-
-  .services-workflow-steps {
-    order: 2 !important;
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 14px !important;
-  }
-
-  .services-workflow-step-title {
-    font-size: 20px !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.66px !important;
-    line-height: 1 !important;
-  }
-
-  .services-workflow-step-desc {
-    max-width: 100% !important;
-    padding-top: 10px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 0 !important;
-  }
-
-  .services-workflow-step-headline {
-    font-size: 15px !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.45px !important;
-    line-height: 1.35 !important;
-    color: #ffffff !important;
-    white-space: normal !important;
-  }
-
-  .services-workflow-step-body {
-    font-size: 13px !important;
-    font-weight: 400 !important;
-    letter-spacing: -0.39px !important;
-    line-height: 1.45 !important;
-    color: rgba(255, 255, 255, 0.82) !important;
-    white-space: normal !important;
-  }
-
-  .services-workflow-step-desc-line {
-    font-size: 12px !important;
-    font-weight: 500 !important;
-    letter-spacing: -0.36px !important;
-    line-height: 1.35 !important;
-    color: #ffffff !important;
-    white-space: normal !important;
+  /* divider between steps */
+  .services-workflow-stack-step + .services-workflow-stack-step {
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    margin-top: 32px;
+    padding-top: 36px;
   }
 
   /* ─── 3. FEEL THE EXPERIENCE SECTION (Node 26:666) ─── */
+  /* wider than the phone, so the arcs keep their round shape and the side fade falls off screen */
+  .services-cards-background {
+    left: -60% !important;
+    right: -60% !important;
+  }
+
+  /* Fills the phone screen, content centred in it */
   .services-cards-section {
     height: auto !important;
-    min-height: auto !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
     position: relative !important;
-    padding: 120px 12px 100px 12px !important;
+    padding: 40px 10px !important;
     overflow: hidden !important;
   }
 
@@ -272,11 +201,11 @@
     text-align: center !important;
   }
 
-  /* Swipe carousel runs edge to edge (the section has 12px side padding) */
+  /* Swipe carousel runs edge to edge (the section has 10px side padding) */
   .services-cards-mobile-carousel {
     width: calc(100% + 24px) !important;
-    margin-left: -12px !important;
-    margin-right: -12px !important;
+    margin-left: -10px !important;
+    margin-right: -10px !important;
     padding: 10px 0 !important;
   }
 
@@ -305,7 +234,9 @@
   .services-card-item {
     width: 320px !important;
     max-width: 85vw !important;
-    height: 318px !important;
+    /* the desktop card's proportions (32.8vw x 22.2vw) */
+    height: auto !important;
+    aspect-ratio: 32.8 / 22.2;
     border-radius: 4px !important;
     scroll-snap-align: center !important;
     flex-shrink: 0 !important;
@@ -322,7 +253,7 @@
     font-size: 14px !important;
     font-weight: 700 !important;
     letter-spacing: -0.42px !important;
-    line-height: 1.35 !important;
+    line-height: 1 !important;
     color: #ffffff !important;
   }
 
@@ -348,11 +279,13 @@
     gap: 46px !important;
   }
 
+  /* the phone statement is its own markup (MaskedWordStagger), so the type is set on the wrapper */
   .services-contact-intro-statement {
+    max-width: 100% !important;
     font-size: 18px !important;
     font-weight: 700 !important;
     letter-spacing: -0.54px !important;
-    line-height: 1.2 !important;
+    line-height: 18px !important;
     color: #ffffff !important;
   }
 

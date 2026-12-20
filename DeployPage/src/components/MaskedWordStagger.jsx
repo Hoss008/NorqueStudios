@@ -13,6 +13,7 @@ import { STAGGER_2, stagger2Hidden, stagger2Out } from '../utils/stagger2';
 const lineVariants = {
   hidden: (custom = {}) => ({
     ...stagger2Hidden,
+    ...(custom.from ? { y: custom.from } : null),
     opacity: custom.fade ? 0 : 1,
   }),
   visible: (custom = {}) => ({
@@ -25,7 +26,7 @@ const lineVariants = {
     },
   }),
   // plays when the block is removed inside an <AnimatePresence>
-  exit: (custom = {}) => stagger2Out(custom.index ?? 0),
+  exit: (custom = {}) => (custom.out ?? stagger2Out)(custom.index ?? 0),
 };
 
 function tokenizeNode(node) {
@@ -69,6 +70,8 @@ export default function MaskedWordStagger({
   ease,
   amount = 0.05,
   fade = false, // true = also fade in
+  from, // how far below its mask a line starts, if the default is not enough
+  out, // exit state per line, if not stagger 2's
   as: Component = 'div',
 }) {
   const containerRef = useRef(null);
@@ -263,7 +266,7 @@ export default function MaskedWordStagger({
                   >
                     <motion.div
                       variants={lineVariants}
-                      custom={{ index: line.globalIndex, delay, stagger, duration, ease, fade }}
+                      custom={{ index: line.globalIndex, delay, stagger, duration, ease, fade, from, out }}
                       className="block whitespace-nowrap"
                     >
                       {line.tokens.map((token, i) => {

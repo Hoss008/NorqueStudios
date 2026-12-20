@@ -1,9 +1,15 @@
 import mmsCover from '../../assets/projects/mms/MMS Cover.webp';
+import mmsCoverMobile from '../../assets/projects/mms/MMS Cover Mobile.webp';
 import axisCover from '../../assets/projects/axis/AXIS Cover.webp';
+import axisCoverMobile from '../../assets/projects/axis/AXIS Cover Mobile.webp';
 import stpnCover from '../../assets/projects/stephenson/STPN Cover.webp';
-import fusionCover from '../../assets/projects/fusion/Fusion Cover.png';
+import stpnCoverMobile from '../../assets/projects/stephenson/STPN Cover Mobile.webp';
+import fusionCover from '../../assets/projects/fusion/Fusion Cover.webp';
+import fusionCoverMobile from '../../assets/projects/fusion/Fusion Cover Mobile.webp';
 import sareeCover from '../../assets/projects/saree/SAREE Cover.webp';
+import sareeCoverMobile from '../../assets/projects/saree/SAREE Cover Mobile.webp';
 import nourvCover from '../../assets/projects/nourv/NRV Cover.webp';
+import nourvCoverMobile from '../../assets/projects/nourv/NRV Cover Mobile.webp';
 
 /* The next project's cover is a peek at the bottom of a project page, and it glides up into the hero of that project.
    On the way the image zooms out a little and the cover grows to the hero height (desktop). Tuned from the animation video.
@@ -26,6 +32,7 @@ const PROJECT_ENTRIES = [
     subtitle: 'Architecture Studio',
     bg: '#0a0e17',
     cover: mmsCover,
+    mobileCover: mmsCoverMobile,
     coverScale: 1.3,
     heroScale: PROJECT_HERO_SCALE,
     next: 'project-axis'
@@ -37,6 +44,7 @@ const PROJECT_ENTRIES = [
     subtitle: 'Real Estate Company',
     bg: '#170103',
     cover: axisCover,
+    mobileCover: axisCoverMobile,
     coverScale: 1.3,
     heroScale: PROJECT_HERO_SCALE,
     next: 'project-stephenson'
@@ -48,6 +56,7 @@ const PROJECT_ENTRIES = [
     subtitle: 'Clothing Brand',
     bg: '#100C0B',
     cover: stpnCover,
+    mobileCover: stpnCoverMobile,
     coverScale: 1,
     heroScale: 1,
     next: 'project-fusion-form'
@@ -59,6 +68,7 @@ const PROJECT_ENTRIES = [
     subtitle: 'Architecture Development',
     bg: '#0a0a0b',
     cover: fusionCover,
+    mobileCover: fusionCoverMobile,
     coverScale: 1.3,
     heroScale: PROJECT_HERO_SCALE,
     next: 'project-saree'
@@ -70,6 +80,7 @@ const PROJECT_ENTRIES = [
     subtitle: 'Clothing Brand',
     bg: '#120D09',
     cover: sareeCover,
+    mobileCover: sareeCoverMobile,
     coverScale: 1.3,
     heroScale: PROJECT_HERO_SCALE,
     next: 'project-nourv'
@@ -81,15 +92,23 @@ const PROJECT_ENTRIES = [
     subtitle: 'Clothing Brand',
     bg: '#170509',
     cover: nourvCover,
+    mobileCover: nourvCoverMobile,
     coverScale: 1.3,
     heroScale: PROJECT_HERO_SCALE,
     next: 'project-mms'
   }
 ];
 
+// Phones: the portrait covers' shape (height / width, as in ProjectMobile.css), and how far the peek is zoomed in
+export const PHONE_COVER_RATIO = 1524 / 1170;
+export const PHONE_PEEK_SCALE = 1.25;
+
+// Phones get the portrait covers
+const isPhone = typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches;
+
 export const PROJECT_SEQUENCE = PROJECT_ENTRIES.map((project) => {
   const heroScale = project.heroScale ?? PROJECT_HERO_SCALE;
-  return { ...project, heroScale, introScale: introScaleFor(heroScale) };
+  return { ...project, cover: (isPhone && project.mobileCover) || project.cover, heroScale, introScale: introScaleFor(heroScale) };
 });
 
 export function getProjectMeta(id) {

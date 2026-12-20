@@ -184,7 +184,7 @@ export default function ContactTab({ isOpen, onClose }) {
             animate="visible"
             exit="exit"
             data-lenis-prevent="true"
-            className="relative z-10 w-full md:w-[50vw] max-w-full h-full bg-white text-black shadow-2xl flex flex-col overflow-y-auto overscroll-contain select-none"
+            className="relative z-10 w-full md:w-[50vw] max-w-full h-full bg-white text-black flex flex-col overflow-y-auto overscroll-contain select-none"
             style={{ overscrollBehavior: 'contain' }}
             role="dialog"
             aria-modal="true"
@@ -192,7 +192,7 @@ export default function ContactTab({ isOpen, onClose }) {
           >
             <div 
               data-lenis-prevent="true"
-              className="w-full min-h-full px-[18px] md:px-[1.25vw] py-[14px] md:py-[min(1.0417vw,1.7vh)] flex flex-col justify-between"
+              className="w-full min-h-full px-[10px] md:px-[1.25vw] py-[14px] md:py-[min(1.0417vw,1.7vh)] flex flex-col justify-between"
             >
               
               {/* ─── TOP SECTION: Header (Always visible) ─── */}
@@ -416,7 +416,7 @@ export default function ContactTab({ isOpen, onClose }) {
 
                             {/* Dropdown Options */}
                             {isSourceOpen && (
-                              <div className="absolute top-full left-0 right-0 bg-white border border-[#e5e5e5] rounded-[2px] md:rounded-[0.1389vw] shadow-lg z-20 py-[4px] md:py-[0.2778vw] mt-[2px] md:mt-[0.1389vw]">
+                              <div className="absolute top-full left-0 right-0 bg-white border border-[#e5e5e5] rounded-[2px] md:rounded-[0.1389vw] z-20 py-[4px] md:py-[0.2778vw] mt-[2px] md:mt-[0.1389vw]">
                                 {SOURCE_OPTIONS.slice(1).map((opt) => (
                                   <div
                                     key={opt}

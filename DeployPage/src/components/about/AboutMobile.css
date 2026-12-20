@@ -50,65 +50,74 @@
 }
 
 @media (max-width: 768px) {
-  /* Global Page Mobile Padding & Spacers */
+  /* Sizes and spacing from Figma "ABOUT - Mobile Version" (390 wide) */
   .about-nav-spacer {
     height: 56px !important;
   }
 
   /* Section A: Hero Manifesto */
   .about-hero-section {
-    padding-top: 1.25rem !important;
-    padding-bottom: 2.5rem !important;
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    min-height: 0 !important;
+    padding: 60px 10px 309px !important;
   }
 
-  .about-hero-manifesto-text,
+  .about-hero-grid {
+    column-gap: 10px !important;
+    row-gap: 60px !important;
+  }
+
+  .about-hero-label {
+    font-size: 12px !important;
+    line-height: 12px !important;
+    margin-bottom: 17px !important;
+  }
+
   .about-hero-manifesto-text p,
   .about-hero-manifesto-text [data-p-idx],
-  .about-hero-manifesto-text .block {
+  .about-hero-manifesto-text .block:not(.about-hero-label):not(.about-hero-label *) {
     font-size: 18px !important;
-    line-height: 1.25 !important;
+    line-height: 20px !important;
     letter-spacing: -0.03em !important;
     font-weight: 700 !important;
   }
 
   .about-hero-manifesto-text .space-y-\[1\.5278vw\] > * + * {
-    margin-top: 18px !important;
+    margin-top: 20px !important;
   }
 
   .about-hero-directory-title {
-    font-size: 11px !important;
+    font-size: 12px !important;
+    line-height: 12px !important;
+    text-box: normal !important;
     letter-spacing: -0.03em !important;
-    margin-bottom: 0.875rem !important;
+    margin-bottom: 16px !important;
   }
 
   .about-hero-directory-item {
-    font-size: 12px !important;
-    line-height: 1.35 !important;
+    font-size: 14px !important;
+    line-height: 17px !important;
+    text-box: normal !important;
     letter-spacing: -0.03em !important;
+    margin-top: 0 !important;
   }
 
   /* Section B: Team & Founders */
   .about-team-section {
-    padding-top: 2rem !important;
-    padding-bottom: 2.5rem !important;
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    padding: 0 10px !important;
   }
 
   .about-team-title {
     font-size: 32px !important;
-    line-height: 1 !important;
+    line-height: 32px !important;
     letter-spacing: -0.03em !important;
-    margin-bottom: 1.5rem !important;
+    margin-bottom: 21px !important;
   }
 
   .about-founders-grid {
     display: flex !important;
     flex-direction: column !important;
-    gap: 1.25rem !important;
-    margin-bottom: 2rem !important;
+    gap: 26px !important;
+    margin-bottom: 0 !important;
   }
 
   .about-founder-card {
@@ -117,46 +126,56 @@
     border-radius: 4px !important;
   }
 
+  .about-founder-card > div:last-child {
+    left: 21px !important;
+    bottom: 22px !important;
+  }
+
   .about-founder-name {
-    font-size: 18px !important;
-    line-height: 1.2 !important;
+    font-size: 22px !important;
+    line-height: 26px !important;
     letter-spacing: -0.03em !important;
   }
 
   .about-founder-role {
     font-size: 11px !important;
-    line-height: 1.3 !important;
+    line-height: 14px !important;
     letter-spacing: -0.03em !important;
-    margin-top: 0.25rem !important;
+    margin-top: 0 !important;
   }
 
   .about-team-network-statement {
     max-width: 100% !important;
+    padding-top: 0 !important;
+    margin: 76px 0 26px !important;
+  }
+
+  .about-team-network-statement > * {
+    padding-top: 0 !important;
+  }
+
+  .about-team-network-statement,
+  .about-team-network-statement * {
     font-size: 18px !important;
-    line-height: 1.26 !important;
+    line-height: 20px !important;
     letter-spacing: -0.03em !important;
     font-weight: 700 !important;
-    padding-top: 0 !important;
-    margin-top: 1.5rem !important;
-    margin-bottom: 2rem !important;
   }
 
   /* Core Team Horizontal Scroll Carousel */
   .about-core-team-container {
     display: flex !important;
     overflow-x: auto !important;
-    gap: 1rem !important;
-    margin-left: -1rem !important;
-    margin-right: -1rem !important;
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
-    padding-bottom: 0.75rem !important;
+    gap: 10px !important;
+    margin: 0 -10px !important;
+    padding: 0 10px !important;
+    scroll-padding-left: 10px !important;
     scroll-snap-type: x mandatory !important;
     -webkit-overflow-scrolling: touch !important;
   }
 
   .about-core-team-card {
-    flex: 0 0 81vw !important;
+    flex: 0 0 80.77vw !important;
     max-width: 360px !important;
     scroll-snap-align: start !important;
   }
@@ -166,7 +185,7 @@
     aspect-ratio: 518 / 412 !important;
     border-radius: 4px !important;
     overflow: hidden !important;
-    margin-bottom: 0.5rem !important;
+    margin-bottom: 4px !important;
   }
 
   .about-core-team-info {
@@ -176,70 +195,84 @@
     align-items: center !important;
   }
 
-  .about-core-team-name {
-    font-size: 12px !important;
+  .about-core-team-name,
+  .about-core-team-role {
+    font-size: 14px !important;
+    line-height: 17px !important;
     letter-spacing: -0.03em !important;
+    margin-top: 0 !important;
+  }
+
+  .about-core-team-name {
     color: #ffffff !important;
   }
 
   .about-core-team-role {
-    font-size: 11px !important;
-    letter-spacing: -0.03em !important;
     color: #747474 !important;
-    margin-top: 0 !important;
   }
 
-  /* Section C: News Section */
+  /* Section C: News Section (the footer brings its own space above it) */
   .about-news-section {
-    padding-top: 2rem !important;
-    padding-bottom: 3.5rem !important;
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    padding: 0 !important;
+  }
+
+  /* the cards run edge to edge; only the heading keeps the 10px margin */
+  .about-news-header {
+    padding: 0 10px !important;
   }
 
   .about-news-header {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
-    gap: 0.35rem !important;
-    margin-bottom: 1.75rem !important;
+    gap: 5px !important;
+    margin-bottom: 27px !important;
   }
 
   .about-news-title {
     font-size: 32px !important;
-    line-height: 1.05 !important;
+    line-height: 38px !important;
     letter-spacing: -0.03em !important;
-    max-width: 200px !important;
+    max-width: 290px !important;
     text-transform: uppercase !important;
   }
 
   .about-news-subtitle {
     font-size: 11px !important;
+    line-height: 14px !important;
     letter-spacing: -0.03em !important;
-    color: rgba(255, 255, 255, 0.7) !important;
+    color: #747474 !important;
   }
 
   .about-news-card {
-    width: calc(50vw - 24px) !important;
+    width: calc(50vw - 12px) !important;
     min-width: 145px !important;
+  }
+
+  .about-news-card > div:first-child {
+    margin-bottom: 10px !important;
   }
 
   .about-news-card-title {
     font-size: 12px !important;
-    line-height: 1.25 !important;
+    line-height: 15px !important;
     letter-spacing: -0.03em !important;
   }
 
   .about-news-card-desc {
-    font-size: 10.5px !important;
-    line-height: 1.2 !important;
+    display: block !important;
+    overflow: visible !important;
+    -webkit-line-clamp: unset !important;
+    margin-top: 5px !important;
+    font-size: 12px !important;
+    line-height: 12px !important;
     letter-spacing: -0.03em !important;
   }
 
   /* Section D: Universal Footer Mobile Overrides */
   .about-footer-container {
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
 
   .about-footer-callout {

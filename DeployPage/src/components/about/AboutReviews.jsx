@@ -73,6 +73,7 @@ function Line({ i, className, children }) {
 }
 
 function ReviewText({ review, onHeight }) {
+  const isMobile = useIsMobile();
   const boxRef = useRef(null);
 
   // Report this review's natural height so the card can resize to fit it
@@ -98,9 +99,9 @@ function ReviewText({ review, onHeight }) {
       animate="visible"
       exit="exit"
     >
-      <Line i={0} className="text-[1.1111vw] whitespace-nowrap">{review.name}</Line>
+      <Line i={0} className={`whitespace-nowrap ${isMobile ? 'text-[16px] leading-[16px]' : 'text-[1.1111vw]'}`}>{review.name}</Line>
 
-      <div className="relative w-full mt-[1.8056vw] text-[1.5278vw] leading-[1.05]">
+      <div className={`relative w-full ${isMobile ? 'mt-[21px] text-[16px] leading-[16px]' : 'mt-[1.8056vw] text-[1.5278vw] leading-[1.05]'}`}>
         {/* invisible copy: gives the quote its natural wrapping so the lines can be measured */}
         <p ref={measureRef} aria-hidden="true" className={`m-0 text-pretty ${lines ? 'absolute inset-x-0 top-0' : ''} invisible`}>
           {review.quote.split(' ').map((w, i) => (<React.Fragment key={i}><span>{w}</span>{' '}</React.Fragment>))}
@@ -114,16 +115,16 @@ function ReviewText({ review, onHeight }) {
         )}
       </div>
 
-      <div className="mt-[1.5972vw]">
-        <Line i={roleIndex} className="text-[0.6944vw] whitespace-nowrap">{review.role}</Line>
+      <div className={isMobile ? 'mt-[19px]' : 'mt-[1.5972vw]'}>
+        <Line i={roleIndex} className={`whitespace-nowrap ${isMobile ? 'text-[12px] leading-[12px]' : 'text-[0.6944vw]'}`}>{review.role}</Line>
       </div>
     </motion.div>
   );
 }
 
-function Arrow({ flip }) {
+function Arrow({ flip, isMobile }) {
   return (
-    <svg viewBox="0 0 8 13" fill="none" className="block w-[0.5556vw] h-[0.9028vw]" style={flip ? { transform: 'scaleX(-1)' } : undefined} aria-hidden="true">
+    <svg viewBox="0 0 8 13" fill="none" className={`block ${isMobile ? 'w-[10px] h-[17px]' : 'w-[0.5556vw] h-[0.9028vw]'}`} style={flip ? { transform: 'scaleX(-1)' } : undefined} aria-hidden="true">
       <path d="M7 1L1.5 6.5L7 12" stroke="white" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -138,18 +139,17 @@ export default function AboutReviews() {
 
   // Move on by itself every 5s; the timer restarts whenever the review changes (auto or by hand)
   useEffect(() => {
-    if (isMobile || count < 2) return undefined;
+    if (count < 2) return undefined;
     const t = setTimeout(() => setIndex((i) => (i + 1) % count), AUTO_ADVANCE_MS);
     return () => clearTimeout(t);
-  }, [index, count, isMobile]);
-
-  // The Figma design has no phone version of this section
-  if (isMobile) return null;
+  }, [index, count]);
 
   const go = (step) => setIndex((i) => (i + step + count) % count);
 
   return (
-    <section className="about-reviews-section relative w-full h-[39.1667vw] mt-[6.6667vw] mb-[6.6667vw] overflow-hidden flex items-center justify-center py-[4.1667vw] px-[0.8333vw]">
+    <section className={`about-reviews-section relative w-full overflow-hidden flex items-center justify-center ${isMobile
+      ? 'h-[100dvh] mt-[103px] mb-[256px] px-[12px]' // a full screen on phone (Figma: ABOUT - Mobile Version)
+      : 'h-[39.1667vw] mt-[6.6667vw] mb-[6.6667vw] py-[4.1667vw] px-[0.8333vw]'}`}>
       {/* Same looping setup as the videos in "What happened lately" */}
       <VisibleVideo
         src={reviewsBackground}
@@ -159,11 +159,11 @@ export default function AboutReviews() {
           e.currentTarget.currentTime = 0;
           e.currentTarget.play().catch(() => {});
         }}
-        className="absolute inset-0 w-full h-full object-fill [image-rendering:auto] select-none pointer-events-none"
+        className={`absolute inset-0 w-full h-full ${isMobile ? 'object-cover' : 'object-fill'} [image-rendering:auto] select-none pointer-events-none`}
         aria-hidden="true"
       />
 
-      <div className="relative w-[44.4444vw] flex flex-col items-center gap-[2.7083vw] p-[3.3333vw] rounded-[1.1111vw] bg-black/[0.13] backdrop-blur-[34.5px] text-white">
+      <div className={`relative flex flex-col items-center bg-black/[0.13] backdrop-blur-[34.5px] text-white ${isMobile ? 'w-full gap-[38px] px-[30px] pt-[45px] pb-[50px] rounded-[14px]' : 'w-[44.4444vw] gap-[2.7083vw] p-[3.3333vw] rounded-[1.1111vw]'}`}>
         <div
           className="w-full overflow-hidden"
           style={{ height: textHeight ?? 'auto', transition: 'height 0.7s cubic-bezier(0, 0.8, 0.2, 1)' }}
@@ -174,7 +174,7 @@ export default function AboutReviews() {
         </div>
 
         <div className="w-full flex items-center justify-between">
-          <div className="flex items-center gap-[0.2778vw]" role="tablist" aria-label="Client reviews">
+          <div className={`flex items-center ${isMobile ? 'gap-[4px]' : 'gap-[0.2778vw]'}`} role="tablist" aria-label="Client reviews">
             {REVIEWS.map((r, i) => (
               <button
                 key={r.name + i}
@@ -183,7 +183,9 @@ export default function AboutReviews() {
                 aria-selected={i === index}
                 aria-label={`Review ${i + 1}`}
                 onClick={() => setIndex(i)}
-                className={`relative h-[0.2330vw] overflow-hidden rounded-full bg-white transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${i === index ? 'w-[1vw]' : 'w-[0.2330vw] opacity-50'}`}
+                className={`relative overflow-hidden rounded-full bg-white transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${isMobile
+                  ? `h-[6px] ${i === index ? 'w-[17px]' : 'w-[6px] opacity-50'}`
+                  : `h-[0.2330vw] ${i === index ? 'w-[1vw]' : 'w-[0.2330vw] opacity-50'}`}`}
                 style={i === index ? { backgroundColor: 'rgba(255,255,255,0.35)' } : undefined}
               >
                 {/* Active dot doubles as a progress bar: fills left to right over the 5s the review stays */}
@@ -199,9 +201,9 @@ export default function AboutReviews() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-[1.5vw]">
-            <button type="button" aria-label="Previous review" onClick={() => go(-1)} className="p-[0.2778vw] -m-[0.2778vw]"><Arrow /></button>
-            <button type="button" aria-label="Next review" onClick={() => go(1)} className="p-[0.2778vw] -m-[0.2778vw]"><Arrow flip /></button>
+          <div className={`flex items-center ${isMobile ? 'gap-[51px]' : 'gap-[1.5vw]'}`}>
+            <button type="button" aria-label="Previous review" onClick={() => go(-1)} className={isMobile ? 'p-[10px] -m-[10px]' : 'p-[0.2778vw] -m-[0.2778vw]'}><Arrow isMobile={isMobile} /></button>
+            <button type="button" aria-label="Next review" onClick={() => go(1)} className={isMobile ? 'p-[10px] -m-[10px]' : 'p-[0.2778vw] -m-[0.2778vw]'}><Arrow flip isMobile={isMobile} /></button>
           </div>
         </div>
       </div>

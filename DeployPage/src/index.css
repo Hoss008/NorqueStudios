@@ -92,6 +92,22 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Phones: the site is exactly as wide as the screen, with no sideways scrolling.
+   `clip` (unlike `hidden` on body) keeps position: sticky working; `hidden` is the
+   fallback for older Safari. */
+@media (max-width: 768px) {
+  html {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+}
+
 /* 3. Lenis Smooth Scroll CSS */
 html.lenis, html.lenis body {
   height: auto;

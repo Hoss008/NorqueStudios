@@ -16,21 +16,26 @@
   }
 
   .hero-statement-container {
-    top: auto !important;
-    bottom: calc(28px + 1.25rem) !important;
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    /* Figma: centred between the header (56px) and the wordmark */
+    top: calc(50% - 17.5px) !important;
+    bottom: auto !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
 
   .hero-statement-row {
     display: flex !important;
     justify-content: space-between !important;
-    align-items: flex-end !important;
+    align-items: flex-start !important;
+  }
+
+  .hero-statement-left > * {
+    margin-top: 0 !important;
   }
 
   .hero-statement-text {
-    font-size: 10px !important;
-    line-height: 1.25 !important;
+    font-size: 12px !important;
+    line-height: 14px !important;
     letter-spacing: -0.03em !important;
     font-weight: 600 !important;
   }
@@ -45,9 +50,9 @@
   }
 
   .hero-logo-container {
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
-    padding-bottom: 0.75rem !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    padding-bottom: 10px !important;
   }
 
   /* Section 2: Showcase / Recent Works */
@@ -59,12 +64,12 @@
     position: relative !important;
     height: auto !important;
     padding-top: 2.5rem !important;
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
 
   .showcase-media-box {
-    aspect-ratio: 345 / 357.6 !important;
+    aspect-ratio: 370 / 357 !important;
     clip-path: none !important;
     transform: none !important;
     border-radius: 4px !important;
@@ -99,8 +104,8 @@
   }
 
   .showcase-manifesto-container {
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
 
   .showcase-manifesto-inner {
@@ -116,13 +121,13 @@
   .showcase-manifesto-text p,
   .showcase-manifesto-text [data-p-idx] {
     font-size: 18px !important;
-    line-height: 1.25 !important;
+    line-height: 20px !important;
     letter-spacing: -0.03em !important;
     font-weight: 700 !important;
   }
 
   .showcase-manifesto-text .space-y-\[1\.5278vw\] > * + * {
-    margin-top: 18px !important;
+    margin-top: 20px !important;
   }
 
   /* Section 3: Selected Works (04) */
@@ -132,8 +137,8 @@
   }
 
   .selected-works-container {
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
 
   .selected-works-heading {
@@ -156,7 +161,7 @@
   }
 
   .selected-works-media {
-    aspect-ratio: 345 / 248 !important;
+    aspect-ratio: 370 / 230 !important;
     border-radius: 2px !important;
   }
 
@@ -168,6 +173,12 @@
     font-size: 12px !important;
     letter-spacing: -0.03em !important;
     line-height: 1.2 !important;
+  }
+
+  /* Figma phone cards show only the name and location */
+  .selected-works-badge,
+  .selected-works-tags {
+    display: none !important;
   }
 
   .selected-works-location {
@@ -182,35 +193,32 @@
   }
 
   .selected-works-cta {
-    margin-top: 2rem !important;
+    margin-top: 52px !important;
   }
 
-  .selected-works-cta-title {
-    font-size: 22px !important;
-    letter-spacing: -0.03em !important;
-    font-weight: 700 !important;
+  /* Figma: the phone shows the button alone, without heading or arrow */
+  .selected-works-cta-title,
+  .selected-works-cta-button svg {
+    display: none !important;
   }
 
   .selected-works-cta-button {
-    margin-top: 0.85rem !important;
-    font-size: 14px !important;
+    margin-top: 0 !important;
+    font-size: 24px !important;
+    line-height: 24px !important;
     letter-spacing: -0.03em !important;
-  }
-
-  .selected-works-cta-button svg {
-    width: 10px !important;
-    height: 10px !important;
+    text-transform: capitalize;
   }
 
   /* Section 4: What's Happening Now (2x2 Grid) */
   .news-home-section {
-    padding-top: 5.5rem !important;
+    padding-top: 58px !important;
     padding-bottom: 0 !important;
   }
 
   .news-home-container {
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
 
   .news-home-header {
@@ -268,57 +276,63 @@
   }
 
   .philosophy-container {
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
 
   .philosophy-inner {
     display: flex !important;
-    flex-direction: row !important;
-    justify-content: space-between !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
     align-items: flex-start !important;
-    gap: 1.75rem !important;
+    gap: 27px !important;
   }
 
   .philosophy-text-block {
-    width: calc(100% - 75px) !important;
+    width: 100% !important;
   }
 
   .philosophy-text,
   .philosophy-text p,
   .philosophy-text [data-p-idx] {
     font-size: 18px !important;
-    line-height: 1.25 !important;
+    line-height: 20px !important;
     letter-spacing: -0.03em !important;
     font-weight: 700 !important;
   }
 
   .philosophy-text .space-y-\[1\.5278vw\] > * + * {
-    margin-top: 18px !important;
+    margin-top: 20px !important;
   }
 
+  /* Figma: 124x62, above the text */
   .philosophy-logo-block {
-    width: 113px !important;
-    height: 57px !important;
+    width: 124px !important;
+    height: 62px !important;
     flex-shrink: 0 !important;
+    order: -1 !important;
   }
 
   /* Section 6: Done By Humans */
   .done-by-humans-section {
     margin-bottom: 0 !important;
     padding-top: 2rem !important;
+    padding-bottom: 0 !important;
   }
 
   .done-by-humans-hero {
     height: 706px !important;
     padding-top: 1.75rem !important;
     padding-bottom: 1.75rem !important;
+    width: calc(100% - 20px) !important;
+    margin-left: 10px !important;
+    margin-right: 10px !important;
   }
 
   .done-by-humans-logo-wrap {
     padding-top: 0 !important;
-    padding-left: 0.75rem !important;
-    padding-right: 0.75rem !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
 
   .done-by-humans-logo-inner {
@@ -335,13 +349,13 @@
 
   .done-by-humans-bottom-wrap {
     padding-bottom: 0 !important;
-    padding-left: 0.75rem !important;
-    padding-right: 0.75rem !important;
+    padding-left: 17px !important;
+    padding-right: 17px !important;
   }
 
   .done-by-humans-circle-wrap {
-    width: 60px !important;
-    height: 30px !important;
+    width: 64px !important;
+    height: 32px !important;
     margin-bottom: 0.875rem !important;
   }
 
@@ -353,7 +367,7 @@
   .done-by-humans-statement-text p,
   .done-by-humans-statement-text [data-p-idx] {
     font-size: 18px !important;
-    line-height: 1.25 !important;
+    line-height: 18px !important;
     letter-spacing: -0.03em !important;
     font-weight: 700 !important;
   }

@@ -10,6 +10,7 @@ import './ProjectMobile.css';
 
 // Gallery files are numbered in page order; the first one is an animated GIF
 import nourvCover from '../../assets/projects/nourv/NRV Cover.webp';
+import nourvCoverMobile from '../../assets/projects/nourv/NRV Cover Mobile.webp';
 import nourv1 from '../../assets/projects/nourv/NRV 1.gif';
 import nourv2 from '../../assets/projects/nourv/NRV 2.webp';
 import nourv3 from '../../assets/projects/nourv/NRV 3.webp';
@@ -64,23 +65,26 @@ export default function NourvProjectPage({ onNavigate }) {
             className="w-full h-full will-change-transform"
             style={{ y: parallaxY }}
           >
-            <motion.img 
-              src={nourvCover} 
-              alt="NOURV Cover"
-              className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
-              initial={{ scale: seamlessEntry ? PROJECT_HERO_SCALE : introScaleFor(), opacity: 1 }}
-              animate={{ scale: PROJECT_HERO_SCALE, opacity: 1 }}
-              transition={{
-                scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
-                opacity: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
-              }}
-              loading="eager"
-            />
+            <picture>
+              <source media="(max-width: 768px)" srcSet={nourvCoverMobile.replace(/ /g, '%20')} />
+              <motion.img 
+                src={nourvCover} 
+                alt="NOURV Cover"
+                className="project-cover-img w-full h-full object-cover object-center block will-change-[transform,opacity]"
+                initial={{ scale: seamlessEntry ? PROJECT_HERO_SCALE : introScaleFor(), opacity: 1 }}
+                animate={{ scale: PROJECT_HERO_SCALE, opacity: 1 }}
+                transition={{
+                  scale: { duration: seamlessEntry ? 0.01 : 2.2, ease: [0.16, 1, 0.3, 1] },
+                  opacity: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
+                }}
+                loading="eager"
+              />
+            </picture>
           </motion.div>
         </div>
 
         {/* Project Description beneath Cover Image: 14px (1vw) gap matching hero reference */}
-        <div className="project-info-container w-full px-[12px] md:px-[0.8333vw] pt-[14px] md:pt-[1vw] flex-shrink-0">
+        <div className="project-info-container w-full px-[10px] md:px-[0.8333vw] pt-[14px] md:pt-[1vw] flex-shrink-0">
           <div className="project-info-grid w-full grid grid-cols-12 gap-x-[16px] md:gap-x-[1.111vw]">
             
             {/* Column 1: Client Title & Metadata Table (3 cols) */}
@@ -148,7 +152,7 @@ export default function NourvProjectPage({ onNavigate }) {
       </section>
 
       {/* ─── 2. SHOWCASE GALLERY: Numbered sequence with decimal 2-column pairings ─── */}
-      <div className="project-gallery-container w-full px-[12px] md:px-[0.8333vw] space-y-[12px] md:space-y-[0.8333vw] pb-[120px] md:pb-[8.3333vw]">
+      <div className="project-gallery-container w-full px-[10px] md:px-[0.8333vw] space-y-[12px] md:space-y-[0.8333vw] pb-[120px] md:pb-[8.3333vw]">
         
         <GalleryImage
           src={nourv1}

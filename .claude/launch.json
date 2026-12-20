@@ -6,6 +6,18 @@
       "runtimeExecutable": "npm.cmd",
       "runtimeArgs": ["--prefix", "DeployPage", "run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "norque-live",
+      "runtimeExecutable": "npm.cmd",
+      "runtimeArgs": ["--prefix", "DeployPage", "run", "dev", "--", "--host", "--port", "3001", "--strictPort", "--open", "false"],
+      "port": 3001
+    },
+    {
+      "name": "norque-phone",
+      "runtimeExecutable": "npm.cmd",
+      "runtimeArgs": ["--prefix", "DeployPage", "run", "preview", "--", "--strictPort", "--outDir", "C:/Users/pineapple/AppData/Local/Temp/claude/s/619652838762/scratchpad/shared-site"],
+      "port": 4173
     }
   ]
 }

@@ -285,7 +285,7 @@ export default function Footer({ onNavigate, onOpenContact }) {
               <span
                 className="about-footer-copyright text-[0.6944vw] font-semibold tracking-[-0.03em] text-white select-none cursor-default"
               >
-                © 2026 NORQUESTUDIOS. ALL RIGHTS RESERVED.
+                © 2027 NORQUESTUDIOS. ALL RIGHTS RESERVED.
               </span>
             </div>
           </div>
